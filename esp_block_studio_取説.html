@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESP-Block Studio ビジュアル取扱説明書</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+            mono: ['"Fira Code"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .page-card { box-shadow: none !important; border: none !important; margin: 0 !important; padding: 0 !important; }
+      .chapter-break { break-before: page; page-break-before: always; }
+      .avoid-break { break-inside: avoid; page-break-inside: avoid; }
+    }
+    html { scroll-behavior: smooth; }
+    .num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #0284c7;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased">
+
+  <!-- 操作ツールバー（印刷時は非表示） -->
+  <header class="no-print sticky top-0 z-40 bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl">📖</span>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight">ESP-Block Studio ビジュアル取扱説明書</h1>
+          <p class="text-[11px] text-sky-100">Windows 11 &amp; Chromebook 対応 — 最新UI・4ボード対応・全13カテゴリ・BLE/Wi-Fi/ESP-NOW/TFT完全ガイド</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="#ch1" class="hidden md:inline-block text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 transition">Ch.1 全体図</a>
+        <a href="#ch2" class="hidden md:inline-block text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 transition">Ch.2 上部バー</a>
+        <a href="#ch3" class="hidden md:inline-block text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 transition">Ch.3 3ペイン</a>
+        <a href="#ch4" class="hidden md:inline-block text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 transition">Ch.4 実践</a>
+        <button onclick="window.print()" class="bg-white text-sky-700 hover:bg-sky-50 font-bold text-xs px-3.5 py-1.5 rounded-xl shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+          <span>🖨️</span>
+          <span>印刷 / PDF保存</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- マニュアル本文コンテナ -->
+  <main class="max-w-5xl mx-auto px-4 py-6 space-y-8">
+
+    <!-- タイトルバナー -->
+    <section class="page-card bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6">
+      <div class="border-b-2 border-sky-500 pb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div class="text-xs font-bold text-sky-600 tracking-wide">Windows 11 &amp; Chromebook 対応 ESP32 ビジュアルプログラミング環境</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">ESP-Block Studio ビジュアル取扱説明書</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            最新UIリファレンス（ESP32-S3 N16R8 / S3-Zero / Freenove WROOM / DevKitC-32D 対応・ST7789V TFT・DAC・BLE/Wi-Fi・ESP-NOW・内蔵MicroPython書き込み対応版）
+          </p>
+        </div>
+        <span class="text-[11px] font-mono font-bold px-3 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+          全13カテゴリ / 24サンプル収録
+        </span>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- CHAPTER 1: 画面全体マップ (10エリア構成) -->
+      <!-- ================================================================= -->
+      <div id="ch1" class="space-y-4 scroll-mt-20">
+        <div class="flex items-center gap-2 border-l-4 border-sky-600 pl-3">
+          <span class="text-xs font-extrabold text-sky-600 tracking-wider">CHAPTER 1</span>
+          <h3 class="text-lg font-extrabold text-slate-900">画面全体マップ（10エリア構成）</h3>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          ESP-Block Studio の画面は、上部の操作バーと左・中央・右の3ペイン（合計10の機能エリア）で構成されています。実機が手元になくても「▶ 実行」でロジックやシリアル出力（<code class="bg-slate-100 px-1 rounded">[SIM]</code>ログ）の事前テストができ、左側のピン配置図を確認しながらUSB接続すればブラウザだけで実機へ書き込めます。
+        </p>
+
+        <!-- 画面全体マップ SVGイラスト -->
+        <div class="avoid-break bg-white rounded-2xl border border-slate-200 p-2 sm:p-3 overflow-x-auto">
+          <svg viewBox="0 0 980 480" class="w-full h-auto min-w-[720px] block" xmlns="http://www.w3.org/2000/svg">
+            <!-- 外枠 -->
+            <rect x="6" y="6" width="968" height="468" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+
+            <!-- 上部ヘッダーバー背景 -->
+            <rect x="14" y="14" width="952" height="52" rx="10" fill="#2563eb"/>
+
+            <!-- エリア1: ロゴ・作品名・ファイル -->
+            <rect x="20" y="20" width="280" height="40" rx="8" fill="none" stroke="#93c5fd" stroke-width="1.5"/>
+            <text x="40" y="45" fill="#ffffff" font-size="14" font-weight="800">ESP-Block Studio</text>
+            <rect x="172" y="28" width="60" height="24" rx="5" fill="#60a5fa" fill-opacity="0.45"/>
+            <text x="202" y="44" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">作品名</text>
+            <rect x="238" y="28" width="54" height="24" rx="5" fill="#f59e0b"/>
+            <text x="265" y="44" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="800">📁 ▼</text>
+
+            <!-- エリア2: 実行 & 停止 -->
+            <rect x="352" y="20" width="126" height="40" rx="8" fill="none" stroke="#93c5fd" stroke-width="1.5"/>
+            <rect x="360" y="27" width="52" height="26" rx="6" fill="#10b981"/>
+            <text x="386" y="44" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">▶ 実行</text>
+            <rect x="418" y="27" width="52" height="26" rx="6" fill="#ef4444"/>
+            <text x="444" y="44" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">■ 停止</text>
+
+            <!-- エリア3: 接続・書込・Web・ピン・?・表示/非表示 -->
+            <rect x="510" y="20" width="448" height="40" rx="8" fill="none" stroke="#93c5fd" stroke-width="1.5"/>
+            <rect x="518" y="27" width="66" height="26" rx="6" fill="#0f172a"/>
+            <circle cx="531" cy="40" r="3" fill="#38bdf8"/>
+            <text x="556" y="44" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">接続</text>
+
+            <rect x="590" y="27" width="64" height="26" rx="6" fill="#9333ea"/>
+            <text x="622" y="44" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">⬆ 書込</text>
+
+            <rect x="660" y="27" width="76" height="26" rx="6" fill="#db2777"/>
+            <text x="698" y="44" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">🎨 Web</text>
+
+            <rect x="742" y="27" width="64" height="26" rx="6" fill="#e11d48"/>
+            <text x="774" y="44" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">📌 ピン</text>
+
+            <rect x="812" y="27" width="28" height="26" rx="13" fill="#facc15"/>
+            <text x="826" y="44" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="800">?</text>
+
+            <rect x="846" y="27" width="104" height="26" rx="6" fill="#0f172a" fill-opacity="0.75"/>
+            <text x="898" y="44" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-weight="700">表示 | 非表示</text>
+
+            <!-- エリア4: ターゲットデバイス -->
+            <rect x="14" y="76" width="224" height="82" rx="10" fill="#ffffff" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="36" y="98" fill="#0f172a" font-size="12" font-weight="800">⚡ ターゲットデバイス</text>
+            <rect x="24" y="106" width="204" height="22" rx="5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+            <text x="32" y="121" fill="#334155" font-size="10.5" font-weight="600">4ボード選択 (S3/Zero/WROOM/32D)</text>
+            <text x="26" y="146" fill="#475569" font-size="10.5">115200 bps  |  🔄 リセット</text>
+
+            <!-- エリア5: ピン配置図 -->
+            <rect x="14" y="166" width="224" height="162" rx="10" fill="#ffffff" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="36" y="186" fill="#0f172a" font-size="11.5" font-weight="800">📌 ピン配置</text>
+            <rect x="148" y="173" width="36" height="18" rx="4" fill="#f1f5f9" stroke="#cbd5e1"/>
+            <text x="166" y="185" text-anchor="middle" fill="#334155" font-size="9" font-weight="700">全体</text>
+            <rect x="188" y="173" width="42" height="18" rx="4" fill="#fff1f2" stroke="#fda4af"/>
+            <text x="209" y="185" text-anchor="middle" fill="#be123c" font-size="9" font-weight="700">🔍拡大</text>
+            <rect x="24" y="198" width="204" height="120" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+            <rect x="82" y="208" width="88" height="100" rx="6" fill="#1e293b"/>
+            <rect x="96" y="218" width="60" height="36" rx="4" fill="#cbd5e1"/>
+            <text x="126" y="240" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800">ESP32</text>
+            <rect x="34" y="212" width="42" height="13" rx="3" fill="#ef4444"/><text x="55" y="222" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="700">3V3</text>
+            <rect x="34" y="230" width="42" height="13" rx="3" fill="#f97316"/><text x="55" y="240" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="700">GPIO4</text>
+            <rect x="34" y="248" width="42" height="13" rx="3" fill="#f97316"/><text x="55" y="258" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="700">GPIO5</text>
+            <rect x="34" y="266" width="42" height="13" rx="3" fill="#94a3b8"/><text x="55" y="276" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="700">使用不可</text>
+            <rect x="176" y="212" width="42" height="13" rx="3" fill="#0f172a"/><text x="197" y="222" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="700">GND</text>
+            <rect x="176" y="230" width="42" height="13" rx="3" fill="#3b82f6"/><text x="197" y="240" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="700">GPIO1</text>
+            <rect x="176" y="248" width="42" height="13" rx="3" fill="#3b82f6"/><text x="197" y="258" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="700">GPIO2</text>
+            <rect x="176" y="266" width="42" height="13" rx="3" fill="#10b981"/><text x="197" y="276" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="700">RGB</text>
+            <text x="126" y="294" text-anchor="middle" fill="#38bdf8" font-size="8.5" font-weight="700">アプリ対応ピンのみ色分け</text>
+
+            <!-- エリア6: シリアルモニター / REPL -->
+            <rect x="14" y="336" width="224" height="130" rx="10" fill="#020617" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="38" y="356" fill="#4ade80" font-size="11" font-weight="800">📟 シリアルモニター / REPL</text>
+            <text x="26" y="376" fill="#cbd5e1" font-size="10" font-family="monospace">[10:42:48] AP Ready: 192.168.4.1</text>
+            <text x="26" y="393" fill="#cbd5e1" font-size="10" font-family="monospace">[10:42:50] /on</text>
+            <text x="26" y="410" fill="#cbd5e1" font-size="10" font-family="monospace">[10:42:52] /off</text>
+            <rect x="24" y="432" width="152" height="24" rx="5" fill="#0f172a" stroke="#334155"/>
+            <text x="32" y="448" fill="#64748b" font-size="10">コマンド送信...</text>
+            <rect x="182" y="432" width="46" height="24" rx="5" fill="#2563eb"/>
+            <text x="205" y="448" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700">送信</text>
+
+            <!-- エリア7: カテゴリ一覧 & ブロックパレット -->
+            <rect x="246" y="76" width="224" height="390" rx="10" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.5"/>
+            <rect x="254" y="88" width="84" height="368" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+            <g font-size="10.5" font-weight="700">
+              <text x="264" y="109" fill="#3b82f6">● ピン</text>
+              <text x="264" y="138" fill="#10b981">● シリアル</text>
+              <text x="264" y="167" fill="#9333ea">● データ</text>
+              <text x="264" y="196" fill="#0891b2">● ディスプレイ</text>
+              <text x="264" y="225" fill="#06b6d4">● センサー</text>
+              <text x="264" y="254" fill="#d97706">● イベント</text>
+              <text x="264" y="283" fill="#ea580c">● コントロール</text>
+              <text x="264" y="312" fill="#16a34a">● 計算</text>
+              <text x="264" y="341" fill="#d97706">● 変数 / 関数</text>
+              <text x="264" y="370" fill="#dc2626">● 関数の定義</text>
+              <text x="264" y="399" fill="#4f46e5">● BLE / Wi-Fi / NOW</text>
+            </g>
+            <!-- パレット内サンプル青ブロック -->
+            <rect x="346" y="96" width="116" height="28" rx="6" fill="#3b82f6"/>
+            <text x="356" y="114" fill="#ffffff" font-size="10.5" font-weight="700">デジタルピン設定</text>
+            <rect x="346" y="134" width="116" height="28" rx="6" fill="#3b82f6"/>
+            <text x="356" y="152" fill="#ffffff" font-size="10.5" font-weight="700">PWMピン出力</text>
+            <rect x="346" y="172" width="116" height="28" rx="6" fill="#3b82f6"/>
+            <text x="356" y="190" fill="#ffffff" font-size="10.5" font-weight="700">RGB LED 点灯</text>
+
+            <!-- エリア8: ブロック ワークスペース -->
+            <rect x="478" y="76" width="256" height="390" rx="10" fill="#ffffff" stroke="#38bdf8" stroke-width="1.5"/>
+            <!-- 右上に新設の元に戻す/やり直しボタン -->
+            <rect x="614" y="84" width="112" height="22" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+            <text x="670" y="98" text-anchor="middle" fill="#475569" font-size="9" font-weight="700">↩ 戻す   ↪ やり直し</text>
+
+            <!-- ブロック群 -->
+            <rect x="498" y="114" width="184" height="26" rx="6" fill="#eab308"/>
+            <text x="510" y="131" fill="#ffffff" font-size="11" font-weight="800">▶ ESP32 が起動したとき</text>
+
+            <rect x="498" y="144" width="174" height="24" rx="5" fill="#6366f1"/>
+            <text x="510" y="160" fill="#ffffff" font-size="10.5" font-weight="700">📡 Wi-Fi親機(AP)起動</text>
+
+            <rect x="498" y="172" width="164" height="24" rx="5" fill="#6366f1"/>
+            <text x="510" y="188" fill="#ffffff" font-size="10.5" font-weight="700">🌐 Webサーバー開始: 80</text>
+
+            <!-- ずっと (オレンジ) -->
+            <rect x="498" y="202" width="214" height="202" rx="8" fill="#f97316"/>
+            <text x="510" y="222" fill="#ffffff" font-size="11" font-weight="800">🔁 ずっと</text>
+            <!-- もし Webリクエスト受信 (内側オレンジ) -->
+            <rect x="514" y="232" width="190" height="156" rx="7" fill="#fb923c"/>
+            <text x="524" y="250" fill="#ffffff" font-size="10.5" font-weight="700">もし 📨 Webリクエスト受信</text>
+            <!-- RGB LED (青) -->
+            <rect x="528" y="262" width="164" height="26" rx="5" fill="#3b82f6"/>
+            <text x="538" y="279" fill="#ffffff" font-size="10.5" font-weight="700">🌈 RGB LED 点灯 / 消灯</text>
+            <!-- Web表示キーに値セット (インディゴ) -->
+            <rect x="528" y="296" width="164" height="26" rx="5" fill="#6366f1"/>
+            <text x="538" y="313" fill="#ffffff" font-size="10.5" font-weight="700">🏷️ Web表示キーに値セット</text>
+            <!-- デザイン画面を返信 (ピンク) -->
+            <rect x="528" y="330" width="164" height="26" rx="5" fill="#ec4899"/>
+            <text x="538" y="347" fill="#ffffff" font-size="10.5" font-weight="700">🎨 デザイン画面を返信</text>
+
+            <!-- エリア9: リアルタイムコード生成窓 -->
+            <rect x="742" y="76" width="224" height="316" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+            <rect x="752" y="88" width="84" height="24" rx="5" fill="#0284c7"/>
+            <text x="794" y="104" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700">Arduino C++</text>
+            <text x="880" y="104" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-weight="600">MicroPython</text>
+            <g fill="#cbd5e1" font-size="10.5" font-family="monospace">
+              <text x="756" y="138">#include &lt;Arduino.h&gt;</text>
+              <text x="756" y="156">#include &lt;WiFi.h&gt;</text>
+              <text x="756" y="182">void setup() {</text>
+              <text x="756" y="200">  Serial.begin(115200);</text>
+              <text x="756" y="218">  WiFi.softAP(...);</text>
+              <text x="756" y="236">  _tcpServer.begin(80);</text>
+              <text x="756" y="254">}</text>
+            </g>
+
+            <!-- エリア10: ESP32 ワンクリック書き込み -->
+            <rect x="742" y="398" width="224" height="68" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+            <rect x="754" y="408" width="200" height="30" rx="8" fill="#9333ea"/>
+            <text x="854" y="427" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">⬆ ESP32に書き込む (main.py)</text>
+            <text x="854" y="454" text-anchor="middle" fill="#94a3b8" font-size="9.5">USB接続後に自動転送＆サイズ検証・起動</text>
+
+            <!-- 番号バッジ 1〜10 -->
+            <g font-family="sans-serif" font-weight="800" font-size="11" text-anchor="middle">
+              <circle cx="20" cy="20" r="11" fill="#0284c7" stroke="#fff" stroke-width="1.5"/><text x="20" y="24" fill="#fff">1</text>
+              <circle cx="352" cy="20" r="11" fill="#0284c7" stroke="#fff" stroke-width="1.5"/><text x="352" y="24" fill="#fff">2</text>
+              <circle cx="510" cy="20" r="11" fill="#0284c7" stroke="#fff" stroke-width="1.5"/><text x="510" y="24" fill="#fff">3</text>
+              <circle cx="20" cy="82" r="11" fill="#0284c7" stroke="#fff" stroke-width="1.5"/><text x="20" y="86" fill="#fff">4</text>
+              <circle cx="20" cy="172" r="11" fill="#0284c7" stroke="#fff" stroke-width="1.5"/><text x="20" y="176" fill="#fff">5</text>
+              <circle cx="20" cy="342" r="11" fill="#0284c7" stroke="#fff" stroke-width="1.5"/><text x="20" y="346" fill="#fff">6</text>
+              <circle cx="252" cy="82" r="11" fill="#0284c7" stroke="#fff" stroke-width="1.5"/><text x="252" y="86" fill="#fff">7</text>
+              <circle cx="484" cy="82" r="11" fill="#0284c7" stroke="#fff" stroke-width="1.5"/><text x="484" y="86" fill="#fff">8</text>
+              <circle cx="748" cy="82" r="11" fill="#0284c7" stroke="#fff" stroke-width="1.5"/><text x="748" y="86" fill="#fff">9</text>
+              <circle cx="748" cy="404" r="11" fill="#0284c7" stroke="#fff" stroke-width="1.5"/><text x="748" y="408" fill="#fff">10</text>
+            </g>
+          </svg>
+          <p class="text-[11px] text-slate-500 text-center mt-2">
+            図1: ESP-Block Studio 最新画面レイアウト（ワークスペース右上に「↩ 元に戻す / ↪ やり直し」ボタンを新設）
+          </p>
+        </div>
+
+        <!-- 10エリア機能一覧テーブル -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left border-collapse border border-slate-200 rounded-xl overflow-hidden">
+            <thead>
+              <tr class="bg-slate-800 text-white">
+                <th class="py-2.5 px-3 w-12 text-center">番号</th>
+                <th class="py-2.5 px-3 w-52">エリア名称</th>
+                <th class="py-2.5 px-3">主な役割と機能概要</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 bg-white">
+              <tr>
+                <td class="py-2.5 px-3 text-center"><span class="num-badge">1</span></td>
+                <td class="py-2.5 px-3 font-bold">プロジェクト名 &amp; ファイルメニュー</td>
+                <td class="py-2.5 px-3">作品名の編集、全24種類のサンプル読込、ブロック＋Web画面デザインの一括保存/読込（<code class="bg-slate-100 px-1 rounded">.xml</code>）、単体HTMLアプリ保存を行います。</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 text-center"><span class="num-badge">2</span></td>
+                <td class="py-2.5 px-3 font-bold">実行 &amp; 停止コントロール</td>
+                <td class="py-2.5 px-3">実機なしでもロジック・計算・シリアル出力（<code class="bg-slate-100 px-1 rounded">[SIM]</code>ログ）を事前検証できる「▶ 実行」と強制停止（■ 停止）を行います。</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 text-center"><span class="num-badge">3</span></td>
+                <td class="py-2.5 px-3 font-bold">接続・書き込み・各種ツール群</td>
+                <td class="py-2.5 px-3">USBシリアル接続、ESP32書き込み、🎨 Web画面デザイン、📌 ピン配置・配線表、? ヘルプ、コード窓の表示/非表示を操作します。</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 text-center"><span class="num-badge">4</span></td>
+                <td class="py-2.5 px-3 font-bold">ターゲットデバイス設定</td>
+                <td class="py-2.5 px-3">使用するボード（<strong>4ボード選択 (S3/Zero/WROOM/32D)</strong> / <strong>Freenove_ESP32_WROOM</strong>）と通信速度（115200 / 9600 bps）、リセットを制御します。実機との不一致も自動検出します。</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 text-center"><span class="num-badge">5</span></td>
+                <td class="py-2.5 px-3 font-bold">📌 ピン配置図（全体 / 拡大）</td>
+                <td class="py-2.5 px-3">選択中ボード（4機種）のアプリ対応ピン（GPIO/ADC/PWM/DAC/I2C/TFT/RGB）だけを色分け整理したSVGピン配置図を表示します。「全体」「拡大」ボタンで表示を切り替えられます。</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 text-center"><span class="num-badge">6</span></td>
+                <td class="py-2.5 px-3 font-bold">シリアルモニター / REPL</td>
+                <td class="py-2.5 px-3">ESP32との送受信ログ表示、Ctrl+C 割り込み中断（PWM解放・RGB自動消灯付き）、<strong>RST</strong> ハードウェアリセット、手動コマンド送信、新品ESP32（MicroPython未導入）の自動検知を行います。</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 text-center"><span class="num-badge">7</span></td>
+                <td class="py-2.5 px-3 font-bold">カテゴリ一覧 &amp; ブロックパレット</td>
+                <td class="py-2.5 px-3">Scratch 3.0 準拠の色分けで整理された<strong>全13カテゴリ</strong>（ST7789V TFT・Bluetooth/BLE・Wi-Fi/Web・ESP-NOW含む）からブロックを選択します。</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 text-center"><span class="num-badge">8</span></td>
+                <td class="py-2.5 px-3 font-bold">ブロック ワークスペース</td>
+                <td class="py-2.5 px-3">ドラッグ＆ドロップでプログラムを組むメイン領域です。右上の<strong>「↩ 元に戻す / ↪ やり直し」</strong>（<code class="bg-slate-100 px-1 rounded">Ctrl+Z / Ctrl+Y</code>）、ズーム、ゴミ箱に対応しています。</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 text-center"><span class="num-badge">9</span></td>
+                <td class="py-2.5 px-3 font-bold">リアルタイムコード生成窓</td>
+                <td class="py-2.5 px-3">組んだブロックから <strong>Arduino C++</strong> と <strong>MicroPython</strong> のソースコードをリアルタイムに自動生成します（起動時は初期状態で非表示・右上の「表示」でいつでも開閉可能）。</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 text-center"><span class="num-badge">10</span></td>
+                <td class="py-2.5 px-3 font-bold">ESP32 ワンクリック書き込み</td>
+                <td class="py-2.5 px-3">生成された MicroPython コードを分割転送＆実機ファイルサイズ検証付きで <code class="bg-slate-100 px-1 rounded">main.py</code> へ書き込み、自動で実行を開始します。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- CHAPTER 2: 上部ヘッダーバーの各機能 -->
+    <!-- ================================================================= -->
+    <section id="ch2" class="page-card chapter-break bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6 scroll-mt-20">
+      <div class="flex items-center gap-2 border-l-4 border-sky-600 pl-3">
+        <span class="text-xs font-extrabold text-sky-600 tracking-wider">CHAPTER 2</span>
+        <h3 class="text-lg font-extrabold text-slate-900">上部ヘッダーバーの各機能</h3>
+      </div>
+
+      <!-- 1. ファイルメニュー -->
+      <div class="space-y-2.5">
+        <h4 class="font-bold text-base text-slate-900 flex items-center gap-2">
+          <span class="num-badge">1</span> プロジェクト名 &amp; ファイル / サンプルメニュー
+        </h4>
+        <ul class="list-disc list-inside text-xs sm:text-sm text-slate-700 space-y-1.5 leading-relaxed pl-1">
+          <li><strong>プロジェクト名入力欄</strong>：現在の作品名を編集でき、XML・コード・HTML保存時のファイル名に反映されます。サンプルを切り替えると自動でサンプル名に更新されます。</li>
+          <li><strong>全24種類のサンプルプロジェクト</strong>：
+            <ul class="list-none pl-5 mt-1 space-y-1 text-xs text-slate-600">
+              <li>• <strong>Bluetooth (BLE) / Wi-Fi / ESP-NOW (7種)</strong>：Web画面デザイン活用！BLE操作盤、BLEサーボ操作、BLE双方向センサー＆LED、<strong>Wi-Fi APモードWebサーバー</strong>、<strong>既存Wi-Fi接続Webサーバー</strong>、<strong>ESP-NOW 一斉送信</strong>、<strong>ESP-NOW 受信＆RGB制御</strong></li>
+              <li>• <strong>基本・LED・DAC・ブザー (4種)</strong>：ESP32-S3 オンボードRGB LED (GPIO 48) Lチカ、標準LED Lチカ、<strong>ESP32 WROOM DACアナログ出力(GPIO 25)</strong>、圧電ブザードレミメロディ</li>
+              <li>• <strong>各種センサー (7種)</strong>：光センサー(CdSセル)、<strong>アナログ温度センサー(TMP36GZ)</strong>、超音波距離(HC-SR04)、水位・水滴、人感(HC-SR501)、赤外線障害物、傾き(SW-520D)</li>
+              <li>• <strong>サーボ・アクチュエータ・ディスプレイ (6種)</strong>：角度サーボ(SG90)、連続回転サーボ(FS90R)、超音波＋FS90R自動停止ロボット、電磁石モジュール、I2C 1602 LCD、<strong>2.0インチ ST7789V カラーTFT液晶</strong></li>
+            </ul>
+          </li>
+          <li><strong>ブロックプロジェクト保存 / 読込 (<code class="bg-slate-100 px-1 rounded">.xml</code>)</strong>：組んだブロックと<strong>「Web画面デザイン」のパーツ配置・色・設定を1つのXMLファイルに同時保存</strong>し、読み込み時にまるごと復元・再編集できます。</li>
+          <li><strong>単体HTMLアプリを保存 (USB接続用)</strong>：オフライン環境や学校のPC・Chromebookでも直接開いて使える単体HTMLファイルを書き出します。</li>
+        </ul>
+      </div>
+
+      <!-- 2. 実行・停止 -->
+      <div class="space-y-2">
+        <h4 class="font-bold text-base text-slate-900 flex items-center gap-2">
+          <span class="num-badge">2</span> 実行 &amp; 停止（仮想シミュレーター操作）
+        </h4>
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+          実機をUSB接続していなくても、<strong>「▶ 実行」</strong>を押すことでブロックの制御ロジックや計算結果・BLE/Wi-Fi/ESP-NOWの動作をシリアルモニター上の <code class="bg-slate-100 px-1 rounded">[SIM]</code> ログとして事前確認できます。<strong>「■ 停止」</strong>で動作を終了します。
+        </p>
+      </div>
+
+      <!-- 3. ツールボタン -->
+      <div class="space-y-2.5">
+        <h4 class="font-bold text-base text-slate-900 flex items-center gap-2">
+          <span class="num-badge">3</span> 接続・書き込み・各種ツールボタン
+        </h4>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left border-collapse border border-slate-200 rounded-xl overflow-hidden">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-2.5 px-3 w-48">ボタン名</th>
+                <th class="py-2.5 px-3">機能と使い方</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="py-2.5 px-3 font-bold">● デバイスに接続 / 切断する</td>
+                <td class="py-2.5 px-3">Web Serial API でUSBシリアルポートを開閉します（接続中は緑インジケーターが点滅）。USBケーブルが抜けた場合は自動で切断を検知して通知します。</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-bold">⬆ 書き込み</td>
+                <td class="py-2.5 px-3">MicroPython 応答とボード一致を自動確認し、<code class="bg-slate-100 px-1 rounded">main.py</code> へ安全に分割書き込み＆自動起動します。工場出荷状態のESP32を検出した場合は<strong>内蔵フラッシュ書き込みツール</strong>が起動します。</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-bold">🎨 Web画面デザイン</td>
+                <td class="py-2.5 px-3">HTMLを書かずにスマホ用操作画面を視覚的に設計できます。テキスト・図形・ボタン・ESP32返送値ブロックの配置、▲▼並べ替え、テンプレート切替、<strong>デザイナー内アンドゥ/リドゥ</strong>、<strong>1秒リアルタイム自動更新</strong>に対応し、Bluetooth (BLE) と Wi-Fi Webサーバーの両方でそのまま利用できます。ヘッダーの「<strong>📱 BT操作画面を開く</strong>」からスマホ/PC用リモコンを即起動できます。</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-bold">📌 ピン配置・配線表</td>
+                <td class="py-2.5 px-3">選択中ボード（ESP32-S3 / S3-Zero / Freenove WROOM / DevKitC-32D）のビジュアルピン配置図（アプリ対応機能のみ整理表示）と、TMP36・CdS・HC-SR04・サーボ・LCD等の<strong>センサー別配線早見表</strong>を切り替えて確認できます。</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-bold">? ヘルプ</td>
+                <td class="py-2.5 px-3">USB接続からブロック配置・書き込みまでのクイックスタートガイドを表示します。</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-bold">&lt;/&gt; コード 表示 / 非表示</td>
+                <td class="py-2.5 px-3">右ペインのソースコード表示窓をワンクリックで切り替えます（起動時はワークスペースを広く使えるよう<strong>初期状態で非表示</strong>になっており、「表示」を押すと展開されます）。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- CHAPTER 3: 左・中央・右ペインの見方と操作 -->
+    <!-- ================================================================= -->
+    <section id="ch3" class="page-card chapter-break bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6 scroll-mt-20">
+      <div class="flex items-center gap-2 border-l-4 border-sky-600 pl-3">
+        <span class="text-xs font-extrabold text-sky-600 tracking-wider">CHAPTER 3</span>
+        <h3 class="text-lg font-extrabold text-slate-900">左・中央・右ペインの見方と操作</h3>
+      </div>
+
+      <!-- 4 & 5 -->
+      <div class="space-y-2">
+        <h4 class="font-bold text-base text-slate-900 flex items-center gap-2">
+          <span class="num-badge">4</span> ターゲットデバイス設定 &amp; <span class="num-badge">5</span> ピン配置図（左ペイン）
+        </h4>
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+          使用するボード（<strong>4ボード選択 (S3/Zero/WROOM/32D)</strong> または <strong>Freenove_ESP32_WROOM</strong>）を切り替えると、すべてのブロック内のGPIO・ADC・RGB LED・I2C（SDA/SCL）のピン選択肢が自動でそのボード仕様へ切り替わります。万が一、USB接続した実機と選択中のボードが異なっている場合は、<strong>デバイス不一致アラート</strong>が表示されワンクリックで正しいボードへ切替できます。
+        </p>
+      </div>
+
+      <!-- 6 -->
+      <div class="space-y-2">
+        <h4 class="font-bold text-base text-slate-900 flex items-center gap-2">
+          <span class="num-badge">6</span> シリアルモニター / REPL &amp; 内蔵 MicroPython 書き込みツール
+        </h4>
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+          ESP32からの出力を時刻付きで表示します。実行中のプログラムを止めたいときは <strong>Ctrl+C</strong> ボタンを押すと停止と同時にオンボードRGB LEDも自動消灯します。また、MicroPython 未導入の新品ESP32へ書き込もうとした際は、アプリ内蔵の <strong>MicroPython 自動初期化・フラッシュ書き込みツール（esptool-js）</strong> が開き、フラッシュ全消去（Erase）→ <code class="bg-slate-100 px-1 rounded">.bin</code> 書き込み → ブロックの <code class="bg-slate-100 px-1 rounded">main.py</code> 書き込みまで一気に行えます。
+        </p>
+      </div>
+
+      <!-- 7 & 8: カテゴリ一覧（全13カテゴリ） -->
+      <div class="space-y-2.5">
+        <h4 class="font-bold text-base text-slate-900 flex items-center gap-2">
+          <span class="num-badge">7</span> カテゴリ一覧（全13カテゴリ） &amp; <span class="num-badge">8</span> ワークスペース
+        </h4>
+        <p class="text-xs sm:text-sm text-slate-600">
+          ワークスペース右上の<strong>「↩ 元に戻す」「↪ やり直し」</strong>（または <code class="bg-slate-100 px-1 rounded">Ctrl+Z</code> / <code class="bg-slate-100 px-1 rounded">Ctrl+Y</code>）で、ブロック操作をいつでもやり直せます。
+        </p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left border-collapse border border-slate-200 rounded-xl overflow-hidden">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-2 px-3 w-44">カテゴリ名</th>
+                <th class="py-2 px-3">主な収録ブロック</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="py-2 px-3 font-bold text-blue-600">● 1. ピン</td>
+                <td class="py-2 px-3">デジタル入出力(HIGH/LOW/プルアップ/プルダウン)、ピンモード、デジタル読取、PWM出力(0〜1023)、<strong>DAC出力(0〜255・WROOM/32D実機DAC対応)</strong>、アナログ読取、角度サーボ(SG90)、連続回転サーボ(FS90R)、電磁石、音階ブザー、RGB LED点灯・明るさ・消灯</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-bold text-emerald-600">● 2. シリアルポート</td>
+                <td class="py-2 px-3">ボーレート設定、シリアル書込（改行あり/なし/印字可能文字）、読取可能バイト数、1行文字列読取、1バイト読取、タイムアウト設定、送信完了待ち・クリア</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-bold text-purple-600">● 3. データ</td>
+                <td class="py-2 px-3">範囲マッピング、値の範囲制約、型変換（整数/小数/文字列）、ASCII文字/番号変換、クイック変数（<code class="bg-slate-100 px-1 rounded">in1, in2, dist, speed, count, I</code>）セット/取得</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-bold text-cyan-700">● 4. ディスプレイ</td>
+                <td class="py-2 px-3">I2C LCD1602（初期化・文字表示・クリア）に加え、<strong>2.0インチ ST7789V カラーTFT液晶（SPI初期化・画面塗りつぶし・文字・四角形・円・線描画）</strong>を収録</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-bold text-cyan-600">● 5. センサー</td>
+                <td class="py-2 px-3">超音波距離(HC-SR04)、<strong>アナログ温度(TMP36)</strong>、光センサー(CdSセル)、水位・水滴センサー、人感(PIR)、赤外線障害物、傾き(SW-520D)、タイマー取得/リセット、BOOTボタン押下、タッチセンサー、DHT11/DHT22温湿度</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-bold text-amber-500">● 6. イベント</td>
+                <td class="py-2 px-3">ESP32起動時トリガー、外部割込み(IRQ: 立ち上がり/立ち下がり/両エッジ)、外部割込み無効化、<strong>BASIC風ラベル（🏷️ ラベル）</strong></td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-bold text-orange-600">● 7. コントロール</td>
+                <td class="py-2 px-3">秒待つ、回数指定・ずっと・条件繰り返し、もし〜なら/そうでなければ、FOR〜TO〜STEP〜NEXT、break/続行、〜まで待つ、停止キャップ、<strong>GOTO・ON GOTO（ジャンプ先実行後に終了）</strong>、GOSUB・RETURN（呼び出し元へ復帰）</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-bold text-green-600">● 8. 計算</td>
+                <td class="py-2 px-3">四則演算、乱数、大小比較、論理演算(かつ/または/ではない)、文字列連結・文字位置・長さ・検索、余り、丸め、平方根・対数、三角関数、定数π</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-bold text-amber-600">● 9. 変数 / 関数</td>
+                <td class="py-2 px-3">変数の作成、値の代入（初期数値入力欄 <code class="bg-slate-100 px-1 rounded">0</code> 付き）、値の増減（初期数値入力欄 <code class="bg-slate-100 px-1 rounded">1</code> 付き）、変数値の参照</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-bold text-red-600">● 10. 関数の定義</td>
+                <td class="py-2 px-3">関数定義（戻り値なし/あり・引数追加）、条件付き早期リターン、定義した関数の呼び出し</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-bold text-indigo-600">● 11. Bluetooth / IoT</td>
+                <td class="py-2 px-3">Bluetooth(BLE)起動・接続状態・デバイス名取得、BLEリモコン通信開始・コマンド受信・スライダー受信/値取得、Web表示キーのセット＆取得、🎨 設計したWeb画面データ(JSON)送信</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-bold text-sky-600">● 12. Wi-Fi / Web</td>
+                <td class="py-2 px-3">Wi-Fiルーター接続、Wi-Fi親機(AP)起動、接続状態・IPアドレス取得、Webサーバー開始(ポート指定)、アクセス受信・パス取得、HTML応答、Web表示キー/スライダー連携、🎨 設計したWeb画面をブラウザに送信（<code class="bg-slate-100 px-1 rounded">?ajax=1</code>高速応答対応）、HTTP GET取得</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-bold text-violet-600">● 13. ESP-NOW</td>
+                <td class="py-2 px-3">ルーター不要のESP32間ダイレクト無線通信（初期化・MACアドレス取得・ピア追加・1対1送信・一斉ブロードキャスト・受信判定・受信メッセージ/送信元MAC取得）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 9 & 10 -->
+      <div class="space-y-2">
+        <h4 class="font-bold text-base text-slate-900 flex items-center gap-2">
+          <span class="num-badge">9</span> リアルタイムコード生成 &amp; <span class="num-badge">10</span> ESP32へのワンクリック書き込み
+        </h4>
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+          右ペインに Arduino C++ と MicroPython のコードが即座に生成されます。USB接続中は紫色の<strong>「⬆ ESP32に書き込む (MicroPython main.py)」</strong>を押すと、チャンク分割転送と実機サイズ検証を行って確実に <code class="bg-slate-100 px-1 rounded">main.py</code> を更新・自動起動します。
+        </p>
+        <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-xs text-sky-900">
+          <strong>💡 USB接続のポイント：</strong> 4ボード選択 (S3/Zero/WROOM/32D) のように USB-C 端子が2つあるボードは、データ通信対応のUSBケーブルを <strong>「UART / COM」側</strong>（またはUSBシリアル認識される側）に接続してください。
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- CHAPTER 4: 実践ガイド -->
+    <!-- ================================================================= -->
+    <section id="ch4" class="page-card chapter-break bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-5 scroll-mt-20">
+      <div class="flex items-center gap-2 border-l-4 border-sky-600 pl-3">
+        <span class="text-xs font-extrabold text-sky-600 tracking-wider">CHAPTER 4</span>
+        <h3 class="text-lg font-extrabold text-slate-900">実践ガイド：スマホで作る「双方向 IoT Webリモコン」</h3>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+        サンプル<strong>「📡 Wi-Fi APモード単体 Webサーバー（LED操作）」</strong>や<strong>「🎨 Web画面デザイン活用！Bluetooth(BLE)操作盤」</strong>をベースに、ルーター不要でスマホブラウザから RGB LED の操作とセンサー値をスマホブラウザから RGB LED の操作と光センサー（CdSセル）の明るさを<strong>画面チラつきなしで1秒ごとにリアルタイム監視</strong>する構成です。
+      </p>
+
+      <div class="space-y-4">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+          <h4 class="font-bold text-sm text-slate-900">STEP 1：起動と Wi-Fi 親機 (AP)・Webサーバーの立ち上げ</h4>
+          <ol class="list-decimal list-inside text-xs sm:text-sm text-slate-700 space-y-1">
+            <li><strong>Wi-Fi親機(AP)起動</strong>：ESP32自身が親機（SSID: <code class="bg-white border px-1 rounded">ESP32-Robot</code> / パスワード: <code class="bg-white border px-1 rounded">12345678</code>）として起動します。</li>
+            <li><strong>Webサーバー開始</strong>：ポート <code class="bg-white border px-1 rounded">80</code> 番でスマホからのHTTPアクセス待ち受けを開始します。</li>
+            <li><strong>初期状態セット</strong>：Web表示キー <code class="bg-white border px-1 rounded">status</code> に初期文字列 <code class="bg-white border px-1 rounded">"待機中"</code> をセットします。</li>
+          </ol>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
+          <h4 class="font-bold text-sm text-slate-900">STEP 2：スマホからのリクエストパス判定と RGB LED 制御</h4>
+          <p class="text-xs text-slate-600">「ずっと」ループ内で光センサー（GPIO 1）の明るさ(0〜100%)を常に <code class="bg-white border px-1 rounded">sensor</code> キーへ更新しつつ、押されたボタンのURLパスに応じてLEDを制御します。</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left border-collapse border border-slate-200 bg-white rounded-lg overflow-hidden">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="py-2 px-3 w-32">リクエストパス</th>
+                  <th class="py-2 px-3">ハードウェア制御内容</th>
+                  <th class="py-2 px-3 w-44">Web表示キー (status)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr>
+                  <td class="py-2 px-3 font-mono font-bold text-indigo-700">/on</td>
+                  <td class="py-2 px-3">オンボードRGB LED（GPIO 48）を<strong>緑色</strong>で点灯</td>
+                  <td class="py-2 px-3 font-mono">"緑LED ON"</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 font-mono font-bold text-indigo-700">/btn2</td>
+                  <td class="py-2 px-3">オンボードRGB LED（GPIO 48）を<strong>水色</strong>で点灯</td>
+                  <td class="py-2 px-3 font-mono">"水色LED ON"</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 font-mono font-bold text-indigo-700">/off</td>
+                  <td class="py-2 px-3">オンボードRGB LED（GPIO 48）を<strong>消灯 (OFF)</strong></td>
+                  <td class="py-2 px-3 font-mono">"消灯 (OFF)"</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+          <h4 class="font-bold text-sm text-slate-900">STEP 3：デザイン済みWeb画面の返信とスマホ操作</h4>
+          <ol class="list-decimal list-inside text-xs sm:text-sm text-slate-700 space-y-1.5 leading-relaxed">
+            <li><strong>デザイン画面の返信</strong>：<code class="bg-pink-50 text-pink-700 border border-pink-200 px-1.5 py-0.5 rounded font-bold">🎨 デザインしたWeb画面を返信する（クリックで編集）</code> を配置します。ブロックをクリックするとデザイン窓が開き、ボタン色・文字・配置を自由に編集できます。</li>
+            <li><strong>スマホでの操作手順</strong>：スマホのWi-Fi設定で <strong><code class="bg-white border px-1 rounded">ESP32-Robot</code></strong>（パスワード: <code class="bg-white border px-1 rounded">12345678</code>）へ接続し、ブラウザのURL欄に <strong><code class="bg-white border px-1 rounded">http://192.168.4.1</code></strong> を入力します。</li>
+            <li><strong>1秒リアルタイム自動更新</strong>：Web画面は裏側で <code class="bg-white border px-1 rounded">/api/data</code> から最新JSONを取得するため、ボタン操作時は <code class="bg-white border px-1 rounded">?ajax=1</code> により即座に JSON で画面反映され、さらに裏側で <code class="bg-white border px-1 rounded">/api/data</code> から<strong>1秒ごとにセンサー値とLED状態がなめらかに更新</strong>されます。</li>
+          </ol>
+        </div>
+      </div>
+
+      <footer class="pt-4 border-t border-slate-200 text-center text-[11px] text-slate-400">
+        ESP-Block Studio ビジュアル取扱説明書 — Windows 11 &amp; Chromebook 対応 ESP32 ビジュアルプログラミング環境
+      </footer>
+    </section>
+
+  </main>
+</body>
+</html>

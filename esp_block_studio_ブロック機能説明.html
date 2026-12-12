@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESP-Block Studio ブロック機能説明書</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      section { break-inside: avoid; page-break-inside: avoid; }
+      tr { break-inside: avoid; page-break-inside: avoid; }
+    }
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased">
+
+  <!-- トップヘッダー（印刷時は非表示） -->
+  <header class="no-print sticky top-0 z-30 bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl">📘</span>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight">ESP-Block Studio ブロック機能説明書</h1>
+          <p class="text-[11px] text-sky-100">全13カテゴリ・全ブロックの形状イラスト＆機能リファレンス</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <input id="search-input" type="text" placeholder="🔍 ブロック名・機能で検索..."
+          oninput="filterBlocks(this.value)"
+          class="bg-white/15 hover:bg-white/25 focus:bg-white focus:text-slate-800 text-white placeholder-white/75 text-xs px-3 py-1.5 rounded-xl border border-white/25 focus:outline-none w-48 sm:w-64 transition" />
+        <button onclick="window.print()"
+          class="bg-white text-sky-700 hover:bg-sky-50 font-bold text-xs px-3.5 py-1.5 rounded-xl shadow-sm transition flex items-center gap-1 cursor-pointer">
+          <span>🖨️</span>
+          <span>印刷 / PDF保存</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- カテゴリジャンプバー -->
+    <nav class="bg-slate-900/25 border-t border-white/15 overflow-x-auto">
+      <div id="category-nav" class="max-w-6xl mx-auto px-4 py-1.5 flex items-center gap-1.5 text-[11px] font-bold whitespace-nowrap"></div>
+    </nav>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- タイトル＆凡例カード -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+      <div class="border-b border-slate-100 pb-3">
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">ESP-Block Studio ブロック機能説明書</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">
+          <strong>ESP-Block Studio</strong> で使用できる全13カテゴリのブロック一覧です。実際のブロック形状（スタック・値・条件・C字ループ・ハット）と設定項目・動作をまとめています。
+        </p>
+      </div>
+
+      <!-- 形状の凡例 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center gap-3">
+          <div id="legend-hat" class="shrink-0"></div>
+          <div>
+            <div class="font-bold text-slate-800">ハットブロック</div>
+            <div class="text-[11px] text-slate-500">起動や割込み・ラベルなど処理の起点</div>
+          </div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center gap-3">
+          <div id="legend-stack" class="shrink-0"></div>
+          <div>
+            <div class="font-bold text-slate-800">処理ブロック</div>
+            <div class="text-[11px] text-slate-500">上下につなげて順番に実行</div>
+          </div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center gap-3">
+          <div id="legend-reporter" class="shrink-0"></div>
+          <div>
+            <div class="font-bold text-slate-800">値ブロック（丸型）</div>
+            <div class="text-[11px] text-slate-500">数値・文字列を返す部品</div>
+          </div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center gap-3">
+          <div id="legend-boolean" class="shrink-0"></div>
+          <div>
+            <div class="font-bold text-slate-800">条件ブロック（六角形）</div>
+            <div class="text-[11px] text-slate-500">true / false を判定する部品</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- カテゴリ別ブロック一覧コンテナ -->
+    <div id="manual-sections" class="space-y-6"></div>
+
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 py-6 text-center text-xs text-slate-400">
+    ESP-Block Studio — Windows 11 &amp; Chromebook 対応 ESP32 ビジュアルプログラミング環境
+  </footer>
+
+  <script>
+    /* =========================================================================
+       ブロックデータ定義（最新 全11カテゴリ・全ブロック）
+       ========================================================================= */
+    const CATEGORIES = [
+      {
+        id: 'cat-pin',
+        num: '1',
+        name: 'ピン',
+        color: '#3b82f6',
+        stroke: '#1d4ed8',
+        desc: 'ESP32のGPIOピン入出力や、角度サーボ(SG90)・連続回転サーボ(FS90R)、電磁石、電子ブザー、WS2812系フルカラーRGB LEDを制御するブロックです。',
+        blocks: [
+          {
+            shape: 'stack',
+            tokens: ['⚡ デジタルピン', { drop: '48' }, 'を', { drop: 'HIGH (ON)' }, 'に設定'],
+            desc: '指定したGPIOピンの出力・状態を設定します。<strong>HIGH (ON)</strong> は 3.3V出力、<strong>LOW (OFF)</strong> は 0V出力、<strong>入力 プルアップ / プルダウン</strong> は入力モード＋内部抵抗設定を行います。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['⚙️ デジタルピン', { drop: '48' }, 'のモードを', { drop: '出力 (OUTPUT)' }, 'に設定'],
+            desc: 'ピンの動作モードを明示的に切り替えます（<code class="bg-slate-100 px-1 rounded">OUTPUT</code> / <code class="bg-slate-100 px-1 rounded">INPUT</code> / <code class="bg-slate-100 px-1 rounded">INPUT_PULLUP</code> / <code class="bg-slate-100 px-1 rounded">INPUT_PULLDOWN</code>）。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['📥 デジタルピン', { drop: '48' }, 'を読み取る'],
+            desc: '指定したデジタルピンの電圧レベルを読み取り、HIGHなら <code class="bg-slate-100 px-1 rounded">1</code>、LOWなら <code class="bg-slate-100 px-1 rounded">0</code> を返します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['〰️ PWMピン', { drop: '1' }, 'の出力を', { num: '512' }, 'に設定 (0〜1023)'],
+            desc: 'PWM（パルス幅変調）で疑似アナログ電圧を出力します。LEDの明るさ調整やDCモーター速度制御に使用します（<code class="bg-slate-100 px-1 rounded">0</code>＝0% 〜 <code class="bg-slate-100 px-1 rounded">1023</code>＝100%）。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['🎛️ DACピン', { drop: '25 (DAC1)' }, 'のアナログ出力を', { num: '128' }, 'に設定 (0〜255)'],
+            desc: '0〜3.3Vの真正アナログ電圧を出力します。<strong>Freenove ESP32 WROOM / DevKitC-32D</strong> では実機DAC（<code class="bg-slate-100 px-1 rounded">GPIO 25 / 26</code>）で動作し、DAC非搭載の ESP32-S3 系では自動でPWM出力に代替されます。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['🎚️ アナログピン', { drop: '1' }, 'を読み取る'],
+            desc: 'ADC（アナログ-デジタル変換）対応ピンから電圧を読み取り、<code class="bg-slate-100 px-1 rounded">0</code> 〜 <code class="bg-slate-100 px-1 rounded">4095</code>（12bit分解能・0V〜3.3V）の整数値を返します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['🦾 サーボピン(SG90)', { drop: '21' }, 'の角度を', { num: '90' }, '度に設定'],
+            desc: '標準RC角度サーボモーター（SG90・50Hz PWM）を指定した角度（<code class="bg-slate-100 px-1 rounded">0</code> 〜 <code class="bg-slate-100 px-1 rounded">180</code> 度）へ回転させます。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['🎡 連続回転サーボ(FS90R) ピン', { drop: '21' }, 'を', { drop: '正転' }, '速度', { num: '80' }, '% (0-100) で回す'],
+            desc: '360度連続回転サーボ（FS90R）の回転方向（<strong>正転 / 逆転 / 停止</strong>）と速度（<code class="bg-slate-100 px-1 rounded">0〜100%</code>）を制御します。ロボットカーの駆動輪に最適です。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['🧲 電磁石 ピン', { drop: '4' }, 'を', { drop: 'ON (吸着)' }, 'にする'],
+            desc: 'Keyestudio等の電磁石モジュールの磁力を <strong>ON (吸着)</strong> / <strong>OFF (解放)</strong> で切り替えます。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['🎵 ピン', { drop: '4' }, 'で音階', { drop: 'ド (262Hz)' }, 'を', { num: '0.5' }, '秒再生'],
+            desc: '圧電ブザー（パッシブブザー）から「ド(262Hz)〜高いド(523Hz)」の音階を指定秒数だけ鳴らします。シミュレーター上でも音が鳴ります。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['🌈 RGB LED ピン', { drop: '48' }, 'を', { drop: '🔴 赤色' }, 'で点灯'],
+            desc: 'オンボードや外部のWS2812（NeoPixel）フルカラーLEDを指定した色で点灯させます（ESP32-S3 N16R8は標準で <code class="bg-slate-100 px-1 rounded">GPIO 48</code>、Freenove ESP32 WROOMは <code class="bg-slate-100 px-1 rounded">GPIO 16</code>）。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['💡 RGB LED の明るさを', { num: '30' }, '% に設定'],
+            desc: 'RGB LEDの発光輝度を <code class="bg-slate-100 px-1 rounded">0</code> 〜 <code class="bg-slate-100 px-1 rounded">100</code>% の範囲で調整します（眩しさを抑えたいときは <code class="bg-slate-100 px-1 rounded">20</code>〜<code class="bg-slate-100 px-1 rounded">30</code>% 推奨）。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['⬛ RGB LED ピン', { drop: '48' }, 'を消灯'],
+            desc: '指定したピンのRGB LEDを消灯（RGB値 <code class="bg-slate-100 px-1 rounded">0, 0, 0</code>）にします。'
+          }
+        ]
+      },
+      {
+        id: 'cat-serial',
+        num: '2',
+        name: 'シリアルポート',
+        color: '#10b981',
+        stroke: '#047857',
+        desc: 'USBシリアル通信を通じて、PC側の「シリアルモニター / REPL」と文字列やデータをやり取りするブロックです。',
+        blocks: [
+          {
+            shape: 'stack',
+            tokens: ['🔌 シリアルポートのボーレートを', { drop: '115200' }, 'に設定'],
+            desc: 'シリアル通信速度（ボーレート：<code class="bg-slate-100 px-1 rounded">9600〜115200</code> bps）を設定します（ESP32では通常 <code class="bg-slate-100 px-1 rounded">115200</code> を使用します）。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['📤 シリアルポートに', { str: 'hello' }, 'を書き込む', { drop: '（改行あり）' }],
+            desc: '文字列や数値をPCのシリアルモニターへ送信します。ドロップダウンで<strong>（改行あり）</strong>と<strong>（改行なし）</strong>を切り替えられます。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['📤 シリアルポートに', { str: 'hello' }, 'を印字可能な文字として書き込む'],
+            desc: '値を印字可能な文字列形式へ変換し、改行なしでシリアルポートへ連続送信します。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['📥 シリアルポートの読み取り可能なバイト数'],
+            desc: 'PCから送信されて受信バッファに溜まっているデータの有無・文字数を返します。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['📥 シリアルポートから文字列を読み取る'],
+            desc: '改行（<code class="bg-slate-100 px-1 rounded">\\n</code>）までの1行分の文字列を受信して返します。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['📥 シリアルポートから1バイト読み取る'],
+            desc: '受信バッファから先頭の1文字分の文字コード（ASCII数値、データなし時は <code class="bg-slate-100 px-1 rounded">-1</code>）を読み取ります。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['⚙️ シリアルポートのタイムアウトを', { num: '1000' }, 'ms に設定'],
+            desc: 'シリアル受信時の最大待機時間（タイムアウト）をミリ秒（<code class="bg-slate-100 px-1 rounded">ms</code>）単位で設定します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['🧹 シリアルポートの送信完了待ち・クリア'],
+            desc: '送信バッファ内のデータが出力完了するまで待機し、シリアル通信の状態を整えます（Arduinoの <code class="bg-slate-100 px-1 rounded">Serial.flush()</code>）。'
+          }
+        ]
+      },
+      {
+        id: 'cat-data',
+        num: '3',
+        name: 'データ',
+        color: '#9333ea',
+        stroke: '#6b21a8',
+        desc: 'センサー値のスケール変換（スケーリング）、数値の範囲制限、データ型・文字コードの変換、およびクイック変数の操作を行うブロックです。',
+        blocks: [
+          {
+            shape: 'reporter',
+            tokens: ['📐', { num: '50' }, 'を (', { num: '1' }, ',', { num: '100' }, ') から (', { num: '0' }, ',', { num: '4095' }, ') にマッピング'],
+            desc: '入力範囲の値を別の出力範囲へ比例変換します。例：アナログ入力 <code class="bg-slate-100 px-1 rounded">0〜4095</code> をサーボ角度 <code class="bg-slate-100 px-1 rounded">0〜180</code> に変換。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['📏', { num: '50' }, 'を (', { num: '1' }, ',', { num: '100' }, ') の間に制約'],
+            desc: '値が最小値未満なら最小値に、最大値を超えたら最大値に丸め込みます。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['🔄', { drop: '整数' }, 'に変換した', { str: '123' }],
+            desc: '文字列 <code class="bg-slate-100 px-1 rounded">"123"</code> を整数 <code class="bg-slate-100 px-1 rounded">123</code> や小数に変換したり、数値を文字列にキャストします。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['🔤', { num: '97' }, '変換されたASCII 文字'],
+            desc: 'ASCII文字コード（例: <code class="bg-slate-100 px-1 rounded">65</code>）を対応する1文字（例: <code class="bg-slate-100 px-1 rounded">"A"</code>）に変換します。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['🔢', { str: 'a' }, '変換されたASCII 番号'],
+            desc: '1文字（例: <code class="bg-slate-100 px-1 rounded">"a"</code>）をASCII文字コードの数値（例: <code class="bg-slate-100 px-1 rounded">97</code>）に変換します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['📦', { drop: 'in1' }, 'に', { num: '0' }, 'をセット'],
+            desc: 'あらかじめ用意されたクイック変数（<code class="bg-slate-100 px-1 rounded">in1, in2, dist, speed, count, I</code>）にセンサー値や計算結果を素早く代入します。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['📦', { drop: 'in1' }],
+            desc: 'クイック変数（<code class="bg-slate-100 px-1 rounded">in1, in2, dist, speed, count, I</code>）に保存されている現在の値を取得します。'
+          }
+        ]
+      },
+      {
+        id: 'cat-display',
+        num: '4',
+        name: 'ディスプレイ',
+        color: '#0891b2',
+        stroke: '#155e75',
+        desc: 'I2C接続の1602 LCD（16×2行）および SPI接続の 2.0インチ ST7789V カラーTFT液晶（240×320）へ文字や図形を描画するブロックです。',
+        blocks: [
+          {
+            shape: 'stack',
+            tokens: ['🖥️ I2C LCD1602 初期化 SDA', { drop: '8' }, 'SCL', { drop: '9' }],
+            desc: 'I2C 1602 LCDモジュールを初期化します（ESP32-S3の標準は <code class="bg-slate-100 px-1 rounded">SDA=8, SCL=9</code>、Freenove ESP32 WROOMは <code class="bg-slate-100 px-1 rounded">SDA=21, SCL=22</code>）。アドレス（<code class="bg-slate-100 px-1 rounded">0x27 / 0x3F</code>）は自動検出されます。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['📝 LCD', { drop: '1行目' }, { num: '0' }, '列目から', { str: 'Hello LCD!' }, 'を表示'],
+            desc: 'LCDの指定した行（1行目 / 2行目）と開始列（<code class="bg-slate-100 px-1 rounded">0〜15</code>）に文字列や変数の値を表示します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['🧹 LCD 画面を消去 (クリア)'],
+            desc: 'LCD画面に表示されているすべての文字を消去します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['🖥️ TFT(ST7789V) 初期化 SCL', { drop: '12' }, 'SDA', { drop: '11' }, 'RES', { drop: '13' }, 'DC', { drop: '14' }, 'CS', { drop: '10' }, '向き', { drop: '横(1)' }],
+            desc: '2.0インチ ST7789V カラーTFTディスプレイをSPI接続で初期化します（<code class="bg-slate-100 px-1 rounded">縦/横</code> の4方向回転に対応）。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['🎨 TFT 画面を', { drop: '⬛ 黒' }, 'で塗りつぶす'],
+            desc: 'TFTディスプレイ全体を黒・白・赤・緑・青・黄・シアン等の指定色で塗りつぶします。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['✏️ TFT 文字', { str: 'ESP32' }, 'X', { num: '20' }, 'Y', { num: '20' }, '色', { drop: '⬜ 白' }, '倍率', { drop: '2倍' }],
+            desc: 'TFT画面の座標 <code class="bg-slate-100 px-1 rounded">(X, Y)</code> に指定した文字・数値（変数も可）を任意の倍率と色で表示します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['▭ TFT 四角形 X', { num: '10' }, 'Y', { num: '10' }, '幅', { num: '100' }, '高', { num: '50' }, '色', { drop: '🟦 青' }, { drop: '塗りつぶし' }],
+            desc: 'TFT画面に四角形を描画します（<strong>塗りつぶし / 枠線のみ</strong> を選択可能）。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['⚪ TFT 円 X', { num: '120' }, 'Y', { num: '120' }, '半径', { num: '30' }, '色', { drop: '🟨 黄' }, { drop: '塗りつぶし' }],
+            desc: '中心座標 <code class="bg-slate-100 px-1 rounded">(X, Y)</code> と半径を指定して円を描画します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['📏 TFT 直線 X1', { num: '0' }, 'Y1', { num: '0' }, 'X2', { num: '200' }, 'Y2', { num: '200' }, '色', { drop: '🟩 緑' }],
+            desc: '始点 <code class="bg-slate-100 px-1 rounded">(X1, Y1)</code> から終点 <code class="bg-slate-100 px-1 rounded">(X2, Y2)</code> まで直線を引きます。'
+          }
+        ]
+      },
+      {
+        id: 'cat-sensor',
+        num: '5',
+        name: 'センサー',
+        color: '#06b6d4',
+        stroke: '#0e7490',
+        desc: '距離・温度・光・水位・人感・障害物・傾きなど各種センサーモジュールやESP32内蔵機能から環境情報を取得するブロックです。',
+        blocks: [
+          {
+            shape: 'reporter',
+            tokens: ['🦇 超音波センサ トリグピン', { drop: '18' }, 'エコーピン', { drop: '17' }],
+            desc: 'HC-SR04等の超音波距離センサーで対象物までの距離を計測し、センチメートル（<code class="bg-slate-100 px-1 rounded">cm</code>）単位で返します。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['🌡️ 温度センサー(TMP36) ピン', { drop: '1' }, 'の', { drop: '温度 (℃)' }],
+            desc: 'アナログ温度センサー <strong>TMP36GZ</strong> の出力電圧から周囲の温度（<code class="bg-slate-100 px-1 rounded">℃</code>）、電圧（<code class="bg-slate-100 px-1 rounded">mV</code>）、またはアナログ生値（<code class="bg-slate-100 px-1 rounded">0〜4095</code>）を取得します。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['☀️ 光センサー(CdSセル) ピン', { drop: '1' }, 'の', { drop: '明るさレベル (0-100%)' }],
+            desc: 'CdSセル（フォトレジスタ）の明るさを <code class="bg-slate-100 px-1 rounded">0〜100%</code>（またはアナログ生値）で取得します。内部プルアップ抵抗を自動有効化するため、外付け抵抗なしでピンとGNDに直結できます。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['💧 水位・水滴センサー ピン', { drop: '1' }, 'の', { drop: '水位レベル (0-100%)' }],
+            desc: '水位・水滴センサー（Water Sensor）が検知した水量を <code class="bg-slate-100 px-1 rounded">0〜100%</code> またはアナログ生値で取得します。'
+          },
+          {
+            shape: 'boolean',
+            tokens: ['🚶 人感センサー(PIR) ピン', { drop: '14' }, 'が', { drop: '動きを検知 (HIGH)' }],
+            desc: 'HC-SR501等の焦電型赤外線人感センサー（PIR）が人や動物の動きを検知したときに <code class="bg-slate-100 px-1 rounded">true</code> を返します。'
+          },
+          {
+            shape: 'boolean',
+            tokens: ['👁️ 赤外線障害物センサー ピン', { drop: '16' }, 'が', { drop: '障害物あり / 白線 (LOW)' }],
+            desc: 'Flying-Fish等の赤外線反射型障害物センサーで、前方の障害物やライントレースの白線・黒線を検知します。'
+          },
+          {
+            shape: 'boolean',
+            tokens: ['📐 傾きセンサー(SW-520D) ピン', { drop: '14' }, 'が', { drop: '傾いた・導通 (ON)' }],
+            desc: 'ボール式傾きセンサー（SW-520D）の傾き・転倒を検知します（内部プルアップ自動ON：短い足→GPIO / 長いケース側足→GND）。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['⏱️ タイマー'],
+            desc: 'プログラム開始（またはリセット）からの経過時間を秒単位（小数第2位まで）で返します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['⏱️ タイマーをリセット'],
+            desc: '経過時間タイマーの基準時刻を <code class="bg-slate-100 px-1 rounded">0.00</code> 秒にリセットします。'
+          },
+          {
+            shape: 'boolean',
+            tokens: ['🔘 BOOTボタンが押されている'],
+            desc: '基板上の <code class="bg-slate-100 px-1 rounded">BOOT</code> ボタン（<code class="bg-slate-100 px-1 rounded">GPIO 0</code>）が押されている間 <code class="bg-slate-100 px-1 rounded">true</code> を返します。仮想基板のBOOTボタンクリックにも対応しています。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['👆 タッチセンサーピン', { drop: '1' }, 'の値'],
+            desc: '静電容量タッチ対応ピンの検出値を返します（指で触れると数値が変化します）。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['🌡️ 温湿度センサー', { drop: 'DHT11' }, 'ピン', { drop: '4' }, 'の', { drop: '温度 (℃)' }],
+            desc: 'デジタル温湿度センサー（<strong>DHT11</strong> / 高精度 <strong>DHT22 (AM2302)</strong>）から現在の温度（℃）または相対湿度（%）を取得します。'
+          }
+        ]
+      },
+      {
+        id: 'cat-event',
+        num: '6',
+        name: 'イベント',
+        color: '#eab308',
+        stroke: '#a16207',
+        desc: 'プログラムの開始トリガー、ハードウェア割り込み、およびBASIC風ジャンプの飛び先ラベルなど「処理の起点（ハット型）」をまとめたカテゴリです。',
+        blocks: [
+          {
+            shape: 'hat',
+            tokens: ['▶ ESP32 が起動したとき（実行ボタン）'],
+            desc: 'プログラムの起点となるハットブロックです。このブロックの下につなげた処理が順番に実行されます。'
+          },
+          {
+            shape: 'hat',
+            tokens: ['⚡ 外部割込み: ピン', { drop: '7' }, 'が', { drop: '立ち上がり (LOW→HIGH)' }, 'になったとき'],
+            desc: 'メイン処理や待機中であっても、指定したGPIOピンの信号変化（立ち上がり・立ち下がり・両エッジ）を検知した瞬間に割り込んで下のブロックを実行します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['🔕 外部割込み: ピン', { drop: '7' }, 'を無効にする'],
+            desc: '指定したGPIOピンに設定されている外部割込み監視を解除します。'
+          },
+          {
+            shape: 'hat',
+            tokens: ['🏷️ ラベル', { text: 'LED点灯' }],
+            desc: 'コントロールカテゴリの <code class="bg-slate-100 px-1 rounded">GOTO</code>・<code class="bg-slate-100 px-1 rounded">ON GOTO</code>・<code class="bg-slate-100 px-1 rounded">GOSUB</code> の飛び先となる目印ブロックです。独立して配置し、下に処理をつなげます。'
+          }
+        ]
+      },
+      {
+        id: 'cat-control',
+        num: '7',
+        name: 'コントロール',
+        color: '#f97316',
+        stroke: '#c2410c',
+        desc: '処理の待機、ループ（繰り返し）、条件分岐、およびBASIC風のラベルジャンプ制御を行うブロックです。',
+        blocks: [
+          {
+            shape: 'stack',
+            tokens: ['⏱️', { num: '1' }, '秒待つ'],
+            desc: '指定した秒数だけ処理を一時停止します（<code class="bg-slate-100 px-1 rounded">0.05</code> 秒などの小数指定も可能）。'
+          },
+          {
+            shape: 'c_loop',
+            tokens: ['🔁', { num: '10' }, '回繰り返す'],
+            desc: 'C字型の中に挟んだブロックを指定した回数だけ繰り返し実行します。'
+          },
+          {
+            shape: 'c_loop',
+            tokens: ['🔁 ずっと'],
+            desc: '停止ボタンを押すか電源を切るまで、中の処理を永久に繰り返します。'
+          },
+          {
+            shape: 'c_loop',
+            tokens: ['もし', { hex: '' }, 'なら'],
+            desc: '六角形の条件ブロックが <code class="bg-slate-100 px-1 rounded">true</code>（成立）のときだけ中の処理を実行します。歯車アイコンから「そうでなくもし（else if）」「そうでなければ（else）」も追加できます。'
+          },
+          {
+            shape: 'c_loop',
+            tokens: ['🔁', { hex: '' }, { drop: 'の間繰り返す' }],
+            desc: '六角形の条件ブロックが <code class="bg-slate-100 px-1 rounded">true</code> である<strong>間繰り返す</strong>（while）、または <code class="bg-slate-100 px-1 rounded">true</code> になる<strong>まで繰り返す</strong>（until）を選択できます。'
+          },
+          {
+            shape: 'for_next',
+            tokens: ['🔄 FOR', { drop: 'I' }, '=', { num: '1' }, 'TO', { num: '10' }, 'STEP', { num: '1' }],
+            footerTokens: ['🔁 NEXT'],
+            desc: '変数を初期値 <code class="bg-slate-100 px-1 rounded">FROM</code> から終了値 <code class="bg-slate-100 px-1 rounded">TO</code> まで <code class="bg-slate-100 px-1 rounded">STEP</code> ずつ増減（マイナス指定でカウントダウンも可）させながら繰り返します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['⏭️ break'],
+            desc: '現在実行中の繰り返しループを途中で強制終了して抜けます。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['⏩ 続行する'],
+            desc: '現在のループの残りの処理をスキップし、次の周回の先頭へ進みます（<code class="bg-slate-100 px-1 rounded">continue</code>）。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['⏳', { hex: '' }, 'まで待つ'],
+            desc: '六角形の条件ブロックが <code class="bg-slate-100 px-1 rounded">true</code> になるまでその場で待機します。'
+          },
+          {
+            shape: 'cap',
+            tokens: ['🛑 を止める', { drop: '全てを止める' }],
+            desc: 'プログラム全体の終了、または現在実行中のスクリプト（サブルーチン等）の終了を行います。'
+          },
+          {
+            shape: 'cap',
+            tokens: ['↪️ GOTO ラベル', { str: 'LED点灯' }],
+            desc: 'イベントカテゴリで配置した指定名の <code class="bg-slate-100 px-1 rounded">🏷️ ラベル</code> ブロックへ処理をジャンプさせます。ジャンプ先の処理（およびその中のループ等）を実行したあと、<strong>元の「ずっと」ループへは戻らず終了</strong>します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['🔀 ON', { num: '1' }, 'GOTO', { str: 'LED点灯, LED消灯' }],
+            desc: '式の値が <code class="bg-slate-100 px-1 rounded">1</code> なら1番目、<code class="bg-slate-100 px-1 rounded">2</code> なら2番目のラベル（カンマ区切り指定）へ分岐ジャンプします（ジャンプ後は元のループに戻らず終了）。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['📞 GOSUB ラベル', { str: 'LED点灯' }],
+            desc: '指定したラベルをサブルーチンとして呼び出し、ラベル側の処理を実行したあと呼び出し元の次のブロックへ戻ります。'
+          },
+          {
+            shape: 'cap',
+            tokens: ['↩️ RETURN'],
+            desc: '<code class="bg-slate-100 px-1 rounded">GOSUB</code> で呼び出されたサブルーチンを途中で終了し、呼び出し元の次のブロックへ戻ります。'
+          }
+        ]
+      },
+      {
+        id: 'cat-math',
+        num: '8',
+        name: '計算',
+        color: '#22c55e',
+        stroke: '#15803d',
+        desc: '数値の四則演算、乱数生成、大小比較、論理演算、および文字列操作・数学関数を扱うブロックです。',
+        blocks: [
+          {
+            shape: 'reporter',
+            tokens: [{ num: '0' }, { drop: '+' }, { num: '0' }],
+            desc: '足し算（<code class="bg-slate-100 px-1 rounded">+</code>）・引き算（<code class="bg-slate-100 px-1 rounded">-</code>）・掛け算（<code class="bg-slate-100 px-1 rounded">×</code>）・割り算（<code class="bg-slate-100 px-1 rounded">÷</code>）・べき乗を行います。'
+          },
+          {
+            shape: 'reporter',
+            tokens: [{ num: '1' }, 'から', { num: '10' }, 'までの乱数'],
+            desc: '指定した最小値から最大値までのランダムな整数を返します。'
+          },
+          {
+            shape: 'boolean',
+            tokens: [{ num: '0' }, { drop: '>' }, { num: '50' }],
+            desc: '2つの値や文字列を比較（<code class="bg-slate-100 px-1 rounded">&lt;, ≤, =, ≠, ≥, &gt;</code>）し、条件に合致すれば <code class="bg-slate-100 px-1 rounded">true</code>、そうでなければ <code class="bg-slate-100 px-1 rounded">false</code> を返します。'
+          },
+          {
+            shape: 'boolean',
+            tokens: [{ hex: '' }, { drop: 'かつ' }, { hex: '' }],
+            desc: '2つの条件式の論理積（<code class="bg-slate-100 px-1 rounded">かつ / AND</code>）または論理和（<code class="bg-slate-100 px-1 rounded">または / OR</code>）を判定します。'
+          },
+          {
+            shape: 'boolean',
+            tokens: [{ hex: '' }, 'ではない'],
+            desc: '条件式の <code class="bg-slate-100 px-1 rounded">true</code> と <code class="bg-slate-100 px-1 rounded">false</code> を反転（<code class="bg-slate-100 px-1 rounded">NOT</code>）させます。'
+          },
+          {
+            shape: 'reporter',
+            tokens: [{ num: '0' }],
+            desc: '任意の数値（整数・小数）をそのまま返す数値ブロックです。計算や変数、ピン番号などの丸い枠にはめて使います。'
+          },
+          {
+            shape: 'reporter',
+            tokens: [{ str: '/on' }],
+            desc: '任意の文字列（テキスト）をそのまま返す文字列ブロックです。シリアル出力やWebパスの比較、表示文字の指定などに使います。'
+          },
+          {
+            shape: 'reporter',
+            tokens: [{ str: 'apple ' }, 'と', { str: 'banana' }],
+            desc: '2つ以上の文字列や数値を連結して1つの文字列にします（歯車アイコンで連結項目を追加可能）。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['🔤', { str: 'apple' }, 'の', { num: '1' }, '番目の文字'],
+            desc: '文字列の先頭を1番目として、指定位置の1文字を取り出します。'
+          },
+          {
+            shape: 'reporter',
+            tokens: [{ str: 'apple' }, 'の長さ'],
+            desc: '文字列の文字数を返します。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['🔍', { str: 'apple' }, 'で', { str: 'a' }, 'の位置'],
+            desc: '文字列の中から特定のキーワードが最初に（または最後に）現れる位置を返します（見つからない場合は <code class="bg-slate-100 px-1 rounded">0</code>）。'
+          },
+          {
+            shape: 'reporter',
+            tokens: [{ num: '10' }, 'を', { num: '3' }, 'で割った余り'],
+            desc: '剰余（モジュロ演算）を返します。'
+          },
+          {
+            shape: 'reporter',
+            tokens: [{ drop: '四捨五入' }, { num: '3.6' }],
+            desc: '小数を整数に丸めます（四捨五入 / 切り上げ / 切り捨て）。'
+          },
+          {
+            shape: 'reporter',
+            tokens: [{ drop: '平方根' }, { num: '9' }],
+            desc: '平方根・絶対値・対数（<code class="bg-slate-100 px-1 rounded">ln</code>, <code class="bg-slate-100 px-1 rounded">log10</code>）・指数（<code class="bg-slate-100 px-1 rounded">e^</code>, <code class="bg-slate-100 px-1 rounded">10^</code>）を計算します。'
+          },
+          {
+            shape: 'reporter',
+            tokens: [{ drop: 'sin' }, { num: '45' }],
+            desc: '三角関数（<code class="bg-slate-100 px-1 rounded">sin</code>, <code class="bg-slate-100 px-1 rounded">cos</code>, <code class="bg-slate-100 px-1 rounded">tan</code> 等）を計算します（角度は度数法 <code class="bg-slate-100 px-1 rounded">°</code> で指定）。'
+          },
+          {
+            shape: 'reporter',
+            tokens: [{ drop: 'π' }],
+            desc: '円周率 <code class="bg-slate-100 px-1 rounded">π</code> や自然対数の底 <code class="bg-slate-100 px-1 rounded">e</code>、黄金比 <code class="bg-slate-100 px-1 rounded">φ</code> などの数学定数を返します。'
+          }
+        ]
+      },
+      {
+        id: 'cat-var',
+        num: '9',
+        name: '変数 / 関数',
+        color: '#f59e0b',
+        stroke: '#b45309',
+        desc: '数値や文字列を記憶するためのオリジナル変数を作成・操作するカテゴリです。',
+        blocks: [
+          {
+            shape: 'stack',
+            tokens: [{ drop: '変数' }, 'に', { num: '0' }, 'をセット'],
+            desc: '「変数を作成...」ボタンから作った変数に新しい値を代入します。最初から数字入力枠（初期値 <code class="bg-slate-100 px-1 rounded">0</code>）が入っているため、直接数値を書き換えたりセンサーブロックをはめ込んだりできます。'
+          },
+          {
+            shape: 'stack',
+            tokens: [{ drop: '変数' }, 'を', { num: '1' }, '増やす'],
+            desc: '変数の現在の値に指定した数値（初期値 <code class="bg-slate-100 px-1 rounded">1</code>）を加算（マイナス指定で減算）します。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['変数名'],
+            desc: '変数に記憶されている現在の値を取得します。'
+          }
+        ]
+      },
+      {
+        id: 'cat-proc',
+        num: '10',
+        name: '関数の定義',
+        color: '#ef4444',
+        stroke: '#b91c1c',
+        desc: 'よく使う処理のまとまりをオリジナル関数として定義・呼び出しするカテゴリです。',
+        blocks: [
+          {
+            shape: 'c_loop',
+            tokens: ['⚙️ 関数', { text: '何かする' }],
+            desc: '戻り値のない関数（サブルーチン）を定義します。中のC字枠に処理をつなげ、左上の歯車アイコンから引数（入力値）も追加できます。'
+          },
+          {
+            shape: 'for_next',
+            tokens: ['⚙️ 関数', { text: '何かする' }],
+            footerTokens: ['返す', { num: ' ' }],
+            desc: '計算結果などの「戻り値」を返す関数を定義します。右下の丸いスロットに返す値をつなげます。'
+          },
+          {
+            shape: 'cap',
+            tokens: ['もし', { hex: '' }, '返す', { num: ' ' }],
+            desc: '関数ブロックの中で使用し、六角形の条件が成立したときにその場で関数の処理を終了して値を返します。'
+          }
+        ]
+      },
+      {
+        id: 'cat-ble',
+        num: '11',
+        name: 'Bluetooth / IoT',
+        color: '#6366f1',
+        stroke: '#4338ca',
+        desc: 'Bluetooth Low Energy (BLE UART) を使って、スマホやPCの「BT操作画面」とリアルタイムに双方向通信を行うブロックです。',
+        blocks: [
+          {
+            shape: 'stack',
+            tokens: ['📡 Bluetooth(BLE) 起動 デバイス名: ESP32-', { text: 'Robot' }],
+            desc: 'ESP32をBLE周辺機器（GATT UARTサーバー）として起動し、スマホ・PCからの接続を受け付けます。'
+          },
+          {
+            shape: 'boolean',
+            tokens: ['🔵 Bluetooth に接続済みか？'],
+            desc: 'ブラウザの「BT操作画面」とBLE接続中なら <code class="bg-slate-100 px-1 rounded">true</code> を返します。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['📛 Bluetooth のデバイス名'],
+            desc: '起動時に設定したBLEデバイス名（例: <code class="bg-slate-100 px-1 rounded">"ESP32-Robot"</code>）を返します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['🌐 Bluetoothリモコン通信を開始'],
+            desc: 'BLEリモコンからのコマンド受信待機を開始します。'
+          },
+          {
+            shape: 'boolean',
+            tokens: ['📨 Bluetoothコマンドを受信した'],
+            desc: '操作画面のボタンやスライダーからコマンドを受信したときに <code class="bg-slate-100 px-1 rounded">true</code> を返します。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['🔗 受信したコマンド'],
+            desc: '受信したコマンド文字列（例: <code class="bg-slate-100 px-1 rounded">"/on"</code>、<code class="bg-slate-100 px-1 rounded">"/off"</code>）を返します。'
+          },
+          {
+            shape: 'boolean',
+            tokens: ['🎚️ スライダー', { text: '/slider' }, 'を動かしたか？'],
+            desc: '指定したパスのスライダーが操作された瞬間に <code class="bg-slate-100 px-1 rounded">true</code> を返します。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['🎚️ スライダー', { text: '/slider' }, 'の数値'],
+            desc: 'スライダーから送られた最新の数値（サーボ角度やPWM値など）を取得します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['📤 Bluetoothで文字列を送信:', { str: 'Hello ESP32 BLE!' }],
+            desc: '接続中のブラウザ側へ任意の文字列を送信します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['🏷️ Web表示キー', { text: 'sensor' }, 'に値', { num: '0' }, 'をセット（Web画面へ送信）'],
+            desc: '「Web画面デザイン」で配置した表示パーツのキーに、センサー値やステータス文字列をセットします。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['🏷️ Web表示キー', { text: 'sensor' }, 'の値'],
+            desc: '指定したWeb表示キーに現在セットされている値を読み出します。'
+          },
+          {
+            shape: 'stack',
+            colorOverride: '#ec4899',
+            strokeOverride: '#be185d',
+            tokens: ['🎨 設計したWeb画面データ(JSON)を送信'],
+            desc: 'セットしたWeb表示キーをJSON形式で送信し、「BT操作画面」の表示をリアルタイム更新します。'
+          }
+        ]
+      },
+      {
+        id: 'cat-wifi',
+        num: '12',
+        name: 'Wi-Fi / Web',
+        color: '#0284c7',
+        stroke: '#0369a1',
+        desc: '既存Wi-Fiルーターへの接続やESP32単体AP起動、HTTP Webサーバー（Web画面デザイン・?ajax=1高速応答対応）、HTTP GET通信を行うブロックです。',
+        blocks: [
+          {
+            shape: 'stack',
+            tokens: ['📶 Wi-Fiに接続 SSID:', { text: 'MyWiFi' }, 'パスワード:', { text: 'password' }],
+            desc: '既存の2.4GHz帯Wi-Fiルーターへ接続（ステーションモード）します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['📡 Wi-Fi AP起動 SSID:', { text: 'ESP32-AP' }, 'パスワード:', { text: '12345678' }],
+            desc: 'ルーター不要でESP32自身がWi-Fi親機（AP）として起動します。ブラウザから <code class="bg-slate-100 px-1 rounded">http://192.168.4.1</code> でアクセスできます。'
+          },
+          {
+            shape: 'boolean',
+            tokens: ['📶 Wi-Fiに接続済みか？'],
+            desc: 'Wi-Fi接続完了またはAP起動中であれば <code class="bg-slate-100 px-1 rounded">true</code> を返します。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['🌐 Wi-FiのIPアドレス'],
+            desc: '現在のIPアドレス（例: <code class="bg-slate-100 px-1 rounded">"192.168.4.1"</code> やルーター割当IP）を返します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['🖥️ Webサーバー開始 ポート:', { num: '80' }],
+            desc: '指定ポート（通常 <code class="bg-slate-100 px-1 rounded">80</code>）でHTTP Webサーバーを開始します。'
+          },
+          {
+            shape: 'boolean',
+            tokens: ['📩 Webアクセスを受信した'],
+            desc: 'ブラウザからHTTPアクセスを受けたときに <code class="bg-slate-100 px-1 rounded">true</code> を返します（<code class="bg-slate-100 px-1 rounded">/favicon.ico</code> は自動処理されます）。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['🔗 アクセスされたパス'],
+            desc: 'アクセスされたURLパス（例: <code class="bg-slate-100 px-1 rounded">"/"</code>、<code class="bg-slate-100 px-1 rounded">"/on"</code>、<code class="bg-slate-100 px-1 rounded">"/off"</code>）を返します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['📤 ブラウザにHTML/文字を応答', { str: '<h1>Hello ESP32!</h1>' }],
+            desc: '任意のHTML文字列やメッセージをブラウザへ返却します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['🎨 設計したWeb画面をブラウザに送信'],
+            desc: '「🎨 Web画面デザイン」で作った操作画面をブラウザへ配信します。ボタン操作時は <code class="bg-slate-100 px-1 rounded">?ajax=1</code> でJSONのみ即返却するため遅延なく画面が更新され、Web表示キーやスライダーもそのまま連動します。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['🌍 HTTP GETで取得 URL:', { str: 'http://httpbin.org/get' }],
+            desc: '外部Web APIやサーバーへHTTP GETリクエストを送信し、レスポンス本文（文字列）を取得します。'
+          }
+        ]
+      },
+      {
+        id: 'cat-espnow',
+        num: '13',
+        name: 'ESP-NOW',
+        color: '#8b5cf6',
+        stroke: '#6d28d9',
+        desc: 'Wi-Fiルーター不要で複数のESP32同士を直接・超低遅延で無線通信させるブロックです（S3とWROOMなど異機種間でも通信可能）。',
+        blocks: [
+          {
+            shape: 'stack',
+            tokens: ['📶 ESP-NOW 初期化 チャンネル:', { drop: '1' }],
+            desc: 'ESP-NOW無線通信を初期化します（送受信で同じチャンネル番号 <code class="bg-slate-100 px-1 rounded">1〜13</code> を設定してください）。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['🏷️ 自分のMACアドレス'],
+            desc: 'このESP32固有のMACアドレス（例: <code class="bg-slate-100 px-1 rounded">"AA:BB:CC:DD:EE:FF"</code>）を返します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['🤝 送信先ピア追加 MAC:', { text: 'FF:FF:FF:FF:FF:FF' }],
+            desc: '通信相手のMACアドレスを登録します（一斉送信時は <code class="bg-slate-100 px-1 rounded">FF:FF:FF:FF:FF:FF</code>）。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['📤 ESP-NOW送信 先MAC:', { text: 'FF:FF:FF:FF:FF:FF' }, 'データ:', { str: 'hello' }],
+            desc: '指定したMACアドレスのESP32へデータを送信します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['📢 ESP-NOW一斉送信 (ブロードキャスト) データ:', { str: 'hello' }],
+            desc: '周囲の同じチャンネルのESP32すべてに向けてデータを一斉送信します（MAC指定不要）。'
+          },
+          {
+            shape: 'boolean',
+            tokens: ['📩 ESP-NOWを受信した'],
+            desc: '他のESP32からデータが届いている場合に <code class="bg-slate-100 px-1 rounded">true</code> を返します。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['💬 受信メッセージ'],
+            desc: '直近で受信したデータの文字列を返します。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['📡 送信元のMACアドレス'],
+            desc: '直近でデータを送ってきた相手ESP32のMACアドレスを返します。'
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       SVG ブロックイラストレンダラー（Zelos / Scratch スタイル再現）
+       ========================================================================= */
+    function escapeXml(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function approxTextWidth(str, fontSize = 11.5) {
+      let w = 0;
+      for (const ch of String(str)) {
+        w += /[\u3000-\u9FFF\uFF01-\uFF60]/.test(ch) ? fontSize * 0.98 : fontSize * 0.58;
+      }
+      return Math.ceil(w);
+    }
+
+    function darkenColor(hex, factor = 0.72) {
+      const clean = (hex || '#3b82f6').replace('#', '');
+      const num = parseInt(clean, 16) || 0;
+      const r = Math.round(((num >> 16) & 255) * factor);
+      const g = Math.round(((num >> 8) & 255) * factor);
+      const b = Math.round((num & 255) * factor);
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function measureTokens(tokens) {
+      let x = 10;
+      const items = [];
+      for (const tok of tokens) {
+        if (typeof tok === 'string') {
+          const w = approxTextWidth(tok, 11.5);
+          items.push({ kind: 'label', text: tok, x, w });
+          x += w + 6;
+        } else if (tok && typeof tok === 'object') {
+          if ('drop' in tok) {
+            const w = approxTextWidth(tok.drop, 11) + 22;
+            items.push({ kind: 'drop', text: tok.drop, x, w });
+            x += w + 6;
+          } else if ('num' in tok) {
+            const w = Math.max(26, approxTextWidth(tok.num, 11) + 14);
+            items.push({ kind: 'num', text: tok.num, x, w });
+            x += w + 6;
+          } else if ('text' in tok) {
+            const w = Math.max(36, approxTextWidth(tok.text, 11) + 14);
+            items.push({ kind: 'text', text: tok.text, x, w });
+            x += w + 6;
+          } else if ('str' in tok) {
+            const innerW = Math.max(28, approxTextWidth(tok.str, 10.5) + 12);
+            const w = innerW + 26;
+            items.push({ kind: 'str', text: tok.str, innerW, x, w });
+            x += w + 6;
+          } else if ('hex' in tok) {
+            const w = 38;
+            items.push({ kind: 'hex', x, w });
+            x += w + 6;
+          } else if ('color' in tok) {
+            const w = 28;
+            items.push({ kind: 'color', fill: tok.color, x, w });
+            x += w + 6;
+          }
+        }
+      }
+      return { items, totalWidth: Math.max(96, x + 6) };
+    }
+
+    function renderTokensSvg(items, cy, fill, stroke) {
+      const darkSlot = darkenColor(fill, 0.72);
+      const dropFill = darkenColor(fill, 0.85);
+      let out = '';
+      for (const it of items) {
+        if (it.kind === 'label') {
+          out += `<text x="${it.x}" y="${cy + 4}" fill="#ffffff" font-size="11.5" font-weight="700" font-family="'Inter','Noto Sans JP',sans-serif">${escapeXml(it.text)}</text>`;
+        } else if (it.kind === 'drop') {
+          out += `<rect x="${it.x}" y="${cy - 11}" width="${it.w}" height="22" rx="4" fill="${dropFill}" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>`;
+          out += `<text x="${it.x + 7}" y="${cy + 4}" fill="#ffffff" font-size="11" font-weight="700" font-family="'Inter','Noto Sans JP',sans-serif">${escapeXml(it.text)}</text>`;
+          const ax = it.x + it.w - 11;
+          out += `<polygon points="${ax - 3},${cy - 2} ${ax + 3},${cy - 2} ${ax},${cy + 3}" fill="#ffffff"/>`;
+        } else if (it.kind === 'num') {
+          const isEmptySlot = String(it.text || '').trim() === '';
+          const slotFill = isEmptySlot ? darkSlot : '#ffffff';
+          const slotStroke = isEmptySlot ? 'rgba(255,255,255,0.28)' : stroke;
+          out += `<rect x="${it.x}" y="${cy - 11}" width="${it.w}" height="22" rx="11" fill="${slotFill}" stroke="${slotStroke}" stroke-width="1"/>`;
+          if (!isEmptySlot) {
+            out += `<text x="${it.x + it.w / 2}" y="${cy + 4}" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="700" font-family="'Inter',sans-serif">${escapeXml(it.text)}</text>`;
+          }
+        } else if (it.kind === 'text') {
+          out += `<rect x="${it.x}" y="${cy - 11}" width="${it.w}" height="22" rx="4" fill="#ffffff" stroke="${stroke}" stroke-width="1"/>`;
+          out += `<text x="${it.x + it.w / 2}" y="${cy + 4}" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="700" font-family="'Inter','Noto Sans JP',sans-serif">${escapeXml(it.text)}</text>`;
+        } else if (it.kind === 'str') {
+          out += `<rect x="${it.x}" y="${cy - 12}" width="${it.w}" height="24" rx="12" fill="#16a34a" stroke="#15803d" stroke-width="1"/>`;
+          out += `<text x="${it.x + 7}" y="${cy + 4}" fill="#ffffff" font-size="12" font-weight="700" font-family="serif">“</text>`;
+          out += `<rect x="${it.x + 13}" y="${cy - 9}" width="${it.innerW}" height="18" rx="3" fill="#ffffff"/>`;
+          out += `<text x="${it.x + 13 + it.innerW / 2}" y="${cy + 3.5}" text-anchor="middle" fill="#1e293b" font-size="10.5" font-weight="700" font-family="'Inter','Noto Sans JP',sans-serif">${escapeXml(it.text)}</text>`;
+          out += `<text x="${it.x + it.w - 11}" y="${cy + 4}" fill="#ffffff" font-size="12" font-weight="700" font-family="serif">”</text>`;
+        } else if (it.kind === 'hex') {
+          const x = it.x, w = it.w;
+          out += `<polygon points="${x},${cy} ${x + 9},${cy - 11} ${x + w - 9},${cy - 11} ${x + w},${cy} ${x + w - 9},${cy + 11} ${x + 9},${cy + 11}" fill="${darkSlot}" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>`;
+        } else if (it.kind === 'color') {
+          out += `<rect x="${it.x}" y="${cy - 10}" width="${it.w}" height="20" rx="5" fill="${it.fill}" stroke="#ffffff" stroke-width="1.5"/>`;
+        }
+      }
+      return out;
+    }
+
+    function renderBlockSvg(block, catColor, catStroke) {
+      const fill = block.colorOverride || catColor;
+      const stroke = block.strokeOverride || catStroke;
+      const { items, totalWidth } = measureTokens(block.tokens);
+      let w = totalWidth;
+
+      if (block.shape === 'reporter') {
+        const h = 34;
+        const inner = renderTokensSvg(items, 17, fill, stroke);
+        return `<svg width="${w + 4}" height="${h}" viewBox="0 0 ${w + 4} ${h}" class="max-w-full h-auto block">
+          <rect x="1" y="1" width="${w + 2}" height="${h - 2}" rx="16" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>
+          ${inner}
+        </svg>`;
+      }
+
+      if (block.shape === 'boolean') {
+        const pad = 12;
+        const bw = w + pad;
+        const h = 34;
+        const shifted = items.map(it => ({ ...it, x: it.x + 6 }));
+        const inner = renderTokensSvg(shifted, 17, fill, stroke);
+        return `<svg width="${bw}" height="${h}" viewBox="0 0 ${bw} ${h}" class="max-w-full h-auto block">
+          <polygon points="1,17 15,1 ${bw - 15},1 ${bw - 1},17 ${bw - 15},33 15,33" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>
+          ${inner}
+        </svg>`;
+      }
+
+      if (block.shape === 'hat') {
+        const h = 44;
+        const inner = renderTokensSvg(items, 25, fill, stroke);
+        const path = `M 1 12 Q 38 -2 76 10 L ${w - 4} 10 Q ${w} 10 ${w} 14 L ${w} 34 Q ${w} 38 ${w - 4} 38 L 36 38 L 32 42 L 20 42 L 16 38 L 5 38 Q 1 38 1 34 Z`;
+        return `<svg width="${w + 2}" height="${h}" viewBox="0 0 ${w + 2} ${h}" class="max-w-full h-auto block">
+          <path d="${path}" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>
+          ${inner}
+        </svg>`;
+      }
+
+      if (block.shape === 'c_loop' || block.shape === 'for_next') {
+        const h = 76;
+        const inner = renderTokensSvg(items, 18, fill, stroke);
+        let footerSvg = '';
+        if (block.footerTokens) {
+          const fMeasured = measureTokens(block.footerTokens);
+          w = Math.max(w, fMeasured.totalWidth + 8);
+          const fShifted = fMeasured.items.map(it => ({ ...it, x: it.x + 4 }));
+          footerSvg = renderTokensSvg(fShifted, 61, fill, stroke);
+        }
+        const path = `M 5 1 L 16 1 L 20 5 L 32 5 L 36 1 L ${w - 4} 1 Q ${w} 1 ${w} 5 L ${w} 31 Q ${w} 35 ${w - 4} 35 L 48 35 L 44 39 L 32 39 L 28 35 L 20 35 Q 16 35 16 39 L 16 47 Q 16 51 20 51 L ${w - 4} 51 Q ${w} 51 ${w} 55 L ${w} 67 Q ${w} 71 ${w - 4} 71 L 36 71 L 32 75 L 20 75 L 16 71 L 5 71 Q 1 71 1 67 L 1 5 Q 1 1 5 1 Z`;
+        return `<svg width="${w + 2}" height="${h}" viewBox="0 0 ${w + 2} ${h}" class="max-w-full h-auto block">
+          <path d="${path}" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>
+          ${inner}
+          ${footerSvg}
+        </svg>`;
+      }
+
+      if (block.shape === 'cap') {
+        const h = 36;
+        const inner = renderTokensSvg(items, 18, fill, stroke);
+        const path = `M 5 1 L 16 1 L 20 5 L 32 5 L 36 1 L ${w - 4} 1 Q ${w} 1 ${w} 5 L ${w} 31 Q ${w} 35 ${w - 4} 35 L 5 35 Q 1 35 1 31 L 1 5 Q 1 1 5 1 Z`;
+        return `<svg width="${w + 2}" height="${h}" viewBox="0 0 ${w + 2} ${h}" class="max-w-full h-auto block">
+          <path d="${path}" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>
+          ${inner}
+        </svg>`;
+      }
+
+      // 標準スタックブロック
+      const h = 40;
+      const inner = renderTokensSvg(items, 18, fill, stroke);
+      const path = `M 5 1 L 16 1 L 20 5 L 32 5 L 36 1 L ${w - 4} 1 Q ${w} 1 ${w} 5 L ${w} 31 Q ${w} 35 ${w - 4} 35 L 36 35 L 32 39 L 20 39 L 16 35 L 5 35 Q 1 35 1 31 L 1 5 Q 1 1 5 1 Z`;
+      return `<svg width="${w + 2}" height="${h}" viewBox="0 0 ${w + 2} ${h}" class="max-w-full h-auto block">
+        <path d="${path}" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>
+        ${inner}
+      </svg>`;
+    }
+
+    /* =========================================================================
+       ページ描画＆検索フィルタリング
+       ========================================================================= */
+    function renderManualPage() {
+      document.getElementById('legend-hat').innerHTML = renderBlockSvg({ shape: 'hat', tokens: ['▶ 起動したとき'] }, '#eab308', '#a16207');
+      document.getElementById('legend-stack').innerHTML = renderBlockSvg({ shape: 'stack', tokens: ['⏱️', { num: '1' }, '秒待つ'] }, '#f97316', '#c2410c');
+      document.getElementById('legend-reporter').innerHTML = renderBlockSvg({ shape: 'reporter', tokens: ['⏱️ タイマー'] }, '#06b6d4', '#0e7490');
+      document.getElementById('legend-boolean').innerHTML = renderBlockSvg({ shape: 'boolean', tokens: ['🔘 BOOT押下'] }, '#06b6d4', '#0e7490');
+
+      const nav = document.getElementById('category-nav');
+      const container = document.getElementById('manual-sections');
+
+      nav.innerHTML = CATEGORIES.map(cat => `
+        <a href="#${cat.id}" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/25 text-white flex items-center gap-1.5 transition">
+          <span class="w-2.5 h-2.5 rounded-full inline-block border border-white/60" style="background:${cat.color}"></span>
+          <span>${cat.num}. ${cat.name}</span>
+        </a>
+      `).join('');
+
+      container.innerHTML = CATEGORIES.map(cat => {
+        const rows = cat.blocks.map(blk => {
+          const searchStr = (
+            cat.name + ' ' +
+            blk.tokens.map(t => typeof t === 'string' ? t : Object.values(t).join(' ')).join(' ') + ' ' +
+            blk.desc.replace(/<[^>]+>/g, '')
+          ).toLowerCase();
+
+          return `
+            <tr class="block-row border-b border-slate-100 last:border-b-0 hover:bg-slate-50/80 transition" data-search="${escapeXml(searchStr)}">
+              <td class="p-3.5 sm:p-4 align-middle w-full md:w-[48%]">
+                <div class="overflow-x-auto py-0.5">
+                  ${renderBlockSvg(blk, cat.color, cat.stroke)}
+                </div>
+              </td>
+              <td class="p-3.5 sm:p-4 align-middle text-xs sm:text-sm text-slate-700 leading-relaxed">
+                ${blk.desc}
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <section id="${cat.id}" class="category-section bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden scroll-mt-28">
+            <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2" style="background: linear-gradient(90deg, ${cat.color}18, transparent);">
+              <div class="flex items-center gap-2.5">
+                <span class="w-4 h-4 rounded-full shadow-sm shrink-0" style="background:${cat.color}"></span>
+                <h3 class="font-bold text-base sm:text-lg text-slate-900">${cat.num}. ${cat.name}</h3>
+              </div>
+              <span class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full text-white" style="background:${cat.color}">
+                ${cat.blocks.length} ブロック
+              </span>
+            </div>
+            <div class="px-4 sm:px-5 py-2.5 bg-slate-50/70 border-b border-slate-100 text-xs text-slate-600">
+              ${cat.desc}
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                    <th class="py-2.5 px-4">ブロックイラスト</th>
+                    <th class="py-2.5 px-4">機能と使い方</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }).join('');
+    }
+
+    function filterBlocks(query) {
+      const q = (query || '').trim().toLowerCase();
+      document.querySelectorAll('.category-section').forEach(sec => {
+        let visibleCount = 0;
+        sec.querySelectorAll('.block-row').forEach(row => {
+          const text = row.getAttribute('data-search') || '';
+          const match = !q || text.includes(q);
+          row.style.display = match ? '' : 'none';
+          if (match) visibleCount++;
+        });
+        sec.style.display = visibleCount > 0 ? '' : 'none';
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', renderManualPage);
+  </script>
+</body>
+</html>
