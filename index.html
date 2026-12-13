@@ -7799,11 +7799,12 @@ ${scriptClose}`;
         const baud = parseInt(document.getElementById('baudSelect')?.value || "115200", 10);
         try {
           await targetPort.open({ baudRate: baud });
+          await targetPort.setSignals({ dataTerminalReady: false, requestToSend: false }).catch(() => {});
           serialPort = targetPort;
           isConnected = true;
           updateUsbUiState(true);
           readSerialLoop();
-          await new Promise(r => setTimeout(r, 800));
+          await new Promise(r => setTimeout(r, 2200));
           setFwUi(100, "✅ MicroPython ファームウェア書き込み完了！続いて main.py を送信します。");
           appendSerialLog("✅ MicroPython ファームウェアの書き込みが完了しました！", "text-emerald-400");
           closeModal('firmwareFlashModal');
@@ -7845,14 +7846,20 @@ ${scriptClose}`;
       isUploadingMainPy = true;
       uploadRxBuf = "";
       try {
-        for (let i = 0; i < 4; i++) {
-          await writeRawSerial("\x03");
-          await new Promise(r => setTimeout(r, 80));
-        }
-        uploadRxBuf = "";
         const board = document.getElementById('boardSelect')?.value || 'esp32s3';
-        await writeRawSerial("\r\n\x01");
-        let entered = await waitForUploadMatch(/raw REPL/, 1500);
+        let entered = false;
+        for (let attempt = 0; attempt < 3 && !entered; attempt++) {
+          for (let i = 0; i < 4; i++) {
+            await writeRawSerial("\x03");
+            await new Promise(r => setTimeout(r, 80));
+          }
+          uploadRxBuf = "";
+          await writeRawSerial("\r\n\x01");
+          entered = await waitForUploadMatch(/raw REPL/, 1800);
+          if (!entered && attempt < 2) {
+            await new Promise(r => setTimeout(r, 700));
+          }
+        }
         if (!entered) throw new Error("Raw REPL モードに入れませんでした。");
         await execRawRepl("import ubinascii, gc, os\ngc.collect()\nf = open('main.py', 'wb')");
         const rawChunkBytes = 144;
