@@ -72,7 +72,6 @@
           </svg>
         </div>
         <span class="font-bold text-base tracking-tight whitespace-nowrap">ESP-Block Studio</span>
-        <span class="hidden 2xl:inline-block text-[11px] bg-white/20 px-2 py-0.5 rounded-full font-medium">Bluetooth / BLE</span>
       </div>
 
       <!-- プロジェクト名 -->
@@ -252,50 +251,441 @@
   <!-- メイン3ペインエリア -->
   <div class="flex-1 flex overflow-hidden relative">
 
-    <!-- 左サイドバー: デバイス設定・ピン配置図・シリアルモニター -->
-    <aside class="w-64 lg:w-72 bg-white border-r border-slate-200 flex flex-col shrink-0 z-20 overflow-y-auto">
-      <!-- ターゲットデバイス選択 -->
-      <div class="p-3 border-b border-slate-200 bg-slate-50/70">
-        <div class="flex items-center justify-between mb-1.5">
-          <span class="text-[11px] font-bold text-slate-600 flex items-center space-x-1">
-            <span>⚡ ターゲットデバイス</span>
-          </span>
-          <span id="modeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">ライブ＆シミュレーター</span>
-        </div>
-        <select id="boardSelect" onchange="onBoardChange()" class="w-full text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 outline-none focus:border-blue-500 mb-2">
-          <option value="esp32s3" selected>ESP32-S3 N16R8 CAM (デュアルUSB-C / RGB GPIO48)</option>
-          <option value="esp32s3zero">ESP32-S3-Zero (超小型 / RGB GPIO21)</option>
-          <option value="esp32">Freenove_ESP32_WROOM (LED GPIO2 / WS2812 GPIO16 / DAC 25,26)</option>
-          <option value="esp32devkitc">ESP32-DevKitC-32D (WROOM-32D / 38ピン / DAC 25,26)</option>
-        </select>
-        <div class="flex items-center space-x-1.5">
-          <select id="baudSelect" class="text-xs text-slate-700 bg-white border border-slate-300 rounded-lg px-2 py-1 outline-none flex-1">
-            <option value="115200" selected>115200 bps</option>
-            <option value="9600">9600 bps</option>
-          </select>
-          <button onclick="sendHardwareReset()" class="text-xs font-semibold text-blue-600 hover:bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-1 transition cursor-pointer">
-            🔄 リセット
+    <!-- 左サイドバー: デバイス設定・ピン配置図・シミュレーター・シリアルモニター -->
+    <aside id="leftSidebar" class="w-64 lg:w-72 bg-white border-r border-slate-200 flex flex-col shrink-0 z-20 overflow-hidden transition-all duration-150">
+      <!-- モード切替ボタン（ターゲットデバイス / ライブ＆シミュレーター） -->
+      <div class="p-2 border-b border-slate-200 bg-slate-100/90 shrink-0">
+        <div class="grid grid-cols-2 gap-1 bg-slate-200/80 p-1 rounded-xl">
+          <button id="tabBtnTarget" type="button" onclick="switchLeftTab('target')"
+            class="flex items-center justify-center gap-1 rounded-lg bg-white text-slate-800 shadow-sm px-2 py-1.5 text-[11px] font-bold transition cursor-pointer">
+            <span>⚡</span><span>デバイス</span>
+          </button>
+          <button id="tabBtnSim" type="button" onclick="switchLeftTab('sim')"
+            class="flex items-center justify-center gap-1 rounded-lg text-slate-600 hover:text-slate-900 px-2 py-1.5 text-[11px] font-bold transition cursor-pointer">
+            <span>🎛️</span><span>シミュレーター</span>
           </button>
         </div>
       </div>
 
-      <!-- ボード ピン配置図パネル -->
-      <div class="p-2.5 border-b border-slate-200 bg-slate-50 flex flex-col shrink-0">
-        <div class="flex items-center justify-between mb-1.5 gap-1">
-          <span class="text-[11px] font-bold text-slate-700 flex items-center space-x-1 min-w-0">
-            <span class="shrink-0">📌 ピン配置</span>
-            <span id="sidebarPinoutBadge" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono truncate">S3-N16R8</span>
-          </span>
-          <div class="flex items-center space-x-1 shrink-0">
-            <button id="sidebarPinoutZoomBtn" onclick="toggleSidebarPinoutZoom()" class="text-[10px] font-bold text-slate-600 hover:bg-slate-200 border border-slate-300 bg-white px-1.5 py-0.5 rounded transition cursor-pointer" title="全体表示とスクロール拡大を切替">
-              全体
-            </button>
-            <button onclick="openModal('pinoutModal')" class="text-[10px] font-bold text-rose-600 hover:bg-rose-50 border border-rose-200 bg-white px-1.5 py-0.5 rounded transition cursor-pointer" title="大きいピン配置図・配線表を開く">
-              🔍 拡大
+      <!-- タブ1: ターゲットデバイス & ピン配置図 -->
+      <div id="leftTabTarget" class="flex flex-col shrink-0 overflow-y-auto max-h-[62vh]">
+        <div class="p-3 border-b border-slate-200 bg-slate-50/70">
+          <select id="boardSelect" onchange="onBoardChange()" class="w-full text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 outline-none focus:border-blue-500 mb-2">
+            <option value="esp32s3" selected>ESP32-S3 N16R8 CAM (デュアルUSB-C / RGB GPIO48)</option>
+            <option value="esp32s3zero">ESP32-S3-Zero (超小型 / RGB GPIO21)</option>
+            <option value="esp32">Freenove_ESP32_WROOM (LED GPIO2 / WS2812 GPIO16 / DAC 25,26)</option>
+            <option value="esp32devkitc">ESP32-DevKitC-32D (WROOM-32D / 38ピン / DAC 25,26)</option>
+          </select>
+          <div class="flex items-center space-x-1.5">
+            <select id="baudSelect" class="text-xs text-slate-700 bg-white border border-slate-300 rounded-lg px-2 py-1 outline-none flex-1">
+              <option value="115200" selected>115200 bps</option>
+              <option value="9600">9600 bps</option>
+            </select>
+            <button onclick="sendHardwareReset()" class="text-xs font-semibold text-blue-600 hover:bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-1 transition cursor-pointer">
+              🔄 リセット
             </button>
           </div>
         </div>
-        <div id="sidebarPinoutSvg" class="pinout-scroll bg-white rounded-xl border border-slate-200 shadow-inner p-1.5 h-[300px]"></div>
+
+        <!-- ボード ピン配置図パネル -->
+        <div class="p-2.5 border-b border-slate-200 bg-slate-50 flex flex-col shrink-0">
+          <div class="flex items-center justify-between mb-1.5 gap-1">
+            <span class="text-[11px] font-bold text-slate-700 flex items-center space-x-1 min-w-0">
+              <span class="shrink-0">📌 ピン配置</span>
+              <span id="sidebarPinoutBadge" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono truncate">S3-N16R8</span>
+            </span>
+            <div class="flex items-center space-x-1 shrink-0">
+              <button id="sidebarPinoutZoomBtn" onclick="toggleSidebarPinoutZoom()" class="text-[10px] font-bold text-slate-600 hover:bg-slate-200 border border-slate-300 bg-white px-1.5 py-0.5 rounded transition cursor-pointer" title="全体表示とスクロール拡大を切替">
+                全体
+              </button>
+              <button onclick="openModal('pinoutModal')" class="text-[10px] font-bold text-rose-600 hover:bg-rose-50 border border-rose-200 bg-white px-1.5 py-0.5 rounded transition cursor-pointer" title="大きいピン配置図・配線表を開く">
+                🔍 拡大
+              </button>
+            </div>
+          </div>
+          <div id="sidebarPinoutSvg" class="pinout-scroll bg-white rounded-xl border border-slate-200 shadow-inner p-1.5 h-[300px]"></div>
+        </div>
+      </div>
+
+            <!-- タブ2: シミュレーター画面（ワイド2列・シリアルモニター共存版） -->
+      <div id="leftTabSim" class="hidden grid-cols-2 gap-2 shrink-0 bg-slate-50 border-b border-slate-200 p-2 items-start max-h-[58vh] overflow-y-auto">
+        <!-- 入力セクション -->
+        <div class="bg-white rounded-lg border border-slate-200 p-2 shadow-sm space-y-1.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10px] font-extrabold text-slate-700">📥 仮想入力</span>
+            <button id="simBootBtn" type="button"
+              onpointerdown="setSimBootBtn(true)" onpointerup="setSimBootBtn(false)" onpointerleave="setSimBootBtn(false)" onpointercancel="setSimBootBtn(false)"
+              class="px-2 py-0.5 rounded text-[9px] font-extrabold border transition cursor-pointer select-none bg-slate-700 text-white border-slate-800 leading-tight">
+              BOOT (GP0)
+            </button>
+          </div>
+
+          <!-- ロックSW x4 -->
+          <div>
+            <div class="text-[9px] font-bold text-slate-500 mb-0.5">🔒 ロックSW (×4)</div>
+            <div class="grid grid-cols-2 gap-1">
+            <div class="flex items-center justify-between gap-1 bg-slate-50 rounded border border-slate-200/80 px-1.5 py-1">
+              <select id="simLockPin0" onchange="syncSimInputsToPins()" class="text-[9px] font-mono bg-white border border-slate-300 rounded px-0.5 py-0 text-slate-700 outline-none">
+                <option value="4" selected>GP4</option><option value="5">GP5</option><option value="12">GP12</option><option value="13">GP13</option><option value="14">GP14</option><option value="15">GP15</option><option value="18">GP18</option><option value="19">GP19</option><option value="21">GP21</option><option value="22">GP22</option><option value="23">GP23</option><option value="32">GP32</option><option value="33">GP33</option><option value="34">GP34</option><option value="35">GP35</option>
+              </select>
+              <button id="simLockBtn0" type="button" onclick="toggleSimLock(0)"
+                class="w-11 text-center py-0.5 rounded text-[9px] font-extrabold border transition cursor-pointer bg-blue-600 text-white border-blue-700 leading-tight shrink-0">
+                L1:OFF
+              </button>
+            </div>
+            <div class="flex items-center justify-between gap-1 bg-slate-50 rounded border border-slate-200/80 px-1.5 py-1">
+              <select id="simLockPin1" onchange="syncSimInputsToPins()" class="text-[9px] font-mono bg-white border border-slate-300 rounded px-0.5 py-0 text-slate-700 outline-none">
+                <option value="4">GP4</option><option value="5" selected>GP5</option><option value="12">GP12</option><option value="13">GP13</option><option value="14">GP14</option><option value="15">GP15</option><option value="18">GP18</option><option value="19">GP19</option><option value="21">GP21</option><option value="22">GP22</option><option value="23">GP23</option><option value="32">GP32</option><option value="33">GP33</option><option value="34">GP34</option><option value="35">GP35</option>
+              </select>
+              <button id="simLockBtn1" type="button" onclick="toggleSimLock(1)"
+                class="w-11 text-center py-0.5 rounded text-[9px] font-extrabold border transition cursor-pointer bg-blue-600 text-white border-blue-700 leading-tight shrink-0">
+                L2:OFF
+              </button>
+            </div>
+            <div class="flex items-center justify-between gap-1 bg-slate-50 rounded border border-slate-200/80 px-1.5 py-1">
+              <select id="simLockPin2" onchange="syncSimInputsToPins()" class="text-[9px] font-mono bg-white border border-slate-300 rounded px-0.5 py-0 text-slate-700 outline-none">
+                <option value="4">GP4</option><option value="5">GP5</option><option value="12" selected>GP12</option><option value="13">GP13</option><option value="14">GP14</option><option value="15">GP15</option><option value="18">GP18</option><option value="19">GP19</option><option value="21">GP21</option><option value="22">GP22</option><option value="23">GP23</option><option value="32">GP32</option><option value="33">GP33</option><option value="34">GP34</option><option value="35">GP35</option>
+              </select>
+              <button id="simLockBtn2" type="button" onclick="toggleSimLock(2)"
+                class="w-11 text-center py-0.5 rounded text-[9px] font-extrabold border transition cursor-pointer bg-blue-600 text-white border-blue-700 leading-tight shrink-0">
+                L3:OFF
+              </button>
+            </div>
+            <div class="flex items-center justify-between gap-1 bg-slate-50 rounded border border-slate-200/80 px-1.5 py-1">
+              <select id="simLockPin3" onchange="syncSimInputsToPins()" class="text-[9px] font-mono bg-white border border-slate-300 rounded px-0.5 py-0 text-slate-700 outline-none">
+                <option value="4">GP4</option><option value="5">GP5</option><option value="12">GP12</option><option value="13" selected>GP13</option><option value="14">GP14</option><option value="15">GP15</option><option value="18">GP18</option><option value="19">GP19</option><option value="21">GP21</option><option value="22">GP22</option><option value="23">GP23</option><option value="32">GP32</option><option value="33">GP33</option><option value="34">GP34</option><option value="35">GP35</option>
+              </select>
+              <button id="simLockBtn3" type="button" onclick="toggleSimLock(3)"
+                class="w-11 text-center py-0.5 rounded text-[9px] font-extrabold border transition cursor-pointer bg-blue-600 text-white border-blue-700 leading-tight shrink-0">
+                L4:OFF
+              </button>
+            </div>
+            </div>
+          </div>
+
+          <!-- プッシュSW x4 -->
+          <div>
+            <div class="text-[9px] font-bold text-slate-500 mb-0.5">🔘 プッシュSW (×4)</div>
+            <div class="grid grid-cols-2 gap-1">
+            <div class="flex items-center justify-between gap-1 bg-slate-50 rounded border border-slate-200/80 px-1.5 py-1">
+              <select id="simPushPin0" onchange="syncSimInputsToPins()" class="text-[9px] font-mono bg-white border border-slate-300 rounded px-0.5 py-0 text-slate-700 outline-none">
+                <option value="0" selected>GP0</option><option value="4">GP4</option><option value="5">GP5</option><option value="12">GP12</option><option value="13">GP13</option><option value="14">GP14</option><option value="15">GP15</option><option value="18">GP18</option><option value="19">GP19</option><option value="21">GP21</option><option value="22">GP22</option><option value="23">GP23</option><option value="32">GP32</option><option value="33">GP33</option><option value="35">GP35</option>
+              </select>
+              <button id="simPushBtn0" type="button"
+                onpointerdown="setSimPush(0,true)" onpointerup="setSimPush(0,false)" onpointerleave="setSimPush(0,false)" onpointercancel="setSimPush(0,false)"
+                class="w-11 text-center py-0.5 rounded text-[9px] font-extrabold border transition cursor-pointer select-none bg-blue-600 text-white border-blue-700 leading-tight shrink-0">
+                P1:OFF
+              </button>
+            </div>
+            <div class="flex items-center justify-between gap-1 bg-slate-50 rounded border border-slate-200/80 px-1.5 py-1">
+              <select id="simPushPin1" onchange="syncSimInputsToPins()" class="text-[9px] font-mono bg-white border border-slate-300 rounded px-0.5 py-0 text-slate-700 outline-none">
+                <option value="0">GP0</option><option value="4">GP4</option><option value="5">GP5</option><option value="12">GP12</option><option value="13">GP13</option><option value="14" selected>GP14</option><option value="15">GP15</option><option value="18">GP18</option><option value="19">GP19</option><option value="21">GP21</option><option value="22">GP22</option><option value="23">GP23</option><option value="32">GP32</option><option value="33">GP33</option><option value="35">GP35</option>
+              </select>
+              <button id="simPushBtn1" type="button"
+                onpointerdown="setSimPush(1,true)" onpointerup="setSimPush(1,false)" onpointerleave="setSimPush(1,false)" onpointercancel="setSimPush(1,false)"
+                class="w-11 text-center py-0.5 rounded text-[9px] font-extrabold border transition cursor-pointer select-none bg-blue-600 text-white border-blue-700 leading-tight shrink-0">
+                P2:OFF
+              </button>
+            </div>
+            <div class="flex items-center justify-between gap-1 bg-slate-50 rounded border border-slate-200/80 px-1.5 py-1">
+              <select id="simPushPin2" onchange="syncSimInputsToPins()" class="text-[9px] font-mono bg-white border border-slate-300 rounded px-0.5 py-0 text-slate-700 outline-none">
+                <option value="0">GP0</option><option value="4">GP4</option><option value="5">GP5</option><option value="12">GP12</option><option value="13">GP13</option><option value="14">GP14</option><option value="15" selected>GP15</option><option value="18">GP18</option><option value="19">GP19</option><option value="21">GP21</option><option value="22">GP22</option><option value="23">GP23</option><option value="32">GP32</option><option value="33">GP33</option><option value="35">GP35</option>
+              </select>
+              <button id="simPushBtn2" type="button"
+                onpointerdown="setSimPush(2,true)" onpointerup="setSimPush(2,false)" onpointerleave="setSimPush(2,false)" onpointercancel="setSimPush(2,false)"
+                class="w-11 text-center py-0.5 rounded text-[9px] font-extrabold border transition cursor-pointer select-none bg-blue-600 text-white border-blue-700 leading-tight shrink-0">
+                P3:OFF
+              </button>
+            </div>
+            <div class="flex items-center justify-between gap-1 bg-slate-50 rounded border border-slate-200/80 px-1.5 py-1">
+              <select id="simPushPin3" onchange="syncSimInputsToPins()" class="text-[9px] font-mono bg-white border border-slate-300 rounded px-0.5 py-0 text-slate-700 outline-none">
+                <option value="0">GP0</option><option value="4">GP4</option><option value="5">GP5</option><option value="12">GP12</option><option value="13">GP13</option><option value="14">GP14</option><option value="15">GP15</option><option value="18" selected>GP18</option><option value="19">GP19</option><option value="21">GP21</option><option value="22">GP22</option><option value="23">GP23</option><option value="32">GP32</option><option value="33">GP33</option><option value="35">GP35</option>
+              </select>
+              <button id="simPushBtn3" type="button"
+                onpointerdown="setSimPush(3,true)" onpointerup="setSimPush(3,false)" onpointerleave="setSimPush(3,false)" onpointercancel="setSimPush(3,false)"
+                class="w-11 text-center py-0.5 rounded text-[9px] font-extrabold border transition cursor-pointer select-none bg-blue-600 text-white border-blue-700 leading-tight shrink-0">
+                P4:OFF
+              </button>
+            </div>
+            </div>
+          </div>
+
+          <!-- アナログ入力 x2 -->
+          <div class="space-y-1 pt-0.5">
+            <div class="flex items-center gap-1.5 bg-slate-50 rounded border border-slate-200/80 px-1.5 py-1">
+              <span class="text-[9px] font-bold text-slate-600 shrink-0">🎚️A1</span>
+              <select id="simAnalogPin0" class="text-[9px] font-mono bg-white border border-slate-300 rounded px-0.5 py-0 text-slate-700 outline-none shrink-0">
+                <option value="1" selected>GP1</option><option value="2">GP2</option><option value="3">GP3</option><option value="4">GP4</option><option value="5">GP5</option><option value="6">GP6</option><option value="7">GP7</option><option value="8">GP8</option><option value="9">GP9</option><option value="10">GP10</option><option value="32">GP32</option><option value="33">GP33</option><option value="34">GP34</option><option value="35">GP35</option><option value="36">GP36</option><option value="39">GP39</option>
+              </select>
+              <input id="simAnalogSlider" type="range" min="0" max="4095" value="2048" oninput="updateSimAnalogLabel(0)"
+                class="flex-1 min-w-0 h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-sky-600" />
+              <span id="simAnalogVal0" class="text-[9px] font-mono font-bold text-sky-700 w-8 text-right shrink-0">2048</span>
+            </div>
+            <div class="flex items-center gap-1.5 bg-slate-50 rounded border border-slate-200/80 px-1.5 py-1">
+              <span class="text-[9px] font-bold text-slate-600 shrink-0">🎚️A2</span>
+              <select id="simAnalogPin1" class="text-[9px] font-mono bg-white border border-slate-300 rounded px-0.5 py-0 text-slate-700 outline-none shrink-0">
+                <option value="1">GP1</option><option value="2" selected>GP2</option><option value="3">GP3</option><option value="4">GP4</option><option value="5">GP5</option><option value="6">GP6</option><option value="7">GP7</option><option value="8">GP8</option><option value="9">GP9</option><option value="10">GP10</option><option value="32">GP32</option><option value="33">GP33</option><option value="34">GP34</option><option value="35">GP35</option><option value="36">GP36</option><option value="39">GP39</option>
+              </select>
+              <input id="simAnalogSlider1" type="range" min="0" max="4095" value="1024" oninput="updateSimAnalogLabel(1)"
+                class="flex-1 min-w-0 h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600" />
+              <span id="simAnalogVal1" class="text-[9px] font-mono font-bold text-indigo-700 w-8 text-right shrink-0">1024</span>
+            </div>
+          </div>
+
+          <!-- センサー ×3（ブロック選択式） -->
+          <div class="bg-slate-50 rounded border border-slate-200/80 px-1.5 py-0.5 space-y-0.5">
+            <div class="flex items-center gap-1">
+              <span class="text-[8px] font-bold text-slate-500 shrink-0">📡S1</span>
+              <select id="simSensorType0" onchange="onSimSensorTypeChange(0)" class="flex-1 min-w-0 text-[9px] font-semibold bg-white border border-slate-300 rounded px-1 py-0 text-slate-700 outline-none">
+                <option value="ultrasonic" selected>超音波距離</option><option value="cds">光(CdS)</option><option value="tmp36">温度(TMP36)</option><option value="dht">温湿度(DHT)</option><option value="water">水位</option><option value="touch">タッチ</option><option value="pir">人感(PIR)</option><option value="ir">赤外線障害物</option><option value="tilt">傾き(SW520D)</option>
+              </select>
+            </div>
+            <div id="simSensorSliderRow0" class="flex items-center gap-1">
+              <input id="simSensorSlider0" type="range" min="0" max="4095" value="2048" oninput="updateSimSensorDisplay(0)"
+                class="flex-1 min-w-0 h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600" />
+              <span id="simSensorValText0" class="text-[8px] font-mono font-bold text-emerald-700 w-12 text-right shrink-0">50.0cm</span>
+            </div>
+            <div id="simSensorBoolRow0" class="hidden flex items-center justify-between">
+              <span id="simSensorBoolDesc0" class="text-[8px] text-slate-500">検出状態</span>
+              <button id="simSensorBoolBtn0" type="button" onclick="toggleSimSensorBool(0)"
+                class="px-2 py-0 rounded text-[8px] font-extrabold border transition cursor-pointer bg-slate-200 text-slate-700 border-slate-300">
+                反応なし (OFF)
+              </button>
+            </div>
+          </div>
+          <div class="bg-slate-50 rounded border border-slate-200/80 px-1.5 py-0.5 space-y-0.5">
+            <div class="flex items-center gap-1">
+              <span class="text-[8px] font-bold text-slate-500 shrink-0">📡S2</span>
+              <select id="simSensorType1" onchange="onSimSensorTypeChange(1)" class="flex-1 min-w-0 text-[9px] font-semibold bg-white border border-slate-300 rounded px-1 py-0 text-slate-700 outline-none">
+                <option value="ultrasonic">超音波距離</option><option value="cds" selected>光(CdS)</option><option value="tmp36">温度(TMP36)</option><option value="dht">温湿度(DHT)</option><option value="water">水位</option><option value="touch">タッチ</option><option value="pir">人感(PIR)</option><option value="ir">赤外線障害物</option><option value="tilt">傾き(SW520D)</option>
+              </select>
+            </div>
+            <div id="simSensorSliderRow1" class="flex items-center gap-1">
+              <input id="simSensorSlider1" type="range" min="0" max="4095" value="2048" oninput="updateSimSensorDisplay(1)"
+                class="flex-1 min-w-0 h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600" />
+              <span id="simSensorValText1" class="text-[8px] font-mono font-bold text-emerald-700 w-12 text-right shrink-0">50%</span>
+            </div>
+            <div id="simSensorBoolRow1" class="hidden flex items-center justify-between">
+              <span id="simSensorBoolDesc1" class="text-[8px] text-slate-500">検出状態</span>
+              <button id="simSensorBoolBtn1" type="button" onclick="toggleSimSensorBool(1)"
+                class="px-2 py-0 rounded text-[8px] font-extrabold border transition cursor-pointer bg-slate-200 text-slate-700 border-slate-300">
+                反応なし (OFF)
+              </button>
+            </div>
+          </div>
+          <div class="bg-slate-50 rounded border border-slate-200/80 px-1.5 py-0.5 space-y-0.5">
+            <div class="flex items-center gap-1">
+              <span class="text-[8px] font-bold text-slate-500 shrink-0">📡S3</span>
+              <select id="simSensorType2" onchange="onSimSensorTypeChange(2)" class="flex-1 min-w-0 text-[9px] font-semibold bg-white border border-slate-300 rounded px-1 py-0 text-slate-700 outline-none">
+                <option value="ultrasonic">超音波距離</option><option value="cds">光(CdS)</option><option value="tmp36" selected>温度(TMP36)</option><option value="dht">温湿度(DHT)</option><option value="water">水位</option><option value="touch">タッチ</option><option value="pir">人感(PIR)</option><option value="ir">赤外線障害物</option><option value="tilt">傾き(SW520D)</option>
+              </select>
+            </div>
+            <div id="simSensorSliderRow2" class="flex items-center gap-1">
+              <input id="simSensorSlider2" type="range" min="0" max="4095" value="2048" oninput="updateSimSensorDisplay(2)"
+                class="flex-1 min-w-0 h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600" />
+              <span id="simSensorValText2" class="text-[8px] font-mono font-bold text-emerald-700 w-12 text-right shrink-0">11.5℃</span>
+            </div>
+            <div id="simSensorBoolRow2" class="hidden flex items-center justify-between">
+              <span id="simSensorBoolDesc2" class="text-[8px] text-slate-500">検出状態</span>
+              <button id="simSensorBoolBtn2" type="button" onclick="toggleSimSensorBool(2)"
+                class="px-2 py-0 rounded text-[8px] font-extrabold border transition cursor-pointer bg-slate-200 text-slate-700 border-slate-300">
+                反応なし (OFF)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 出力セクション -->
+        <div class="bg-white rounded-lg border border-slate-200 p-2 shadow-sm space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-extrabold text-slate-700">📤 仮想出力</span>
+            <span id="simOutSummaryText" class="text-[9px] font-mono text-slate-400">待機中</span>
+          </div>
+
+          <!-- デジタル出力 (5ch: H=赤 / L=青) -->
+          <div class="bg-slate-50 rounded border border-slate-200/80 px-1.5 py-1">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[9px] font-bold text-slate-600">🔴 デジタル出力 (5ch · H赤/L青)</span>
+              <span id="simDigitalStatusText" class="text-[8px] font-mono text-slate-500">待機</span>
+            </div>
+            <div class="grid grid-cols-5 gap-1">
+              <div class="flex flex-col items-center bg-white rounded border border-slate-200 py-0.5 px-0.5">
+                <div id="simDigCircle0" class="w-3.5 h-3.5 rounded-full border border-white shadow transition-all duration-150" style="background-color:#2563eb;"></div>
+                <span id="simDigLabel0" class="text-[7px] font-mono font-bold text-slate-600 mt-0.5 leading-none">D1</span>
+              </div>
+              <div class="flex flex-col items-center bg-white rounded border border-slate-200 py-0.5 px-0.5">
+                <div id="simDigCircle1" class="w-3.5 h-3.5 rounded-full border border-white shadow transition-all duration-150" style="background-color:#2563eb;"></div>
+                <span id="simDigLabel1" class="text-[7px] font-mono font-bold text-slate-600 mt-0.5 leading-none">D2</span>
+              </div>
+              <div class="flex flex-col items-center bg-white rounded border border-slate-200 py-0.5 px-0.5">
+                <div id="simDigCircle2" class="w-3.5 h-3.5 rounded-full border border-white shadow transition-all duration-150" style="background-color:#2563eb;"></div>
+                <span id="simDigLabel2" class="text-[7px] font-mono font-bold text-slate-600 mt-0.5 leading-none">D3</span>
+              </div>
+              <div class="flex flex-col items-center bg-white rounded border border-slate-200 py-0.5 px-0.5">
+                <div id="simDigCircle3" class="w-3.5 h-3.5 rounded-full border border-white shadow transition-all duration-150" style="background-color:#2563eb;"></div>
+                <span id="simDigLabel3" class="text-[7px] font-mono font-bold text-slate-600 mt-0.5 leading-none">D4</span>
+              </div>
+              <div class="flex flex-col items-center bg-white rounded border border-slate-200 py-0.5 px-0.5">
+                <div id="simDigCircle4" class="w-3.5 h-3.5 rounded-full border border-white shadow transition-all duration-150" style="background-color:#2563eb;"></div>
+                <span id="simDigLabel4" class="text-[7px] font-mono font-bold text-slate-600 mt-0.5 leading-none">D5</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- PWM出力（4ch・半幅2×2矩形波） -->
+          <div class="bg-slate-50 rounded border border-slate-200/80 px-1.5 py-1">
+            <div class="text-[9px] font-bold text-slate-600 mb-1">〰️ PWM 矩形波 (4ch)</div>
+            <div class="grid grid-cols-2 gap-1">
+              <div class="bg-white rounded border border-slate-200 px-1 py-0.5">
+                <div class="flex items-center justify-between text-[8px] font-mono leading-tight mb-0.5">
+                  <span id="simPwmLabel0" class="font-bold text-slate-500">PWM1</span>
+                  <span id="simPwmText0" class="font-bold text-sky-700">0%</span>
+                </div>
+                <div class="rounded bg-slate-900 px-0.5 py-0.5">
+                  <svg viewBox="0 0 100 26" class="w-full h-4 block">
+                    <line x1="3" y1="4" x2="97" y2="4" stroke="#334155" stroke-width="0.5" stroke-dasharray="2,2" />
+                    <line x1="3" y1="22" x2="97" y2="22" stroke="#334155" stroke-width="0.5" stroke-dasharray="2,2" />
+                    <polygon id="simPwmFill0" points="" fill="rgba(56,189,248,0.22)" />
+                    <polyline id="simPwmWave0" points="3,22 97,22" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+                  </svg>
+                </div>
+              </div>
+              <div class="bg-white rounded border border-slate-200 px-1 py-0.5">
+                <div class="flex items-center justify-between text-[8px] font-mono leading-tight mb-0.5">
+                  <span id="simPwmLabel1" class="font-bold text-slate-500">PWM2</span>
+                  <span id="simPwmText1" class="font-bold text-sky-700">0%</span>
+                </div>
+                <div class="rounded bg-slate-900 px-0.5 py-0.5">
+                  <svg viewBox="0 0 100 26" class="w-full h-4 block">
+                    <line x1="3" y1="4" x2="97" y2="4" stroke="#334155" stroke-width="0.5" stroke-dasharray="2,2" />
+                    <line x1="3" y1="22" x2="97" y2="22" stroke="#334155" stroke-width="0.5" stroke-dasharray="2,2" />
+                    <polygon id="simPwmFill1" points="" fill="rgba(56,189,248,0.22)" />
+                    <polyline id="simPwmWave1" points="3,22 97,22" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+                  </svg>
+                </div>
+              </div>
+              <div class="bg-white rounded border border-slate-200 px-1 py-0.5">
+                <div class="flex items-center justify-between text-[8px] font-mono leading-tight mb-0.5">
+                  <span id="simPwmLabel2" class="font-bold text-slate-500">PWM3</span>
+                  <span id="simPwmText2" class="font-bold text-sky-700">0%</span>
+                </div>
+                <div class="rounded bg-slate-900 px-0.5 py-0.5">
+                  <svg viewBox="0 0 100 26" class="w-full h-4 block">
+                    <line x1="3" y1="4" x2="97" y2="4" stroke="#334155" stroke-width="0.5" stroke-dasharray="2,2" />
+                    <line x1="3" y1="22" x2="97" y2="22" stroke="#334155" stroke-width="0.5" stroke-dasharray="2,2" />
+                    <polygon id="simPwmFill2" points="" fill="rgba(56,189,248,0.22)" />
+                    <polyline id="simPwmWave2" points="3,22 97,22" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+                  </svg>
+                </div>
+              </div>
+              <div class="bg-white rounded border border-slate-200 px-1 py-0.5">
+                <div class="flex items-center justify-between text-[8px] font-mono leading-tight mb-0.5">
+                  <span id="simPwmLabel3" class="font-bold text-slate-500">PWM4</span>
+                  <span id="simPwmText3" class="font-bold text-sky-700">0%</span>
+                </div>
+                <div class="rounded bg-slate-900 px-0.5 py-0.5">
+                  <svg viewBox="0 0 100 26" class="w-full h-4 block">
+                    <line x1="3" y1="4" x2="97" y2="4" stroke="#334155" stroke-width="0.5" stroke-dasharray="2,2" />
+                    <line x1="3" y1="22" x2="97" y2="22" stroke="#334155" stroke-width="0.5" stroke-dasharray="2,2" />
+                    <polygon id="simPwmFill3" points="" fill="rgba(56,189,248,0.22)" />
+                    <polyline id="simPwmWave3" points="3,22 97,22" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DAC出力（2CH・半幅バーグラフ＋数値） -->
+          <div class="bg-slate-50 rounded border border-slate-200/80 px-1.5 py-1">
+            <div class="text-[9px] font-bold text-slate-600 mb-1">📊 DAC 出力 (2CH)</div>
+            <div class="grid grid-cols-2 gap-1">
+              <div class="bg-white rounded border border-slate-200 px-1.5 py-1">
+                <div class="flex items-center justify-between text-[8px] font-mono leading-tight mb-0.5">
+                  <span class="font-bold text-slate-600">CH1(GP25)</span>
+                  <span id="simDacText0" class="font-bold text-fuchsia-700">0 (0.0V)</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden border border-slate-300/70">
+                  <div id="simDacBar0" class="h-full bg-gradient-to-r from-violet-500 to-fuchsia-500 transition-all duration-100" style="width:0%"></div>
+                </div>
+              </div>
+              <div class="bg-white rounded border border-slate-200 px-1.5 py-1">
+                <div class="flex items-center justify-between text-[8px] font-mono leading-tight mb-0.5">
+                  <span class="font-bold text-slate-600">CH2(GP26)</span>
+                  <span id="simDacText1" class="font-bold text-fuchsia-700">0 (0.0V)</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden border border-slate-300/70">
+                  <div id="simDacBar1" class="h-full bg-gradient-to-r from-violet-500 to-fuchsia-500 transition-all duration-100" style="width:0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 本体 RGB / サーボ / 連続回転サーボ / 電磁石 (2×2) -->
+          <div class="grid grid-cols-2 gap-1">
+            <div class="bg-slate-50 rounded border border-slate-200/80 px-1.5 py-1 flex items-center justify-between gap-1">
+              <div class="min-w-0">
+                <div class="text-[8px] font-bold text-slate-600 truncate">🌈 本体 RGB</div>
+                <div id="simLedStatusText" class="text-[8px] font-mono text-slate-500 truncate">消灯 (OFF)</div>
+              </div>
+              <div id="simRgbLed" class="w-4 h-4 rounded-full border border-white shadow transition-all duration-150 shrink-0" style="background-color:#475569;"></div>
+            </div>
+            <div class="bg-slate-50 rounded border border-slate-200/80 px-1.5 py-1 flex items-center justify-between gap-1">
+              <div class="min-w-0">
+                <div class="text-[8px] font-bold text-slate-600 truncate">🦾 サーボ</div>
+                <div id="simServoText" class="text-[8px] font-mono font-bold text-indigo-700 truncate">停止 (90°)</div>
+              </div>
+              <div class="relative w-8 h-4 overflow-hidden shrink-0">
+                <div class="w-8 h-8 rounded-full border border-slate-300 bg-white"></div>
+                <div id="simServoNeedle" class="absolute bottom-0 left-1/2 w-0.5 h-3.5 bg-indigo-600 rounded-full origin-bottom transition-transform duration-150" style="transform: translateX(-50%) rotate(0deg);"></div>
+                <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-slate-700"></div>
+              </div>
+            </div>
+            <div class="bg-slate-50 rounded border border-slate-200/80 px-1.5 py-1 flex items-center justify-between gap-1">
+              <div class="min-w-0">
+                <div class="text-[8px] font-bold text-slate-600 truncate">🎡 連続サーボ</div>
+                <div id="simContServoText" class="text-[8px] font-mono font-bold text-cyan-700 truncate">停止 (0%)</div>
+              </div>
+              <svg id="simContServoWheel" viewBox="0 0 24 24" class="w-5 h-5 shrink-0 text-slate-400">
+                <circle cx="12" cy="12" r="9.5" fill="#fff" stroke="currentColor" stroke-width="2.2" />
+                <line x1="12" y1="3" x2="12" y2="21" stroke="currentColor" stroke-width="1.6" />
+                <line x1="3" y1="12" x2="21" y2="12" stroke="currentColor" stroke-width="1.6" />
+                <circle cx="12" cy="4.5" r="1.5" fill="#0ea5e9" />
+              </svg>
+            </div>
+            <div class="bg-slate-50 rounded border border-slate-200/80 px-1.5 py-1 flex items-center justify-between gap-1">
+              <div class="min-w-0">
+                <div class="text-[8px] font-bold text-slate-600 truncate">🧲 電磁石</div>
+                <div id="simMagnetText" class="text-[8px] font-mono font-bold text-slate-500 truncate">解放 (OFF)</div>
+              </div>
+              <div id="simMagnetBadge" class="w-5 h-5 rounded-md border border-slate-300 bg-slate-200 text-slate-500 flex items-center justify-center text-[10px] font-bold shrink-0 transition-all">
+                🧲
+              </div>
+            </div>
+          </div>
+
+          <!-- LCD 1602 (16x2) -->
+          <div class="bg-slate-50 rounded border border-slate-200/80 px-2 py-1">
+            <div class="flex items-center justify-between mb-0.5">
+              <span class="text-[9px] font-bold text-slate-600">📟 LCD (16×2)</span>
+              <span class="text-[8px] font-mono text-slate-400">I2C 1602</span>
+            </div>
+            <div class="rounded border-2 border-slate-700 bg-[#6b9e38] px-1.5 py-1 font-mono text-[10px] leading-tight text-[#0f2406] font-bold shadow-inner select-text">
+              <div id="simLcdRow0" class="whitespace-pre overflow-hidden">                </div>
+              <div id="simLcdRow1" class="whitespace-pre overflow-hidden">                </div>
+            </div>
+          </div>
+
+          <!-- 液晶モニター (TFT ST7789) -->
+          <div class="bg-slate-50 rounded border border-slate-200/80 px-2 py-1">
+            <div class="flex items-center justify-between mb-0.5">
+              <span class="text-[9px] font-bold text-slate-600">📺 液晶モニター (TFT)</span>
+              <span id="simTftSizeText" class="text-[8px] font-mono text-slate-400">320×240</span>
+            </div>
+            <div class="rounded border-2 border-slate-800 bg-black overflow-hidden flex justify-center">
+              <canvas id="simTftCanvas" width="320" height="240" class="w-full max-h-[96px] object-contain block bg-black"></canvas>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- シリアルモニター / REPL -->
@@ -5834,19 +6224,42 @@ ${scriptClose}`;
     // 7. 仮想マイコン ブラウザ内シミュレーター
     // =========================================================================
     let simAudioCtx = null;
-    function playSimTone(freq, sec) {
+    let simActiveOscs = [];
+    function ensureSimAudioCtx() {
       try {
         if (!simAudioCtx) simAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (simAudioCtx.state === 'suspended') simAudioCtx.resume();
+        if (simAudioCtx && simAudioCtx.state === 'suspended') {
+          simAudioCtx.resume().catch(() => {});
+        }
+      } catch (e) {}
+    }
+    async function playSimTone(freq, sec) {
+      try {
+        const f = Number(freq) || 0;
+        const dur = Math.max(0.05, Number(sec) || 0.3);
+        if (f <= 0) return;
+        ensureSimAudioCtx();
+        if (!simAudioCtx) return;
+        if (simAudioCtx.state === 'suspended') {
+          await simAudioCtx.resume();
+        }
+        const now = simAudioCtx.currentTime;
         const osc = simAudioCtx.createOscillator();
         const gain = simAudioCtx.createGain();
         osc.type = 'square';
-        osc.frequency.value = Number(freq) || 440;
-        gain.gain.value = 0.08;
+        osc.frequency.setValueAtTime(f, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + 0.015);
+        gain.gain.setValueAtTime(0.12, Math.max(now + 0.02, now + dur - 0.02));
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
         osc.connect(gain);
         gain.connect(simAudioCtx.destination);
-        osc.start();
-        osc.stop(simAudioCtx.currentTime + Math.max(0.05, Number(sec) || 0.3));
+        osc.start(now);
+        osc.stop(now + dur + 0.01);
+        simActiveOscs.push(osc);
+        osc.onended = () => {
+          simActiveOscs = simActiveOscs.filter(o => o !== osc);
+        };
       } catch (e) {}
     }
 
@@ -5858,7 +6271,7 @@ ${scriptClose}`;
         case 'esp_var_get': return simVars[b.getFieldValue('VAR')] ?? 0;
         case 'variables_get': return simVars[_pySanitizeVar(_getVarName(b))] ?? 0;
         case 'esp_digital_read': return Number(simPinStates[b.getFieldValue('PIN')] ? 1 : 0);
-        case 'esp_analog_read': return Number(document.getElementById('simAnalogSlider')?.value || 2048);
+        case 'esp_analog_read': return getSimAnalogByPin(b.getFieldValue('PIN'));
         case 'esp_serial_available': return simSerialQueue.length > 0 ? simSerialQueue[0].length : 0;
         case 'esp_serial_read_line': return simSerialQueue.length > 0 ? simSerialQueue.shift() : "";
         case 'esp_serial_read_byte': {
@@ -5871,22 +6284,19 @@ ${scriptClose}`;
           return code;
         }
         case 'esp_pir_motion': {
-          const raw = Number(document.getElementById('simAnalogSlider')?.value || 2048);
-          const detected = (raw > 2048 || simBootPressed) ? 1 : 0;
+          const detected = (getSimSensorBool('pir') || simBootPressed) ? 1 : 0;
           return detected === Number(b.getFieldValue('STATE'));
         }
         case 'esp_ir_obstacle': {
-          const raw = Number(document.getElementById('simAnalogSlider')?.value || 2048);
-          const detected = (raw < 2048 || simBootPressed) ? 0 : 1;
+          const detected = (getSimSensorBool('ir') || simBootPressed) ? 0 : 1;
           return detected === Number(b.getFieldValue('STATE'));
         }
         case 'esp_tilt_switch': {
-          const raw = Number(document.getElementById('simAnalogSlider')?.value || 2048);
-          const tilted = (raw > 2500 || simBootPressed) ? 0 : 1;
+          const tilted = (getSimSensorBool('tilt') || simBootPressed) ? 0 : 1;
           return tilted === Number(b.getFieldValue('STATE'));
         }
         case 'esp_touch_read': {
-          const raw = Number(document.getElementById('simAnalogSlider')?.value || 2048);
+          const raw = getSimSensorRaw('touch');
           return simBootPressed ? 100 : Math.round(raw / 4);
         }
         case 'esp_webserver_has_req': {
@@ -5930,19 +6340,19 @@ ${scriptClose}`;
           return simVars['_slider_' + norm] ?? 0;
         }
         case 'esp_cds_light_read': {
-          const raw = Number(document.getElementById('simAnalogSlider')?.value || 2048);
+          const raw = getSimSensorRaw('cds');
           return b.getFieldValue('MODE') === 'RAW' ? raw : Math.round((4095 - raw) / 4095 * 1000) / 10;
         }
         case 'esp_water_sensor_read': {
-          const raw = Number(document.getElementById('simAnalogSlider')?.value || 2048);
+          const raw = getSimSensorRaw('water');
           return b.getFieldValue('MODE') === 'RAW' ? raw : Math.min(100, Math.round(raw / 2320 * 1000) / 10);
         }
         case 'esp_ultrasonic_read': {
-          const raw = Number(document.getElementById('simAnalogSlider')?.value || 2048);
+          const raw = getSimSensorRaw('ultrasonic');
           return Math.round((raw / 4095 * 100) * 10) / 10;
         }
         case 'esp_tmp36_read': {
-          const raw = Number(document.getElementById('simAnalogSlider')?.value || 2048);
+          const raw = getSimSensorRaw('tmp36');
           const mv = (raw / 4095) * 3300;
           const m = b.getFieldValue('MODE');
           if (m === 'RAW') return raw;
@@ -5950,7 +6360,7 @@ ${scriptClose}`;
           return Math.round(((mv - 500) / 10) * 10) / 10;
         }
         case 'esp_dht_read': {
-          const raw = Number(document.getElementById('simAnalogSlider')?.value || 2048);
+          const raw = getSimSensorRaw('dht');
           return b.getFieldValue('KIND') === 'HUM'
             ? Math.round((raw / 4095 * 100) * 10) / 10
             : Math.round((15 + raw / 4095 * 25) * 10) / 10;
@@ -6153,16 +6563,12 @@ ${scriptClose}`;
           case 'esp_digital_write': {
             const pin = b.getFieldValue('PIN');
             const st = b.getFieldValue('STATE');
-            const ledEl = document.getElementById('simRgbLed');
-            const stEl = document.getElementById('simLedStatusText');
             if (st === 'HIGH') {
               simPinStates[pin] = 1;
-              if (ledEl) { ledEl.style.backgroundColor = '#38bdf8'; ledEl.style.boxShadow = '0 0 12px #38bdf8'; }
-              if (stEl) stEl.textContent = `HIGH (GPIO ${pin})`;
+              updateSimDigitalOut(pin, 1);
             } else if (st === 'LOW') {
               simPinStates[pin] = 0;
-              if (ledEl) { ledEl.style.backgroundColor = '#475569'; ledEl.style.boxShadow = 'none'; }
-              if (stEl) stEl.textContent = '消灯 (OFF)';
+              updateSimDigitalOut(pin, 0);
             }
             break;
           }
@@ -6174,15 +6580,8 @@ ${scriptClose}`;
           case 'esp_pwm_write': {
             const pin = b.getFieldValue('PIN');
             const val = Math.max(0, Math.min(1023, Math.round(Number(evalSimExpr(b.getInputTargetBlock('VAL'))))));
-            const ratio = val / 1023;
             simPinStates[pin] = val > 0 ? 1 : 0;
-            const ledEl = document.getElementById('simRgbLed');
-            const stEl = document.getElementById('simLedStatusText');
-            if (ledEl) {
-              ledEl.style.backgroundColor = val > 0 ? `rgba(56, 189, 248, ${Math.max(0.15, ratio).toFixed(2)})` : '#475569';
-              ledEl.style.boxShadow = val > 0 ? `0 0 ${Math.round(ratio * 14)}px #38bdf8` : 'none';
-            }
-            if (stEl) stEl.textContent = `PWM (GPIO ${pin}): ${val}`;
+            updateSimPwmOut(pin, val);
             break;
           }
           case 'esp_rgb_brightness': {
@@ -6250,15 +6649,7 @@ ${scriptClose}`;
           case 'esp_dac_write': {
             const pin = b.getFieldValue('PIN');
             const val = Math.max(0, Math.min(255, Math.round(Number(evalSimExpr(b.getInputTargetBlock('VAL'))))));
-            const volt = (val / 255 * 3.3).toFixed(2);
-            const ledEl = document.getElementById('simRgbLed');
-            const stEl = document.getElementById('simLedStatusText');
-            const alpha = (val / 255).toFixed(2);
-            if (ledEl) {
-              ledEl.style.backgroundColor = val > 0 ? `rgba(217, 70, 239, ${Math.max(0.15, alpha)})` : '#475569';
-              ledEl.style.boxShadow = val > 0 ? `0 0 ${Math.round(val / 255 * 14)}px #d946ef` : 'none';
-            }
-            if (stEl) stEl.textContent = `DAC${pin==='26'?'2':'1'}: ${val} (${volt}V)`;
+            updateSimDacOut(pin, val);
             break;
           }
           case 'esp_rgb_led': {
@@ -6294,21 +6685,22 @@ ${scriptClose}`;
             const txt = document.getElementById('simServoText');
             const ndl = document.getElementById('simServoNeedle');
             if (txt) txt.textContent = `角度 (${ang}°)`;
-            if (ndl) ndl.style.transform = `rotate(${ang - 90}deg)`;
+            if (ndl) ndl.style.transform = `translateX(-50%) rotate(${ang - 90}deg)`;
             break;
           }
           case 'esp_continuous_servo_write': {
             const pin = b.getFieldValue('PIN');
             const dir = b.getFieldValue('DIR');
-            const spd = Number(evalSimExpr(b.getInputTargetBlock('SPEED')));
+            const spd = Math.max(0, Math.min(100, Math.round(Number(evalSimExpr(b.getInputTargetBlock('SPEED'))) || 0)));
             simPinStates[pin] = dir === 'STOP' ? 90 : (dir === 'CW' ? 0 : 180);
-            const txt = document.getElementById('simServoText');
-            if (txt) txt.textContent = dir === 'STOP' ? '停止 (90°)' : `${dir === 'CW' ? '正転' : '逆転'} ${spd}%`;
+            updateSimContServo(pin, dir, spd);
             break;
           }
           case 'esp_buzzer_tone': {
             const freq = Number(b.getFieldValue('FREQ'));
             const sec = Number(evalSimExpr(b.getInputTargetBlock('SEC')));
+            const sum = document.getElementById('simOutSummaryText');
+            if (sum) sum.textContent = `🎵 ${freq}Hz`;
             playSimTone(freq, sec);
             await simWait(Math.max(50, sec * 1000), runId);
             break;
@@ -6474,44 +6866,68 @@ ${scriptClose}`;
           }
           case 'esp_basic_return': return 'RETURN';
           case 'esp_electromagnet_write': {
-            const st = b.getFieldValue('STATE') === '1' ? 'ON (吸着)' : 'OFF (解放)';
-            appendSerialLog(`[SIM] 電磁石 GPIO ${b.getFieldValue('PIN')}: ${st}`, "text-purple-300");
+            const pin = b.getFieldValue('PIN');
+            const isOn = b.getFieldValue('STATE') === '1';
+            updateSimMagnet(pin, isOn);
+            appendSerialLog(`[SIM] 電磁石 GPIO ${pin}: ${isOn ? 'ON (吸着)' : 'OFF (解放)'}`, "text-purple-300");
             break;
           }
           case 'esp_lcd_print': {
-            const txt = evalSimExpr(b.getInputTargetBlock('TEXT'));
-            appendSerialLog(`[SIM] LCD(${Number(b.getFieldValue('ROW')) + 1}行目): ${txt}`, "text-cyan-300");
+            const row = Number(b.getFieldValue('ROW')) || 0;
+            const col = Number(evalSimExpr(b.getInputTargetBlock('COL'))) || 0;
+            const txt = String(evalSimExpr(b.getInputTargetBlock('TEXT')) ?? '');
+            updateSimLcdPrint(row, col, txt);
+            appendSerialLog(`[SIM] LCD(${row + 1}行目): ${txt}`, "text-cyan-300");
             break;
           }
           case 'esp_lcd_clear': {
+            updateSimContServo('--', 'STOP', 0);
+      updateSimMagnet('--', false);
+      clearSimLcd();
             appendSerialLog(`[SIM] LCD 画面クリア`, "text-cyan-300");
             break;
           }
           case 'esp_tft_init': {
+            const rot = String(b.getFieldValue('ROT') || '1');
+            initSimTft(rot);
             appendSerialLog(`[SIM] 📺 TFT(ST7789) 初期化 SCL:${b.getFieldValue('SCL')} SDA:${b.getFieldValue('SDA')} RES:${b.getFieldValue('RES')} DC:${b.getFieldValue('DC')} CS:${b.getFieldValue('CS')}`, "text-cyan-300");
             break;
           }
           case 'esp_tft_fill': {
-            appendSerialLog(`[SIM] 🎨 TFT 塗りつぶし (${b.getFieldValue('COLOR')})`, "text-cyan-300");
+            const col = b.getFieldValue('COLOR') || '0x0000';
+            fillSimTft(col);
             break;
           }
           case 'esp_tft_text': {
-            const txt = evalSimExpr(b.getInputTargetBlock('TEXT'));
-            const x = evalSimExpr(b.getInputTargetBlock('X'));
-            const y = evalSimExpr(b.getInputTargetBlock('Y'));
-            appendSerialLog(`[SIM] 📝 TFT 文字(${x},${y}, ${b.getFieldValue('SCALE')}x): ${txt}`, "text-cyan-300");
+            const txt = String(evalSimExpr(b.getInputTargetBlock('TEXT')) ?? '');
+            const x = Number(evalSimExpr(b.getInputTargetBlock('X'))) || 0;
+            const y = Number(evalSimExpr(b.getInputTargetBlock('Y'))) || 0;
+            const col = b.getFieldValue('COLOR') || '0xFFFF';
+            const sc = Number(b.getFieldValue('SCALE')) || 2;
+            drawSimTftText(txt, x, y, col, sc);
             break;
           }
           case 'esp_tft_rect': {
-            appendSerialLog(`[SIM] ⬜ TFT 四角形 (${evalSimExpr(b.getInputTargetBlock('X'))},${evalSimExpr(b.getInputTargetBlock('Y'))} ${evalSimExpr(b.getInputTargetBlock('W'))}x${evalSimExpr(b.getInputTargetBlock('H'))} ${b.getFieldValue('MODE')})`, "text-cyan-300");
+            const x = Number(evalSimExpr(b.getInputTargetBlock('X'))) || 0;
+            const y = Number(evalSimExpr(b.getInputTargetBlock('Y'))) || 0;
+            const w = Number(evalSimExpr(b.getInputTargetBlock('W'))) || 0;
+            const h = Number(evalSimExpr(b.getInputTargetBlock('H'))) || 0;
+            drawSimTftRect(x, y, w, h, b.getFieldValue('COLOR') || '0x07FF', b.getFieldValue('MODE') || 'FILL');
             break;
           }
           case 'esp_tft_circle': {
-            appendSerialLog(`[SIM] ⚪ TFT 円 (${evalSimExpr(b.getInputTargetBlock('X'))},${evalSimExpr(b.getInputTargetBlock('Y'))} r=${evalSimExpr(b.getInputTargetBlock('R'))} ${b.getFieldValue('MODE')})`, "text-cyan-300");
+            const x = Number(evalSimExpr(b.getInputTargetBlock('X'))) || 0;
+            const y = Number(evalSimExpr(b.getInputTargetBlock('Y'))) || 0;
+            const r = Number(evalSimExpr(b.getInputTargetBlock('R'))) || 0;
+            drawSimTftCircle(x, y, r, b.getFieldValue('COLOR') || '0xFFE0', b.getFieldValue('MODE') || 'FILL');
             break;
           }
           case 'esp_tft_line': {
-            appendSerialLog(`[SIM] 📏 TFT 線 (${evalSimExpr(b.getInputTargetBlock('X1'))},${evalSimExpr(b.getInputTargetBlock('Y1'))})->(${evalSimExpr(b.getInputTargetBlock('X2'))},${evalSimExpr(b.getInputTargetBlock('Y2'))})`, "text-cyan-300");
+            const x1 = Number(evalSimExpr(b.getInputTargetBlock('X1'))) || 0;
+            const y1 = Number(evalSimExpr(b.getInputTargetBlock('Y1'))) || 0;
+            const x2 = Number(evalSimExpr(b.getInputTargetBlock('X2'))) || 0;
+            const y2 = Number(evalSimExpr(b.getInputTargetBlock('Y2'))) || 0;
+            drawSimTftLine(x1, y1, x2, y2, b.getFieldValue('COLOR') || '0x07E0');
             break;
           }
           case 'procedures_callnoreturn': {
@@ -6553,13 +6969,586 @@ ${scriptClose}`;
       return null;
     }
 
+    
+    let simLockStates = [false, false, false, false];
+    let simPushStates = [false, false, false, false];
+    let simBootBtnState = false;
+    let simSensorBool = false;
+    let simDigitalOutputs = {};
+    let simLcdRows = ['                ', '                '];
+
+    function switchLeftTab(tab) {
+      const sidebar = document.getElementById('leftSidebar');
+      const targetEl = document.getElementById('leftTabTarget');
+      const simEl = document.getElementById('leftTabSim');
+      const btnT = document.getElementById('tabBtnTarget');
+      const btnS = document.getElementById('tabBtnSim');
+      if (!targetEl || !simEl || !btnT || !btnS) return;
+      const isSim = tab === 'sim';
+      if (sidebar) {
+        sidebar.classList.toggle('w-64', !isSim);
+        sidebar.classList.toggle('lg:w-72', !isSim);
+        sidebar.classList.toggle('w-[430px]', isSim);
+        sidebar.classList.toggle('lg:w-[490px]', isSim);
+      }
+      targetEl.classList.toggle('hidden', isSim);
+      targetEl.classList.toggle('flex', !isSim);
+      simEl.classList.toggle('hidden', !isSim);
+      simEl.classList.toggle('grid', isSim);
+      btnT.className = !isSim
+        ? 'flex items-center justify-center gap-1 rounded-lg bg-white text-slate-800 shadow-sm px-2 py-1.5 text-[11px] font-bold transition cursor-pointer whitespace-nowrap'
+        : 'flex items-center justify-center gap-1 rounded-lg text-slate-600 hover:text-slate-900 px-2 py-1.5 text-[11px] font-bold transition cursor-pointer whitespace-nowrap';
+      if (isSim) syncSimAllFromWorkspace();
+      btnS.className = isSim
+        ? 'flex items-center justify-center gap-1 rounded-lg bg-emerald-600 text-white shadow-sm px-2 py-1.5 text-[11px] font-bold transition cursor-pointer whitespace-nowrap'
+        : 'flex items-center justify-center gap-1 rounded-lg text-slate-600 hover:text-slate-900 px-2 py-1.5 text-[11px] font-bold transition cursor-pointer whitespace-nowrap';
+      setTimeout(() => {
+        if (typeof Blockly !== 'undefined' && typeof workspace !== 'undefined' && workspace) {
+          Blockly.svgResize(workspace);
+        }
+      }, 170);
+    }
+
+    function setSimBootBtn(pressed) {
+      simBootBtnState = Boolean(pressed);
+      const btn = document.getElementById('simBootBtn');
+      if (btn) {
+        btn.textContent = simBootBtnState ? 'BOOT:ON' : 'BOOT (GP0)';
+        btn.className = simBootBtnState
+          ? 'px-2 py-0.5 rounded text-[9px] font-extrabold border transition cursor-pointer select-none bg-rose-600 text-white border-rose-700 leading-tight scale-95'
+          : 'px-2 py-0.5 rounded text-[9px] font-extrabold border transition cursor-pointer select-none bg-slate-700 text-white border-slate-800 leading-tight';
+      }
+      syncSimInputsToPins();
+    }
+
+    function syncSimInputsToPins() {
+      for (let i = 0; i < 4; i++) {
+        const lp = document.getElementById(`simLockPin${i}`)?.value;
+        if (lp !== undefined) simPinStates[lp] = simLockStates[i] ? 1 : 0;
+      }
+      let anyPush = false;
+      for (let i = 0; i < 4; i++) {
+        const pp = document.getElementById(`simPushPin${i}`)?.value;
+        if (simPushStates[i]) anyPush = true;
+        if (pp !== undefined) {
+          const lockVal = simPinStates[pp] || 0;
+          simPinStates[pp] = (simPushStates[i] || lockVal) ? 1 : 0;
+        }
+      }
+      if (simBootBtnState) simPinStates['0'] = 1;
+      simBootPressed = simBootBtnState || anyPush;
+    }
+
+    function toggleSimLock(idx) {
+      simLockStates[idx] = !simLockStates[idx];
+      const on = simLockStates[idx];
+      const btn = document.getElementById(`simLockBtn${idx}`);
+      if (btn) {
+        btn.textContent = `L${idx + 1}:${on ? 'ON' : 'OFF'}`;
+        btn.className = on
+          ? 'w-11 text-center py-0.5 rounded text-[9px] font-extrabold border transition cursor-pointer bg-rose-600 text-white border-rose-700 leading-tight shrink-0'
+          : 'w-11 text-center py-0.5 rounded text-[9px] font-extrabold border transition cursor-pointer bg-blue-600 text-white border-blue-700 leading-tight shrink-0';
+      }
+      syncSimInputsToPins();
+    }
+
+    function setSimPush(idx, pressed) {
+      simPushStates[idx] = Boolean(pressed);
+      const on = simPushStates[idx];
+      const btn = document.getElementById(`simPushBtn${idx}`);
+      if (btn) {
+        btn.textContent = `P${idx + 1}:${on ? 'ON' : 'OFF'}`;
+        btn.className = on
+          ? 'w-11 text-center py-0.5 rounded text-[9px] font-extrabold border transition cursor-pointer select-none bg-rose-600 text-white border-rose-700 leading-tight shrink-0 scale-95'
+          : 'w-11 text-center py-0.5 rounded text-[9px] font-extrabold border transition cursor-pointer select-none bg-blue-600 text-white border-blue-700 leading-tight shrink-0';
+      }
+      syncSimInputsToPins();
+    }
+
+    function updateSimAnalogLabel(idx) {
+      const id = idx === 1 ? 'simAnalogSlider1' : 'simAnalogSlider';
+      const val = Number(document.getElementById(id)?.value || 0);
+      const el = document.getElementById(`simAnalogVal${idx}`);
+      if (el) el.textContent = String(val);
+    }
+
+    function getSimAnalogByPin(pin) {
+      const p1 = document.getElementById('simAnalogPin1')?.value;
+      if (p1 && String(pin) === String(p1)) {
+        return Number(document.getElementById('simAnalogSlider1')?.value ?? 1024);
+      }
+      return Number(document.getElementById('simAnalogSlider')?.value ?? 2048);
+    }
+
+    let simSensorBools = [false, false, false];
+
+    function getSimSensorRaw(kind) {
+      for (let i = 0; i < 3; i++) {
+        if (document.getElementById(`simSensorType${i}`)?.value === kind) {
+          return Number(document.getElementById(`simSensorSlider${i}`)?.value ?? 2048);
+        }
+      }
+      return Number(document.getElementById('simSensorSlider0')?.value ?? 2048);
+    }
+
+    function getSimSensorBool(kind) {
+      for (let i = 0; i < 3; i++) {
+        if (document.getElementById(`simSensorType${i}`)?.value === kind) {
+          return Boolean(simSensorBools[i]);
+        }
+      }
+      return false;
+    }
+
+    function onSimSensorTypeChange(idx) {
+      const kind = document.getElementById(`simSensorType${idx}`)?.value || 'ultrasonic';
+      const isBool = (kind === 'pir' || kind === 'ir' || kind === 'tilt');
+      document.getElementById(`simSensorSliderRow${idx}`)?.classList.toggle('hidden', isBool);
+      document.getElementById(`simSensorBoolRow${idx}`)?.classList.toggle('hidden', !isBool);
+      updateSimSensorDisplay(idx);
+    }
+
+    function toggleSimSensorBool(idx) {
+      simSensorBools[idx] = !simSensorBools[idx];
+      updateSimSensorDisplay(idx);
+    }
+
+    function updateSimSensorDisplay(idx) {
+      const kind = document.getElementById(`simSensorType${idx}`)?.value || 'ultrasonic';
+      const raw = Number(document.getElementById(`simSensorSlider${idx}`)?.value ?? 2048);
+      const txtEl = document.getElementById(`simSensorValText${idx}`);
+      if (kind === 'ultrasonic' && txtEl) {
+        txtEl.textContent = `${(raw / 4095 * 100).toFixed(1)}cm`;
+      } else if (kind === 'cds' && txtEl) {
+        txtEl.textContent = `${Math.round((4095 - raw) / 4095 * 100)}%`;
+      } else if (kind === 'tmp36' && txtEl) {
+        const mv = (raw / 4095) * 3300;
+        txtEl.textContent = `${((mv - 500) / 10).toFixed(1)}℃`;
+      } else if (kind === 'dht' && txtEl) {
+        const t = (15 + raw / 4095 * 25).toFixed(1);
+        const h = (raw / 4095 * 100).toFixed(0);
+        txtEl.textContent = `${t}℃/${h}%`;
+      } else if (kind === 'water' && txtEl) {
+        txtEl.textContent = `${Math.min(100, Math.round(raw / 2320 * 100))}%`;
+      } else if (kind === 'touch' && txtEl) {
+        txtEl.textContent = `${Math.round(raw / 4095 * 100)}%`;
+      } else {
+        const btn = document.getElementById(`simSensorBoolBtn${idx}`);
+        const desc = document.getElementById(`simSensorBoolDesc${idx}`);
+        const on = simSensorBools[idx];
+        const labels = {
+          pir: ['人の動き', '反応あり (ON)', '反応なし (OFF)'],
+          ir: ['障害物', '障害物あり (ON)', '障害物なし (OFF)'],
+          tilt: ['傾き', '傾きあり (ON)', '水平 (OFF)']
+        }[kind] || ['検出状態', 'ON', 'OFF'];
+        if (desc) desc.textContent = labels[0];
+        if (btn) {
+          btn.textContent = on ? labels[1] : labels[2];
+          btn.className = on
+            ? 'px-2 py-0 rounded text-[8px] font-extrabold border transition cursor-pointer bg-rose-600 text-white border-rose-700'
+            : 'px-2 py-0 rounded text-[8px] font-extrabold border transition cursor-pointer bg-slate-200 text-slate-700 border-slate-300';
+        }
+      }
+    }
+
+
+    function setSelectValueEnsureOption(selId, val) {
+      const sel = document.getElementById(selId);
+      if (!sel || !val) return;
+      const vStr = String(val);
+      const exists = Array.from(sel.options).some(o => o.value === vStr);
+      if (!exists) {
+        const opt = document.createElement('option');
+        opt.value = vStr;
+        opt.textContent = `GP${vStr}`;
+        sel.appendChild(opt);
+      }
+      sel.value = vStr;
+    }
+
+    function syncSimAllFromWorkspace() {
+      if (typeof workspace === 'undefined' || !workspace) return;
+      const blocks = workspace.getAllBlocks(false);
+      const digReadPins = [];
+      const adcReadPins = [];
+      const digWritePins = [];
+      const pwmWritePins = [];
+      const usedSensors = [];
+
+      const sensorMap = {
+        esp_ultrasonic_read: 'ultrasonic',
+        esp_cds_light_read: 'cds',
+        esp_tmp36_read: 'tmp36',
+        esp_dht_read: 'dht',
+        esp_water_sensor_read: 'water',
+        esp_touch_read: 'touch',
+        esp_pir_motion: 'pir',
+        esp_ir_obstacle: 'ir',
+        esp_tilt_switch: 'tilt'
+      };
+
+      for (const blk of blocks) {
+        if (blk.type === 'esp_digital_read') {
+          const p = String(blk.getFieldValue('PIN') || '');
+          if (p && !digReadPins.includes(p)) digReadPins.push(p);
+        } else if (blk.type === 'esp_analog_read') {
+          const p = String(blk.getFieldValue('PIN') || '');
+          if (p && !adcReadPins.includes(p)) adcReadPins.push(p);
+        } else if (blk.type === 'esp_digital_write' || blk.type === 'esp_pin_mode') {
+          const p = String(blk.getFieldValue('PIN') || '');
+          if (p && !digWritePins.includes(p)) digWritePins.push(p);
+        } else if (blk.type === 'esp_pwm_write') {
+          const p = String(blk.getFieldValue('PIN') || '');
+          if (p && !pwmWritePins.includes(p)) pwmWritePins.push(p);
+        } else if (sensorMap[blk.type]) {
+          const sk = sensorMap[blk.type];
+          if (!usedSensors.includes(sk)) usedSensors.push(sk);
+        }
+      }
+
+      // 1. Auto-assign digital read pins to Lock SW (and Push SW)
+      let lockIdx = 0;
+      let pushIdx = 0;
+      for (const p of digReadPins) {
+        if (p === '0' && pushIdx === 0) {
+          setSelectValueEnsureOption('simPushPin0', '0');
+          pushIdx = 1;
+        } else if (lockIdx < 4) {
+          setSelectValueEnsureOption(`simLockPin${lockIdx}`, p);
+          lockIdx++;
+        } else if (pushIdx < 4) {
+          setSelectValueEnsureOption(`simPushPin${pushIdx}`, p);
+          pushIdx++;
+        }
+      }
+
+      // 2. Auto-assign analog read pins to A1, A2
+      for (let i = 0; i < Math.min(2, adcReadPins.length); i++) {
+        setSelectValueEnsureOption(`simAnalogPin${i}`, adcReadPins[i]);
+      }
+
+      // 3. Auto-assign sensors actually used in blocks to S1..S3
+      for (let i = 0; i < Math.min(3, usedSensors.length); i++) {
+        const sel = document.getElementById(`simSensorType${i}`);
+        if (sel && sel.value !== usedSensors[i]) {
+          sel.value = usedSensors[i];
+          onSimSensorTypeChange(i);
+        }
+      }
+
+      // 4. Auto-label digital outputs (5ch) & PWM (4ch)
+      simDigitalPins = digWritePins.slice(0, 5);
+      for (let i = 0; i < 5; i++) {
+        const l = document.getElementById(`simDigLabel${i}`);
+        if (l) l.textContent = simDigitalPins[i] ? `GP${simDigitalPins[i]}` : 'GP--';
+      }
+      if (pwmWritePins.length > 0) {
+        simPwmPins = pwmWritePins.slice(0, 4);
+        for (let i = 0; i < 4; i++) {
+          const lbl = document.getElementById(`simPwmLabel${i}`);
+          if (lbl) lbl.textContent = simPwmPins[i] ? `GP${simPwmPins[i]}` : `PWM${i + 1}`;
+        }
+      }
+
+      syncSimInputsToPins();
+    }
+
+    function syncSimDigitalLabelsFromWorkspace() {
+      const used = [];
+      if (typeof workspace !== 'undefined' && workspace) {
+        const blocks = workspace.getAllBlocks(false);
+        for (const blk of blocks) {
+          if (blk.type === 'esp_digital_write' || blk.type === 'esp_pin_mode') {
+            const p = String(blk.getFieldValue('PIN') || '');
+            if (p && !used.includes(p)) used.push(p);
+          }
+        }
+      }
+      simDigitalPins = used.slice(0, 5);
+      for (let i = 0; i < 5; i++) {
+        const l = document.getElementById(`simDigLabel${i}`);
+        if (l) l.textContent = simDigitalPins[i] ? `GP${simDigitalPins[i]}` : 'GP--';
+      }
+    }
+
+    function updateSimDigitalOut(pin, state) {
+      const pStr = String(pin);
+      const isH = state ? 1 : 0;
+      simDigitalOutputs[pStr] = isH;
+      let idx = simDigitalPins.indexOf(pStr);
+      if (idx === -1) {
+        if (simDigitalPins.length < 5) {
+          simDigitalPins.push(pStr);
+          idx = simDigitalPins.length - 1;
+        } else {
+          idx = 4;
+          simDigitalPins[4] = pStr;
+        }
+      }
+      const c = document.getElementById(`simDigCircle${idx}`);
+      const l = document.getElementById(`simDigLabel${idx}`);
+      if (c) {
+        c.style.backgroundColor = isH ? '#ef4444' : '#2563eb';
+        c.style.boxShadow = isH ? '0 0 7px rgba(239,68,68,0.85)' : 'none';
+      }
+      if (l) l.textContent = `GP${pStr}`;
+      const txt = document.getElementById('simDigitalStatusText');
+      const sum = document.getElementById('simOutSummaryText');
+      if (txt) txt.textContent = `GP${pStr}:${isH ? 'H(赤)' : 'L(青)'}`;
+      if (sum) sum.textContent = `GP${pStr}`;
+    }
+
+    let simPwmPins = [];
+
+    function drawSinglePwmCard(idx, pinLabel, clamped) {
+      const ratio = clamped / 1023;
+      const pct = Math.round(ratio * 100);
+      const lbl = document.getElementById(`simPwmLabel${idx}`);
+      const txt = document.getElementById(`simPwmText${idx}`);
+      const wave = document.getElementById(`simPwmWave${idx}`);
+      const fill = document.getElementById(`simPwmFill${idx}`);
+      if (lbl) lbl.textContent = pinLabel;
+      if (txt) txt.textContent = `${pct}% (${clamped})`;
+      const x0 = 3, xEnd = 97, yH = 4, yL = 22;
+      const w = xEnd - x0;
+      if (wave && fill) {
+        if (clamped <= 0) {
+          wave.setAttribute('points', `${x0},${yL} ${xEnd},${yL}`);
+          fill.setAttribute('points', '');
+        } else if (clamped >= 1023) {
+          wave.setAttribute('points', `${x0},${yH} ${xEnd},${yH}`);
+          fill.setAttribute('points', `${x0},${yL} ${x0},${yH} ${xEnd},${yH} ${xEnd},${yL}`);
+        } else {
+          const xFall = (x0 + w * ratio).toFixed(1);
+          wave.setAttribute('points', `${x0},${yL} ${x0},${yH} ${xFall},${yH} ${xFall},${yL} ${xEnd},${yL}`);
+          fill.setAttribute('points', `${x0},${yL} ${x0},${yH} ${xFall},${yH} ${xFall},${yL}`);
+        }
+      }
+    }
+
+    function updateSimPwmOut(pin, val) {
+      const clamped = Math.max(0, Math.min(1023, Math.round(Number(val) || 0)));
+      const pStr = String(pin);
+      let idx = simPwmPins.indexOf(pStr);
+      if (idx === -1) {
+        if (simPwmPins.length < 4) {
+          simPwmPins.push(pStr);
+          idx = simPwmPins.length - 1;
+        } else {
+          idx = 3;
+          simPwmPins[3] = pStr;
+        }
+      }
+      drawSinglePwmCard(idx, `GP${pStr}`, clamped);
+      const sum = document.getElementById('simOutSummaryText');
+      if (sum) sum.textContent = `PWM GP${pStr}`;
+    }
+
+    function updateSimDacOut(pin, val) {
+      const clamped = Math.max(0, Math.min(255, Math.round(Number(val) || 0)));
+      const idx = String(pin) === '26' ? 1 : 0;
+      const pct = (clamped / 255 * 100).toFixed(1);
+      const volt = (clamped / 255 * 3.3).toFixed(2);
+      const txt = document.getElementById(`simDacText${idx}`);
+      const bar = document.getElementById(`simDacBar${idx}`);
+      const sum = document.getElementById('simOutSummaryText');
+      if (txt) txt.textContent = `${clamped} (${volt}V)`;
+      if (bar) bar.style.width = `${pct}%`;
+      if (sum) sum.textContent = `DAC${idx + 1}`;
+    }
+
+    function clearSimLcd() {
+      simLcdRows = ['                ', '                '];
+      const r0 = document.getElementById('simLcdRow0');
+      const r1 = document.getElementById('simLcdRow1');
+      if (r0) r0.textContent = simLcdRows[0];
+      if (r1) r1.textContent = simLcdRows[1];
+    }
+
+    function updateSimLcdPrint(row, col, txt) {
+      const rIdx = row === 1 ? 1 : 0;
+      const cIdx = Math.max(0, Math.min(15, col | 0));
+      const chars = simLcdRows[rIdx].split('');
+      for (let i = 0; i < txt.length && cIdx + i < 16; i++) {
+        chars[cIdx + i] = txt[i];
+      }
+      simLcdRows[rIdx] = chars.join('');
+      const el = document.getElementById(`simLcdRow${rIdx}`);
+      if (el) el.textContent = simLcdRows[rIdx];
+    }
+
+    function rgb565ToCss(hexStr) {
+      const v = parseInt(hexStr, 16) || 0;
+      const r = Math.round(((v >> 11) & 0x1f) * 255 / 31);
+      const g = Math.round(((v >> 5) & 0x3f) * 255 / 63);
+      const b = Math.round((v & 0x1f) * 255 / 31);
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function initSimTft(rot) {
+      const canvas = document.getElementById('simTftCanvas');
+      const sizeTxt = document.getElementById('simTftSizeText');
+      if (!canvas) return;
+      const isPortrait = (rot === '0' || rot === '2');
+      canvas.width = isPortrait ? 240 : 320;
+      canvas.height = isPortrait ? 320 : 240;
+      if (sizeTxt) sizeTxt.textContent = `${canvas.width}×${canvas.height}`;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function fillSimTft(colorHex) {
+      const canvas = document.getElementById('simTftCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = rgb565ToCss(colorHex);
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function drawSimTftText(txt, x, y, colorHex, scale) {
+      const canvas = document.getElementById('simTftCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = rgb565ToCss(colorHex);
+      const px = Math.max(8, Math.round(scale * 8));
+      ctx.font = `bold ${px}px monospace`;
+      ctx.textBaseline = 'top';
+      ctx.fillText(txt, x, y);
+    }
+
+    function drawSimTftRect(x, y, w, h, colorHex, mode) {
+      const canvas = document.getElementById('simTftCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const col = rgb565ToCss(colorHex);
+      if (mode === 'STROKE') {
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, w, h);
+      } else {
+        ctx.fillStyle = col;
+        ctx.fillRect(x, y, w, h);
+      }
+    }
+
+    function drawSimTftCircle(x, y, r, colorHex, mode) {
+      const canvas = document.getElementById('simTftCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const col = rgb565ToCss(colorHex);
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(1, r), 0, Math.PI * 2);
+      if (mode === 'STROKE') {
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = col;
+        ctx.fill();
+      }
+    }
+
+    function drawSimTftLine(x1, y1, x2, y2, colorHex) {
+      const canvas = document.getElementById('simTftCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.strokeStyle = rgb565ToCss(colorHex);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+
+    
+    let simContDir = 'STOP';
+    let simContSpd = 0;
+    let simContAngle = 0;
+    let simContAnimId = null;
+
+    function tickSimContWheel() {
+      if (!simRunning || simContDir === 'STOP' || simContSpd <= 0) {
+        simContAnimId = null;
+        return;
+      }
+      const step = (simContSpd / 100) * 12;
+      simContAngle = (simContAngle + (simContDir === 'CW' ? step : -step)) % 360;
+      const wh = document.getElementById('simContServoWheel');
+      if (wh) wh.style.transform = `rotate(${simContAngle.toFixed(1)}deg)`;
+      simContAnimId = requestAnimationFrame(tickSimContWheel);
+    }
+
+    function updateSimContServo(pin, dir, spd) {
+      simContDir = dir || 'STOP';
+      simContSpd = Number(spd) || 0;
+      const txt = document.getElementById('simContServoText');
+      const wh = document.getElementById('simContServoWheel');
+      if (txt) {
+        txt.textContent = simContDir === 'STOP' || simContSpd <= 0
+          ? '停止 (0%)'
+          : `${simContDir === 'CW' ? '正転' : '逆転'} ${simContSpd}%`;
+      }
+      if (wh) {
+        wh.classList.toggle('text-cyan-600', simContDir !== 'STOP' && simContSpd > 0);
+        wh.classList.toggle('text-slate-400', simContDir === 'STOP' || simContSpd <= 0);
+      }
+      if (simRunning && simContDir !== 'STOP' && simContSpd > 0 && !simContAnimId) {
+        simContAnimId = requestAnimationFrame(tickSimContWheel);
+      }
+    }
+
+    function updateSimMagnet(pin, isOn) {
+      const txt = document.getElementById('simMagnetText');
+      const badge = document.getElementById('simMagnetBadge');
+      if (txt) {
+        txt.textContent = isOn ? `吸着 ON (GP${pin})` : `解放 OFF (GP${pin})`;
+        txt.className = isOn
+          ? 'text-[8px] font-mono font-bold text-purple-700 truncate'
+          : 'text-[8px] font-mono font-bold text-slate-500 truncate';
+      }
+      if (badge) {
+        badge.className = isOn
+          ? 'w-5 h-5 rounded-md border border-purple-500 bg-purple-600 text-white shadow-md shadow-purple-400/60 flex items-center justify-center text-[10px] font-bold shrink-0 transition-all'
+          : 'w-5 h-5 rounded-md border border-slate-300 bg-slate-200 text-slate-500 flex items-center justify-center text-[10px] font-bold shrink-0 transition-all';
+      }
+    }
+
+    function resetSimOutputs() {
+      simDigitalOutputs = {};
+      simDigitalPins = [];
+      const txt = document.getElementById('simDigitalStatusText');
+      const sum = document.getElementById('simOutSummaryText');
+      if (txt) txt.textContent = '待機';
+      if (sum) sum.textContent = '実行中';
+      syncSimAllFromWorkspace();
+      for (let i = 0; i < 5; i++) {
+        const c = document.getElementById(`simDigCircle${i}`);
+        if (c) { c.style.backgroundColor = '#2563eb'; c.style.boxShadow = 'none'; }
+      }
+      for (let i = 0; i < 4; i++) drawSinglePwmCard(i, `PWM${i + 1}`, 0);
+      for (let i = 0; i < 2; i++) {
+        const dTxt = document.getElementById(`simDacText${i}`);
+        const dBar = document.getElementById(`simDacBar${i}`);
+        if (dTxt) dTxt.textContent = '0 (0.00V)';
+        if (dBar) dBar.style.width = '0%';
+      }
+      updateSimContServo('--', 'STOP', 0);
+      updateSimMagnet('--', false);
+      clearSimLcd();
+      initSimTft('1');
+    }
+
     async function startSimulation() {
+      ensureSimAudioCtx();
       stopSimulation();
       const myRunId = ++simRunId;
       simRunning = true;
       simStartTime = Date.now();
       simVars = { in1: 0, in2: 0, dist: 0, speed: 0, count: 0, I: 0, _rgb_brightness: 1.0 };
       simPinStates = {};
+      resetSimOutputs();
+      syncSimInputsToPins();
       simLastBlePath = "/";
       simEspNowQueue = [];
       simEspNowLastMac = "00:00:00:00:00:00";
@@ -6571,7 +7560,7 @@ ${scriptClose}`;
       if (ledEl) { ledEl.style.backgroundColor = '#475569'; ledEl.style.boxShadow = 'none'; }
       if (stEl) stEl.textContent = '消灯 (OFF)';
       if (srvTxt) srvTxt.textContent = '停止 (90°)';
-      if (srvNdl) srvNdl.style.transform = 'rotate(0deg)';
+      if (srvNdl) srvNdl.style.transform = 'translateX(-50%) rotate(0deg)';
       appendSerialLog("▶ 仮想シミュレーターを実行開始しました", "text-emerald-400");
       if (workspace) {
         const starts = workspace.getBlocksByType('esp_on_start', false);
@@ -6587,6 +7576,10 @@ ${scriptClose}`;
       simPinStates = {};
       simTimerIds.forEach(id => clearTimeout(id));
       simTimerIds = [];
+      simActiveOscs.forEach(o => { try { o.stop(); } catch (e) {} });
+      simActiveOscs = [];
+      if (simContAnimId) { cancelAnimationFrame(simContAnimId); simContAnimId = null; }
+      updateSimContServo('--', 'STOP', 0);
     }
 
     // =========================================================================
