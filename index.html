@@ -4938,7 +4938,7 @@ ${scriptClose}`;
             code += `${indent}_timer_start = time.ticks_ms()\n`;
             break;
           case 'esp_ext_interrupt_disable':
-            code += `${indent}Pin(${b.getFieldValue('PIN')}, Pin.IN).irq(handler=None)\n`;
+            code += `${indent}_irq_reattach.pop(${b.getFieldValue('PIN')}, None); Pin(${b.getFieldValue('PIN')}, Pin.IN).irq(handler=None)\n`;
             break;
           case 'esp_delay_sec':
             code += `${indent}time.sleep(float(${exprPy(b,'SEC','1')}))\n`;
@@ -5139,22 +5139,68 @@ ${scriptClose}`;
 
       let irqSetup = "";
       if (workspace) {
+        const explicitPullMap = {};
+        workspace.getBlocksByType('esp_pin_mode', false).forEach(pm => {
+          const p = String(pm.getFieldValue('PIN') || '');
+          const m = String(pm.getFieldValue('MODE') || '');
+          if (p && m === 'INPUT_PULLUP') explicitPullMap[p] = 'Pin.PULL_UP';
+          else if (p && m === 'INPUT_PULLDOWN') explicitPullMap[p] = 'Pin.PULL_DOWN';
+          else if (p && m === 'INPUT') explicitPullMap[p] = 'None';
+        });
         const irqs = workspace.getBlocksByType('esp_ext_interrupt', false);
+        const byPin = {};
         irqs.forEach((ib, idx) => {
-          const pin = ib.getFieldValue('PIN');
+          const pin = String(ib.getFieldValue('PIN') || '');
+          if (!pin) return;
           const edge = ib.getFieldValue('EDGE') || 'RISING';
-          const trig = edge === 'FALLING'
-            ? 'Pin.IRQ_FALLING'
-            : (edge === 'CHANGE'
-              ? '(Pin.IRQ_RISING | Pin.IRQ_FALLING)'
-              : (edge === 'LOW'
-                ? "getattr(Pin, 'IRQ_LOW_LEVEL', Pin.IRQ_FALLING)"
-                : (edge === 'HIGH'
-                  ? "getattr(Pin, 'IRQ_HIGH_LEVEL', Pin.IRQ_RISING)"
-                  : 'Pin.IRQ_RISING')));
           const body = stmtToPy(ib.getNextBlock(), "    ") || "    pass\n";
-          const pullMode = (edge === 'RISING' || edge === 'HIGH') ? 'Pin.PULL_DOWN' : 'Pin.PULL_UP';
-          irqSetup += `def _irq_cb_${idx}(_pin):\n${globalStmt}${body}\ntry:\n    Pin(${pin}, Pin.IN, ${pullMode}).irq(trigger=${trig}, handler=_irq_cb_${idx})\nexcept Exception:\n    Pin(${pin}, Pin.IN).irq(trigger=${trig}, handler=_irq_cb_${idx})\n`;
+          irqSetup += `def _irq_cb_${idx}():\n${globalStmt}${body}\n`;
+          if (!byPin[pin]) byPin[pin] = [];
+          byPin[pin].push({ idx, edge });
+        });
+        Object.keys(byPin).forEach(pin => {
+          const items = byPin[pin];
+          const edges = items.map(it => it.edge);
+          const hasRise = edges.includes('RISING') || edges.includes('HIGH') || edges.includes('CHANGE') || edges.includes('LOW');
+          const hasFall = edges.includes('FALLING') || edges.includes('LOW') || edges.includes('CHANGE') || edges.includes('HIGH');
+          const trig = (items.length > 1 || (hasRise && hasFall))
+            ? '(Pin.IRQ_RISING | Pin.IRQ_FALLING)'
+            : (edges[0] === 'FALLING' ? 'Pin.IRQ_FALLING' : 'Pin.IRQ_RISING');
+          const pullMode = explicitPullMap[pin] !== undefined
+            ? explicitPullMap[pin]
+            : ((edges.includes('FALLING') || edges.includes('LOW') || edges.includes('CHANGE')) ? 'Pin.PULL_UP' : 'Pin.PULL_DOWN');
+          let dispatchBody = `    global _irq_prev_${pin}\n    _v = _pin.value()\n    _p = _irq_prev_${pin}\n    _irq_prev_${pin} = _v\n`;
+          items.forEach(it => {
+            if (it.edge === 'RISING') dispatchBody += `    if _p == 0 and _v == 1: _irq_cb_${it.idx}()\n`;
+            else if (it.edge === 'FALLING') dispatchBody += `    if _p == 1 and _v == 0: _irq_cb_${it.idx}()\n`;
+            else if (it.edge === 'CHANGE') dispatchBody += `    if _p != _v: _irq_cb_${it.idx}()\n`;
+            else if (it.edge === 'LOW') dispatchBody += `    if _v == 0: _irq_cb_${it.idx}()\n`;
+            else if (it.edge === 'HIGH') dispatchBody += `    if _v == 1: _irq_cb_${it.idx}()\n`;
+          });
+          const hasLevel = edges.includes('LOW') || edges.includes('HIGH');
+          let initLevelCheck = '';
+          if (hasLevel) {
+            items.forEach(it => {
+              if (it.edge === 'LOW') initLevelCheck += `if _p_init_${pin}.value() == 0: _irq_cb_${it.idx}()\n`;
+              else if (it.edge === 'HIGH') initLevelCheck += `if _p_init_${pin}.value() == 1: _irq_cb_${it.idx}()\n`;
+            });
+          }
+          irqSetup += `_irq_prev_${pin} = 1\n`;
+          irqSetup += `def _irq_dispatch_${pin}(_pin):\n${dispatchBody}`;
+          irqSetup += `def _irq_attach_${pin}(_p_obj=None):\n`;
+          irqSetup += `    global _irq_prev_${pin}\n`;
+          irqSetup += `    if _p_obj is None:\n`;
+          irqSetup += `        try:\n`;
+          irqSetup += `            _p_obj = Pin(${pin}, Pin.IN) if ${pullMode} is None else Pin(${pin}, Pin.IN, ${pullMode})\n`;
+          irqSetup += `        except Exception:\n`;
+          irqSetup += `            _p_obj = Pin(${pin}, Pin.IN)\n`;
+          irqSetup += `    _din_cache[${pin}] = (_p_obj, ${pullMode})\n`;
+          irqSetup += `    _irq_prev_${pin} = _p_obj.value()\n`;
+          irqSetup += `    _p_obj.irq(trigger=${trig}, handler=_irq_dispatch_${pin})\n`;
+          irqSetup += `    return _p_obj\n`;
+          irqSetup += `_irq_reattach[${pin}] = _irq_attach_${pin}\n`;
+          irqSetup += `_p_init_${pin} = _irq_attach_${pin}()\n`;
+          irqSetup += initLevelCheck;
         });
       }
 
@@ -5299,10 +5345,13 @@ ${scriptClose}`;
         `    _np_cache[pin_num][0] = (int(r * _rgb_brightness), int(g * _rgb_brightness), int(b * _rgb_brightness))`,
         `    _np_cache[pin_num].write()`,
         ``,
+        `_irq_reattach = {}`,
         `def _set_pin_mode(pin_num, mode, pull=None):`,
         `    p = Pin(pin_num, mode) if pull is None else Pin(pin_num, mode, pull)`,
         `    if mode == Pin.IN:`,
         `        _din_cache[pin_num] = (p, pull)`,
+        `        if pin_num in _irq_reattach:`,
+        `            _irq_reattach[pin_num](p)`,
         `    else:`,
         `        _din_cache.pop(pin_num, None)`,
         `    return p`,
