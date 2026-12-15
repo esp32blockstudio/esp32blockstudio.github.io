@@ -896,7 +896,7 @@
           </div>
         </div>
         <div class="flex items-center space-x-2">
-          <select id="pinoutBoardSelect" onchange="renderPinoutDiagram(this.value)" class="bg-white/20 hover:bg-white/30 text-white font-bold text-xs rounded-lg px-2.5 py-1.5 border border-white/30 outline-none cursor-pointer">
+          <select id="pinoutBoardSelect" onchange="renderPinoutDiagram(this.value); renderBreadboardDiagram();" class="bg-white/20 hover:bg-white/30 text-white font-bold text-xs rounded-lg px-2.5 py-1.5 border border-white/30 outline-none cursor-pointer">
             <option value="esp32s3" class="text-slate-800">ESP32-S3 N16R8 CAM</option>
             <option value="esp32s3zero" class="text-slate-800">ESP32-S3-Zero (超小型)</option>
             <option value="esp32" class="text-slate-800">Freenove_ESP32_WROOM</option>
@@ -914,6 +914,9 @@
           </button>
           <button id="pinTabTableBtn" onclick="switchPinoutTab('table')" class="px-3.5 py-1.5 rounded-lg font-bold text-xs bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 cursor-pointer">
             🔌 センサー・パーツ別 配線早見表
+          </button>
+          <button id="pinTabBreadboardBtn" onclick="switchPinoutTab('breadboard')" class="px-3.5 py-1.5 rounded-lg font-bold text-xs bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 cursor-pointer">
+            🧩 ブレッドボード配線図（ブロック連動）
           </button>
         </div>
         <span id="pinoutBoardBadge" class="hidden sm:inline-block text-[11px] font-bold px-3 py-1 rounded-full bg-slate-800 text-amber-300 font-mono">
@@ -950,6 +953,22 @@
             <tr><td class="p-2.5 font-bold">🖥️ I2C 1602 LCD</td><td class="p-2.5 font-mono text-blue-700">SDA → GPIO 8 (WROOM:21) / SCL → GPIO 9 (WROOM:22)</td><td class="p-2.5 font-mono">VCC → 5V / GND → GND</td></tr>
           </tbody>
         </table>
+      </div>
+
+      <!-- タブ3: ブロック連動ブレッドボード配線図 -->
+      <div id="pinoutBreadboardPane" class="hidden flex-1 overflow-y-auto p-4 bg-slate-50 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-bold text-slate-800">🧩 組み立て中のブロックから自動生成</span>
+            <span id="breadboardPartCount" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">0 パーツ検出</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="renderBreadboardDiagram()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs cursor-pointer">🔄 最新ブロックで再生成</button>
+            <button onclick="downloadBreadboardSvg()" class="px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs cursor-pointer">💾 SVG保存</button>
+          </div>
+        </div>
+        <div id="breadboardSvgContainer" class="w-full bg-white rounded-2xl border border-slate-200 shadow-sm p-3 overflow-x-auto"></div>
+        <div id="breadboardWiringTable" class="w-full bg-white rounded-2xl border border-slate-200 shadow-sm p-3"></div>
       </div>
 
       <!-- フッター -->
@@ -1130,6 +1149,7 @@
     let simStartTime = 0;
     let simVars = { in1: 0, in2: 0, dist: 0, speed: 0, count: 0, I: 0, _rgb_brightness: 1.0 };
     let simPinStates = {};
+    let simPinModes = {};
     let simTimerIds = [];
     let simBootPressed = false;
     let simSerialQueue = [];
@@ -1877,7 +1897,11 @@
             .appendField(new Blockly.FieldDropdown(pinMenu), "PIN")
             .appendField("が")
             .appendField(new Blockly.FieldDropdown([
-              ["立ち上がり (LOW→HIGH)", "RISING"], ["立ち下がり (HIGH→LOW)", "FALLING"], ["両エッジ変化", "CHANGE"]
+              ["立ち上がり (LOW→HIGH)", "RISING"],
+              ["立ち下がり (HIGH→LOW)", "FALLING"],
+              ["両エッジ変化", "CHANGE"],
+              ["LOWレベル (0の間)", "LOW"],
+              ["HIGHレベル (1の間)", "HIGH"]
             ]), "EDGE")
             .appendField("になったとき");
           this.setNextStatement(true); this.setColour("#eab308");
@@ -4240,10 +4264,12 @@ ${scriptClose}`;
         irqs.forEach((ib, idx) => {
           const pin = ib.getFieldValue('PIN');
           const edge = ib.getFieldValue('EDGE') || 'RISING';
+          const cppEdge = edge === 'LOW' ? 'ONLOW' : (edge === 'HIGH' ? 'ONHIGH' : edge);
+          const cppPull = (edge === 'RISING' || edge === 'HIGH') ? 'INPUT_PULLDOWN' : 'INPUT_PULLUP';
           const body = stmtToCpp(ib.getNextBlock(), '  ');
           isrDefs += `volatile bool _irqFlag_${idx} = false;\nvoid IRAM_ATTR _isr_${idx}() { _irqFlag_${idx} = true; }\nvoid _handleIrq_${idx}() {\n${body}}\n`;
           isrPoll += `  if (_irqFlag_${idx}) { _irqFlag_${idx} = false; _handleIrq_${idx}(); }\n`;
-          isrSetup += `  pinMode(${pin}, INPUT_PULLUP); attachInterrupt(digitalPinToInterrupt(${pin}), _isr_${idx}, ${edge});\n`;
+          isrSetup += `  pinMode(${pin}, ${cppPull}); attachInterrupt(digitalPinToInterrupt(${pin}), _isr_${idx}, ${cppEdge});\n`;
         });
       }
       isrDefs += `void _pollInterrupts() {\n${isrPoll}}\n`;
@@ -5117,9 +5143,18 @@ ${scriptClose}`;
         irqs.forEach((ib, idx) => {
           const pin = ib.getFieldValue('PIN');
           const edge = ib.getFieldValue('EDGE') || 'RISING';
-          const trig = edge === 'FALLING' ? 'Pin.IRQ_FALLING' : (edge === 'CHANGE' ? '(Pin.IRQ_RISING | Pin.IRQ_FALLING)' : 'Pin.IRQ_RISING');
+          const trig = edge === 'FALLING'
+            ? 'Pin.IRQ_FALLING'
+            : (edge === 'CHANGE'
+              ? '(Pin.IRQ_RISING | Pin.IRQ_FALLING)'
+              : (edge === 'LOW'
+                ? "getattr(Pin, 'IRQ_LOW_LEVEL', Pin.IRQ_FALLING)"
+                : (edge === 'HIGH'
+                  ? "getattr(Pin, 'IRQ_HIGH_LEVEL', Pin.IRQ_RISING)"
+                  : 'Pin.IRQ_RISING')));
           const body = stmtToPy(ib.getNextBlock(), "    ") || "    pass\n";
-          irqSetup += `def _irq_cb_${idx}(_pin):\n${globalStmt}${body}\nPin(${pin}, Pin.IN, Pin.PULL_UP).irq(trigger=${trig}, handler=_irq_cb_${idx})\n`;
+          const pullMode = (edge === 'RISING' || edge === 'HIGH') ? 'Pin.PULL_DOWN' : 'Pin.PULL_UP';
+          irqSetup += `def _irq_cb_${idx}(_pin):\n${globalStmt}${body}\ntry:\n    Pin(${pin}, Pin.IN, ${pullMode}).irq(trigger=${trig}, handler=_irq_cb_${idx})\nexcept Exception:\n    Pin(${pin}, Pin.IN).irq(trigger=${trig}, handler=_irq_cb_${idx})\n`;
         });
       }
 
@@ -6585,8 +6620,15 @@ ${scriptClose}`;
             break;
           }
           case 'esp_pin_mode': {
-            const pin = b.getFieldValue('PIN');
-            if (simPinStates[pin] === undefined) simPinStates[pin] = 0;
+            const pin = String(b.getFieldValue('PIN') || '');
+            const mode = String(b.getFieldValue('MODE') || 'OUTPUT');
+            if (pin) {
+              simPinModes[pin] = mode;
+              syncSimInputsToPins(true);
+              if (simPinStates[pin] === undefined) {
+                simPinStates[pin] = mode === 'INPUT_PULLUP' ? 1 : 0;
+              }
+            }
             break;
           }
           case 'esp_pwm_write': {
@@ -6602,7 +6644,9 @@ ${scriptClose}`;
             break;
           }
           case 'esp_ext_interrupt_disable': {
-            appendSerialLog(`[SIM] 外部割込み無効化: GPIO ${b.getFieldValue('PIN')}`, "text-amber-300");
+            const p = String(b.getFieldValue('PIN'));
+            simDisabledIrqPins.add(p);
+            appendSerialLog(`[SIM] 🔕 外部割込み無効化: GPIO ${p}`, "text-amber-300");
             break;
           }
           case 'esp_serial_set_timeout': {
@@ -7030,25 +7074,82 @@ ${scriptClose}`;
           ? 'px-2 py-0.5 rounded text-[9px] font-extrabold border transition cursor-pointer select-none bg-rose-600 text-white border-rose-700 leading-tight scale-95'
           : 'px-2 py-0.5 rounded text-[9px] font-extrabold border transition cursor-pointer select-none bg-slate-700 text-white border-slate-800 leading-tight';
       }
-      syncSimInputsToPins();
+      syncSimInputsToPins(true);
     }
 
-    function syncSimInputsToPins() {
+    let simPrevPinStates = {};
+    let simDisabledIrqPins = new Set();
+    let simLevelIrqTimer = null;
+
+    function checkSimExtInterrupts(changedPins, checkLevelOnly = false) {
+      if (!simRunning || typeof workspace === 'undefined' || !workspace) return;
+      const irqs = workspace.getBlocksByType('esp_ext_interrupt', false);
+      if (!irqs || irqs.length === 0) return;
+      for (const blk of irqs) {
+        const pin = String(blk.getFieldValue('PIN') || '');
+        if (!pin || simDisabledIrqPins.has(pin)) continue;
+        const edge = blk.getFieldValue('EDGE') || 'RISING';
+        const isLevel = edge === 'LOW' || edge === 'HIGH';
+        if (checkLevelOnly) {
+          if (!isLevel) continue;
+          const curr = simPinStates[pin] !== undefined
+            ? simPinStates[pin]
+            : (simPinModes[pin] === 'INPUT_PULLUP' ? 1 : 0);
+          const hit = (edge === 'LOW' && curr === 0) || (edge === 'HIGH' && curr === 1);
+          if (hit) {
+            runSimChain(blk.getNextBlock(), simRunId);
+          }
+          continue;
+        }
+        const ch = changedPins[pin];
+        if (!ch) continue;
+        const hit =
+          (edge === 'RISING' && ch.prev === 0 && ch.curr === 1) ||
+          (edge === 'FALLING' && ch.prev === 1 && ch.curr === 0) ||
+          (edge === 'CHANGE' && ch.prev !== ch.curr) ||
+          (edge === 'LOW' && ch.curr === 0) ||
+          (edge === 'HIGH' && ch.curr === 1);
+        if (hit) {
+          appendSerialLog(`[SIM] ⚡ 外部割込み: GP${pin} (${edge})`, "text-amber-300");
+          runSimChain(blk.getNextBlock(), simRunId);
+        }
+      }
+    }
+
+    function syncSimInputsToPins(skipIrq = false) {
+      const activeMap = {};
       for (let i = 0; i < 4; i++) {
         const lp = document.getElementById(`simLockPin${i}`)?.value;
-        if (lp !== undefined) simPinStates[lp] = simLockStates[i] ? 1 : 0;
+        if (lp !== undefined) activeMap[lp] = Boolean(simLockStates[i]);
       }
       let anyPush = false;
       for (let i = 0; i < 4; i++) {
         const pp = document.getElementById(`simPushPin${i}`)?.value;
         if (simPushStates[i]) anyPush = true;
         if (pp !== undefined) {
-          const lockVal = simPinStates[pp] || 0;
-          simPinStates[pp] = (simPushStates[i] || lockVal) ? 1 : 0;
+          activeMap[pp] = Boolean(simPushStates[i] || activeMap[pp]);
         }
       }
-      if (simBootBtnState) simPinStates['0'] = 1;
+      if (simBootBtnState) {
+        activeMap['0'] = true;
+      } else if (activeMap['0'] === undefined) {
+        activeMap['0'] = false;
+      }
       simBootPressed = simBootBtnState || anyPush;
+
+      const changedPins = {};
+      Object.keys(activeMap).forEach(p => {
+        const isPullUp = simPinModes[p] === 'INPUT_PULLUP';
+        const defaultIdle = isPullUp ? 1 : 0;
+        const prev = simPrevPinStates[p] ?? defaultIdle;
+        const curr = isPullUp ? (activeMap[p] ? 0 : 1) : (activeMap[p] ? 1 : 0);
+        simPinStates[p] = curr;
+        if (prev !== curr) changedPins[p] = { prev, curr };
+        simPrevPinStates[p] = curr;
+      });
+      if (!skipIrq && Object.keys(changedPins).length > 0) {
+        checkSimExtInterrupts(changedPins);
+      }
     }
 
     function toggleSimLock(idx) {
@@ -7199,14 +7300,26 @@ ${scriptClose}`;
         esp_tilt_switch: 'tilt'
       };
 
+      simPinModes = {};
       for (const blk of blocks) {
-        if (blk.type === 'esp_digital_read') {
+        if (blk.type === 'esp_digital_read' || blk.type === 'esp_ext_interrupt') {
           const p = String(blk.getFieldValue('PIN') || '');
           if (p && !digReadPins.includes(p)) digReadPins.push(p);
         } else if (blk.type === 'esp_analog_read') {
           const p = String(blk.getFieldValue('PIN') || '');
           if (p && !adcReadPins.includes(p)) adcReadPins.push(p);
-        } else if (blk.type === 'esp_digital_write' || blk.type === 'esp_pin_mode') {
+        } else if (blk.type === 'esp_pin_mode') {
+          const p = String(blk.getFieldValue('PIN') || '');
+          const m = String(blk.getFieldValue('MODE') || 'OUTPUT');
+          if (p) {
+            simPinModes[p] = m;
+            if (m === 'OUTPUT') {
+              if (!digWritePins.includes(p)) digWritePins.push(p);
+            } else {
+              if (!digReadPins.includes(p)) digReadPins.push(p);
+            }
+          }
+        } else if (blk.type === 'esp_digital_write') {
           const p = String(blk.getFieldValue('PIN') || '');
           if (p && !digWritePins.includes(p)) digWritePins.push(p);
         } else if (blk.type === 'esp_pwm_write') {
@@ -7270,7 +7383,7 @@ ${scriptClose}`;
       if (typeof workspace !== 'undefined' && workspace) {
         const blocks = workspace.getAllBlocks(false);
         for (const blk of blocks) {
-          if (blk.type === 'esp_digital_write' || blk.type === 'esp_pin_mode') {
+          if (blk.type === 'esp_digital_write' || (blk.type === 'esp_pin_mode' && blk.getFieldValue('MODE') === 'OUTPUT')) {
             const p = String(blk.getFieldValue('PIN') || '');
             if (p && !used.includes(p)) used.push(p);
           }
@@ -7581,8 +7694,11 @@ ${scriptClose}`;
       simStartTime = Date.now();
       simVars = { in1: 0, in2: 0, dist: 0, speed: 0, count: 0, I: 0, _rgb_brightness: 1.0 };
       simPinStates = {};
+      simPinModes = {};
+      simPrevPinStates = {};
+      simDisabledIrqPins = new Set();
       resetSimOutputs();
-      syncSimInputsToPins();
+      syncSimInputsToPins(true);
       simLastBlePath = "/";
       simEspNowQueue = [];
       simEspNowLastMac = "00:00:00:00:00:00";
@@ -7601,6 +7717,10 @@ ${scriptClose}`;
         for (const s of starts) {
           runSimChain(s.getNextBlock(), myRunId);
         }
+        simLevelIrqTimer = setInterval(() => {
+          if (!simRunning || simRunId !== myRunId) return;
+          checkSimExtInterrupts({}, true);
+        }, 150);
       }
     }
 
@@ -7608,6 +7728,8 @@ ${scriptClose}`;
       simRunId++;
       simRunning = false;
       simPinStates = {};
+      simPinModes = {};
+      if (simLevelIrqTimer) { clearInterval(simLevelIrqTimer); simLevelIrqTimer = null; }
       simTimerIds.forEach(id => clearTimeout(id));
       simTimerIds = [];
       simActiveOscs.forEach(o => { try { o.stop(); } catch (e) {} });
@@ -8970,6 +9092,7 @@ ${scriptClose}`;
         const sel = document.getElementById('pinoutBoardSelect');
         if (sel) sel.value = board;
         renderPinoutDiagram(board);
+        renderBreadboardDiagram();
       }
     }
 
@@ -8980,19 +9103,398 @@ ${scriptClose}`;
     function switchPinoutTab(tab) {
       const dPane = document.getElementById('pinoutDiagramPane');
       const tPane = document.getElementById('pinoutTablePane');
+      const bPane = document.getElementById('pinoutBreadboardPane');
       const dBtn = document.getElementById('pinTabDiagramBtn');
       const tBtn = document.getElementById('pinTabTableBtn');
-      if (tab === 'diagram') {
-        dPane?.classList.remove('hidden');
-        tPane?.classList.add('hidden');
-        if (dBtn) dBtn.className = "px-3.5 py-1.5 rounded-lg font-bold text-xs bg-rose-600 text-white shadow-sm cursor-pointer";
-        if (tBtn) tBtn.className = "px-3.5 py-1.5 rounded-lg font-bold text-xs bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 cursor-pointer";
-      } else {
-        dPane?.classList.add('hidden');
-        tPane?.classList.remove('hidden');
-        if (tBtn) tBtn.className = "px-3.5 py-1.5 rounded-lg font-bold text-xs bg-rose-600 text-white shadow-sm cursor-pointer";
-        if (dBtn) dBtn.className = "px-3.5 py-1.5 rounded-lg font-bold text-xs bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 cursor-pointer";
+      const bBtn = document.getElementById('pinTabBreadboardBtn');
+      const activeCls = "px-3.5 py-1.5 rounded-lg font-bold text-xs bg-rose-600 text-white shadow-sm cursor-pointer";
+      const idleCls = "px-3.5 py-1.5 rounded-lg font-bold text-xs bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 cursor-pointer";
+      dPane?.classList.toggle('hidden', tab !== 'diagram');
+      tPane?.classList.toggle('hidden', tab !== 'table');
+      bPane?.classList.toggle('hidden', tab !== 'breadboard');
+      if (dBtn) dBtn.className = tab === 'diagram' ? activeCls : idleCls;
+      if (tBtn) tBtn.className = tab === 'table' ? activeCls : idleCls;
+      if (bBtn) bBtn.className = tab === 'breadboard' ? activeCls : idleCls;
+      if (tab === 'breadboard') renderBreadboardDiagram();
+    }
+
+
+    function collectBreadboardPartsFromWorkspace() {
+      if (typeof workspace === 'undefined' || !workspace) return [];
+      const blocks = workspace.getAllBlocks(false);
+      const pinModes = {};
+      for (const b of blocks) {
+        if (b.type === 'esp_pin_mode') {
+          const p = String(b.getFieldValue('PIN') || '');
+          const m = String(b.getFieldValue('MODE') || 'OUTPUT');
+          if (p) pinModes[p] = m;
+        }
       }
+      const parts = [];
+      const seen = new Set();
+      const addPart = (key, part) => {
+        if (seen.has(key)) return;
+        seen.add(key);
+        parts.push(part);
+      };
+
+      for (const b of blocks) {
+        const t = b.type;
+        if (t === 'esp_digital_write' || (t === 'esp_pin_mode' && b.getFieldValue('MODE') === 'OUTPUT')) {
+          const p = String(b.getFieldValue('PIN') || '');
+          if (p) addPart(`out_${p}`, {
+            name: 'LED + 抵抗(220Ω)', icon: '💡', kind: 'led',
+            wires: [{ label: 'SIG(+)', gpio: p, color: '#ef4444' }],
+            pwr: null, gnd: true, note: `GPIO ${p} → 220Ω抵抗 → LED(+) / (-) → GND`
+          });
+        } else if (t === 'esp_pwm_write') {
+          const p = String(b.getFieldValue('PIN') || '');
+          if (p) addPart(`out_${p}`, {
+            name: 'PWM 出力 (LED等)', icon: '〰️', kind: 'led',
+            wires: [{ label: 'PWM', gpio: p, color: '#f59e0b' }],
+            pwr: null, gnd: true, note: `GPIO ${p} → 220Ω抵抗 → LED(+) / (-) → GND`
+          });
+        } else if (t === 'esp_dac_write') {
+          const p = String(b.getFieldValue('PIN') || '');
+          if (p) addPart(`dac_${p}`, {
+            name: 'DAC アナログ出力', icon: '📊', kind: 'module',
+            wires: [{ label: 'DAC', gpio: p, color: '#d946ef' }],
+            pwr: null, gnd: true, note: `GPIO ${p} (0〜3.3Vアナログ出力) / GND基準`
+          });
+        } else if (t === 'esp_digital_read' || t === 'esp_ext_interrupt' || (t === 'esp_pin_mode' && b.getFieldValue('MODE') !== 'OUTPUT')) {
+          const p = String(b.getFieldValue('PIN') || '');
+          if (!p) continue;
+          const mode = pinModes[p] || (t === 'esp_ext_interrupt' ? (b.getFieldValue('EDGE') === 'RISING' ? 'INPUT_PULLDOWN' : 'INPUT_PULLUP') : 'INPUT');
+          const isPullUp = mode === 'INPUT_PULLUP';
+          addPart(`sw_${p}`, {
+            name: `タクトSW (${mode})`, icon: '🔘', kind: 'switch',
+            wires: [{ label: 'SIG', gpio: p, color: '#3b82f6' }],
+            pwr: isPullUp ? null : '3V3',
+            gnd: isPullUp,
+            note: isPullUp ? `INPUT_PULLUP: GPIO ${p} ⇄ SW ⇄ GND` : `${mode}: GPIO ${p} ⇄ SW ⇄ 3V3`
+          });
+        } else if (t === 'esp_analog_read') {
+          const p = String(b.getFieldValue('PIN') || '');
+          if (p) addPart(`adc_${p}`, {
+            name: '可変抵抗 (ボリューム)', icon: '🎚️', kind: 'pot',
+            wires: [{ label: 'OUT', gpio: p, color: '#8b5cf6' }],
+            pwr: '3V3', gnd: true, note: `左→3V3 / 中央→GPIO ${p} / 右→GND`
+          });
+        } else if (t === 'esp_servo_write' || t === 'esp_continuous_servo_write') {
+          const p = String(b.getFieldValue('PIN') || '');
+          if (p) addPart(`srv_${p}`, {
+            name: t === 'esp_continuous_servo_write' ? '連続回転サーボ (FS90R)' : 'サーボモーター (SG90)', icon: '🦾', kind: 'servo',
+            wires: [{ label: '橙(SIG)', gpio: p, color: '#f97316' }],
+            pwr: '5V', gnd: true, note: `橙→GPIO ${p} / 赤→5V / 茶→GND`
+          });
+        } else if (t === 'esp_electromagnet_write') {
+          const p = String(b.getFieldValue('PIN') || '');
+          if (p) addPart(`mag_${p}`, {
+            name: '電磁石モジュール', icon: '🧲', kind: 'module',
+            wires: [{ label: 'SIG', gpio: p, color: '#ec4899' }],
+            pwr: '5V', gnd: true, note: `SIG→GPIO ${p} / VCC→5V / GND→GND`
+          });
+        } else if (t === 'esp_buzzer_tone') {
+          const p = String(b.getFieldValue('PIN') || '');
+          if (p) addPart(`buz_${p}`, {
+            name: '圧電ブザー', icon: '🔊', kind: 'buzzer',
+            wires: [{ label: '(+)', gpio: p, color: '#eab308' }],
+            pwr: null, gnd: true, note: `(+)→GPIO ${p} / (-)→GND`
+          });
+        } else if (t === 'esp_rgb_led' || t === 'esp_rgb_off') {
+          const p = String(b.getFieldValue('PIN') || '48');
+          addPart(`rgb_${p}`, {
+            name: 'RGB LED (NeoPixel)', icon: '🌈', kind: 'module',
+            wires: [{ label: 'DIN', gpio: p, color: '#10b981' }],
+            pwr: '5V', gnd: true, note: `本体内蔵LED(GP${p})、外付け時は DIN→GPIO ${p} / 5V / GND`
+          });
+        } else if (t === 'esp_lcd_init') {
+          const sda = String(b.getFieldValue('SDA') || '8');
+          const scl = String(b.getFieldValue('SCL') || '9');
+          addPart(`lcd_${sda}_${scl}`, {
+            name: 'I2C 1602 LCD', icon: '📟', kind: 'lcd',
+            wires: [
+              { label: 'SDA', gpio: sda, color: '#06b6d4' },
+              { label: 'SCL', gpio: scl, color: '#0ea5e9' }
+            ],
+            pwr: '5V', gnd: true, note: `SDA→GPIO ${sda} / SCL→GPIO ${scl} / VCC→5V / GND→GND`
+          });
+        } else if (t === 'esp_tft_init') {
+          const scl = String(b.getFieldValue('SCL') || '12');
+          const sda = String(b.getFieldValue('SDA') || '11');
+          const res = String(b.getFieldValue('RES') || '13');
+          const dc = String(b.getFieldValue('DC') || '14');
+          const cs = String(b.getFieldValue('CS') || '10');
+          addPart(`tft_${scl}_${sda}`, {
+            name: 'TFT液晶 (ST7789)', icon: '📺', kind: 'tft',
+            wires: [
+              { label: 'SCL', gpio: scl, color: '#0ea5e9' },
+              { label: 'SDA', gpio: sda, color: '#06b6d4' },
+              { label: 'RES', gpio: res, color: '#a855f7' },
+              { label: 'DC', gpio: dc, color: '#f59e0b' },
+              { label: 'CS', gpio: cs, color: '#10b981' }
+            ],
+            pwr: '3V3', gnd: true, note: `SCL→GP${scl} / SDA→GP${sda} / RES→GP${res} / DC→GP${dc} / CS→GP${cs} / VCC→3V3 / BLK→3V3`
+          });
+        } else if (t === 'esp_ultrasonic_read') {
+          const trig = String(b.getFieldValue('TRIG') || '18');
+          const echo = String(b.getFieldValue('ECHO') || '17');
+          addPart(`us_${trig}_${echo}`, {
+            name: '超音波センサー (HC-SR04)', icon: '🦇', kind: 'ultrasonic',
+            wires: [
+              { label: 'TRIG', gpio: trig, color: '#14b8a6' },
+              { label: 'ECHO', gpio: echo, color: '#06b6d4' }
+            ],
+            pwr: '5V', gnd: true, note: `Trig→GPIO ${trig} / Echo→GPIO ${echo} / VCC→5V / GND→GND`
+          });
+        } else if (t === 'esp_cds_light_read') {
+          const p = String(b.getFieldValue('PIN') || '1');
+          addPart(`cds_${p}`, {
+            name: '光センサー (CdS)', icon: '☀️', kind: 'sensor2',
+            wires: [{ label: 'SIG', gpio: p, color: '#eab308' }],
+            pwr: null, gnd: true, note: `片足→GPIO ${p} / もう片足→GND (内部プルアップ)`
+          });
+        } else if (t === 'esp_tmp36_read') {
+          const p = String(b.getFieldValue('PIN') || '1');
+          addPart(`tmp_${p}`, {
+            name: '温度センサー (TMP36)', icon: '🌡️', kind: 'sensor3',
+            wires: [{ label: 'Vout', gpio: p, color: '#f97316' }],
+            pwr: '3V3', gnd: true, note: `左(+Vs)→3V3 / 中央(Vout)→GPIO ${p} / 右→GND`
+          });
+        } else if (t === 'esp_dht_read') {
+          const p = String(b.getFieldValue('PIN') || '14');
+          addPart(`dht_${p}`, {
+            name: '温湿度センサー (DHT11/22)', icon: '💧', kind: 'sensor3',
+            wires: [{ label: 'DATA', gpio: p, color: '#0ea5e9' }],
+            pwr: '3V3', gnd: true, note: `VCC→3V3 / DATA→GPIO ${p} / GND→GND`
+          });
+        } else if (t === 'esp_water_sensor_read') {
+          const p = String(b.getFieldValue('PIN') || '1');
+          addPart(`wat_${p}`, {
+            name: '水位・水滴センサー', icon: '🌊', kind: 'sensor3',
+            wires: [{ label: 'S', gpio: p, color: '#3b82f6' }],
+            pwr: '3V3', gnd: true, note: `(+)→3V3 / (S)→GPIO ${p} / (-)→GND`
+          });
+        } else if (t === 'esp_pir_motion') {
+          const p = String(b.getFieldValue('PIN') || '14');
+          addPart(`pir_${p}`, {
+            name: '人感センサー (HC-SR501)', icon: '🚶', kind: 'sensor3',
+            wires: [{ label: 'OUT', gpio: p, color: '#22c55e' }],
+            pwr: '5V', gnd: true, note: `VCC→5V / OUT→GPIO ${p} / GND→GND`
+          });
+        } else if (t === 'esp_ir_obstacle') {
+          const p = String(b.getFieldValue('PIN') || '16');
+          addPart(`ir_${p}`, {
+            name: '赤外線障害物センサー', icon: '👁️', kind: 'sensor3',
+            wires: [{ label: 'OUT', gpio: p, color: '#6366f1' }],
+            pwr: '3V3', gnd: true, note: `VCC→3V3 / OUT→GPIO ${p} / GND→GND`
+          });
+        } else if (t === 'esp_tilt_switch') {
+          const p = String(b.getFieldValue('PIN') || '14');
+          addPart(`tilt_${p}`, {
+            name: '傾きセンサー (SW-520D)', icon: '📐', kind: 'sensor2',
+            wires: [{ label: 'SIG', gpio: p, color: '#84cc16' }],
+            pwr: null, gnd: true, note: `短い足→GPIO ${p} / 長い足→GND`
+          });
+        } else if (t === 'esp_touch_read') {
+          const p = String(b.getFieldValue('PIN') || '4');
+          addPart(`touch_${p}`, {
+            name: '静電タッチ電極', icon: '👆', kind: 'touch',
+            wires: [{ label: 'TOUCH', gpio: p, color: '#ec4899' }],
+            pwr: null, gnd: false, note: `GPIO ${p} にジャンパ線やアルミホイルを接続`
+          });
+        }
+      }
+      return parts;
+    }
+
+    function renderBreadboardDiagram() {
+      const container = document.getElementById('breadboardSvgContainer');
+      const tableEl = document.getElementById('breadboardWiringTable');
+      const countEl = document.getElementById('breadboardPartCount');
+      if (!container || !tableEl) return;
+
+      const board = document.getElementById('pinoutBoardSelect')?.value || document.getElementById('boardSelect')?.value || 'esp32s3';
+      const spec = getPinoutBoardSpec(board);
+      const parts = collectBreadboardPartsFromWorkspace();
+      if (countEl) countEl.textContent = `${parts.length} パーツ検出`;
+
+      if (parts.length === 0) {
+        container.innerHTML = `<div class="py-10 text-center text-slate-500">
+          <div class="text-3xl mb-2">🧩</div>
+          <p class="font-bold text-slate-700 text-sm">まだピンやパーツを使うブロックが置かれていません</p>
+          <p class="text-xs mt-1">LED・スイッチ・サーボ・センサー・LCD・TFTなどのブロックをワークスペースに配置すると、ここにブレッドボード配線図を自動生成します。</p>
+        </div>`;
+        tableEl.innerHTML = '';
+        return;
+      }
+
+      const cols = Math.max(30, parts.length * 6 + 10);
+      const pitch = 20;
+      const bbX = 40;
+      const bbY = 230;
+      const bbW = cols * pitch + 40;
+      const bbH = 210;
+      const svgW = Math.max(920, bbX + bbW + 40);
+      const svgH = 490;
+
+      // ESP32 board header pins positioned above breadboard
+      const topList = spec.topList || [];
+      const bottomList = spec.bottomList || [];
+      const mcuPinsCount = Math.max(topList.length, bottomList.length);
+      const mcuPitch = 24;
+      const mcuW = mcuPinsCount * mcuPitch + 36;
+      const mcuX = Math.max(60, Math.round((svgW - mcuW) / 2));
+      const mcuY = 36;
+      const mcuH = 128;
+
+      const pinCoords = {};
+      const gndCoords = [];
+      const pwr3Coords = [];
+      const pwr5Coords = [];
+
+      let svg = `<svg id="breadboardSvgEl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svgW} ${svgH}" class="w-full h-auto min-w-[760px]">`;
+      svg += `<rect x="0" y="0" width="${svgW}" height="${svgH}" rx="14" fill="#f8fafc"/>`;
+
+      // Draw ESP32 Board
+      svg += `<rect x="${mcuX}" y="${mcuY}" width="${mcuW}" height="${mcuH}" rx="10" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>`;
+      svg += `<rect x="${mcuX - 10}" y="${mcuY + mcuH/2 - 16}" width="16" height="32" rx="3" fill="#94a3b8"/>`;
+      svg += `<text x="${mcuX + mcuW/2}" y="${mcuY + mcuH/2 + 4}" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="bold" font-family="monospace">${spec.title}</text>`;
+
+      topList.forEach((p, idx) => {
+        const px = mcuX + 24 + idx * mcuPitch;
+        const py = mcuY + 12;
+        pinCoords[String(p.id)] = { x: px, y: py - 10, side: 'top' };
+        if (p.type === 'gnd') gndCoords.push({ x: px, y: py - 10 });
+        if (p.label === '3V3') pwr3Coords.push({ x: px, y: py - 10 });
+        if (p.label === '5V') pwr5Coords.push({ x: px, y: py - 10 });
+        svg += `<circle cx="${px}" cy="${py}" r="5" fill="#fbbf24" stroke="#78350f" stroke-width="1.2"/>`;
+        svg += `<text x="${px}" y="${py + 14}" text-anchor="middle" fill="#cbd5e1" font-size="8.5" font-family="monospace">${p.label}</text>`;
+      });
+
+      bottomList.forEach((p, idx) => {
+        const px = mcuX + 24 + idx * mcuPitch;
+        const py = mcuY + mcuH - 12;
+        if (!pinCoords[String(p.id)]) pinCoords[String(p.id)] = { x: px, y: py + 10, side: 'bottom' };
+        if (p.type === 'gnd') gndCoords.push({ x: px, y: py + 10 });
+        if (p.label === '3V3') pwr3Coords.push({ x: px, y: py + 10 });
+        if (p.label === '5V') pwr5Coords.push({ x: px, y: py + 10 });
+        svg += `<circle cx="${px}" cy="${py}" r="5" fill="#fbbf24" stroke="#78350f" stroke-width="1.2"/>`;
+        svg += `<text x="${px}" y="${py - 9}" text-anchor="middle" fill="#cbd5e1" font-size="8.5" font-family="monospace">${p.label}</text>`;
+      });
+
+      // Draw Breadboard Body
+      svg += `<rect x="${bbX}" y="${bbY}" width="${bbW}" height="${bbH}" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>`;
+      // Top & Bottom power rails
+      svg += `<line x1="${bbX + 16}" y1="${bbY + 16}" x2="${bbX + bbW - 16}" y2="${bbY + 16}" stroke="#ef4444" stroke-width="2"/>`;
+      svg += `<line x1="${bbX + 16}" y1="${bbY + 30}" x2="${bbX + bbW - 16}" y2="${bbY + 30}" stroke="#3b82f6" stroke-width="2"/>`;
+      svg += `<line x1="${bbX + 16}" y1="${bbY + bbH - 30}" x2="${bbX + bbW - 16}" y2="${bbY + bbH - 30}" stroke="#ef4444" stroke-width="2"/>`;
+      svg += `<line x1="${bbX + 16}" y1="${bbY + bbH - 16}" x2="${bbX + bbW - 16}" y2="${bbY + bbH - 16}" stroke="#3b82f6" stroke-width="2"/>`;
+      svg += `<text x="${bbX + 8}" y="${bbY + 20}" fill="#dc2626" font-size="11" font-weight="bold">+</text>`;
+      svg += `<text x="${bbX + 8}" y="${bbY + 34}" fill="#2563eb" font-size="11" font-weight="bold">-</text>`;
+
+      // Center trough
+      svg += `<rect x="${bbX + 14}" y="${bbY + 98}" width="${bbW - 28}" height="14" rx="3" fill="#e5e7eb"/>`;
+
+      // Breadboard holes
+      for (let c = 0; c < cols; c++) {
+        const hx = bbX + 24 + c * pitch;
+        svg += `<circle cx="${hx}" cy="${bbY + 16}" r="2.6" fill="#475569"/>`;
+        svg += `<circle cx="${hx}" cy="${bbY + 30}" r="2.6" fill="#475569"/>`;
+        svg += `<circle cx="${hx}" cy="${bbY + bbH - 30}" r="2.6" fill="#475569"/>`;
+        svg += `<circle cx="${hx}" cy="${bbY + bbH - 16}" r="2.6" fill="#475569"/>`;
+        for (let r = 0; r < 5; r++) {
+          svg += `<circle cx="${hx}" cy="${bbY + 48 + r * 10}" r="2.3" fill="#64748b"/>`;
+          svg += `<circle cx="${hx}" cy="${bbY + 122 + r * 10}" r="2.3" fill="#64748b"/>`;
+        }
+      }
+
+      // Connect MCU 3V3/5V & GND to Breadboard rails if needed
+      const hasGnd = parts.some(pt => pt.gnd);
+      const has3v3 = parts.some(pt => pt.pwr === '3V3');
+      const has5v = parts.some(pt => pt.pwr === '5V');
+      if (hasGnd && gndCoords.length > 0) {
+        const g = gndCoords[0];
+        const rx = bbX + 24;
+        const ry = bbY + 30;
+        svg += `<path d="M ${g.x} ${g.y} C ${g.x} ${g.y + 30}, ${rx} ${ry - 40}, ${rx} ${ry}" fill="none" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round"/>`;
+      }
+      if ((has3v3 || has5v) && (pwr3Coords.length > 0 || pwr5Coords.length > 0)) {
+        const p = (has5v && pwr5Coords.length > 0) ? pwr5Coords[0] : pwr3Coords[0];
+        const rx = bbX + 44;
+        const ry = bbY + 16;
+        svg += `<path d="M ${p.x} ${p.y} C ${p.x} ${p.y + 35}, ${rx} ${ry - 45}, ${rx} ${ry}" fill="none" stroke="#dc2626" stroke-width="2.8" stroke-linecap="round"/>`;
+      }
+
+      // Place Parts & Wires
+      let nextCol = 3;
+      parts.forEach((pt, idx) => {
+        const span = Math.max(3, pt.wires.length + (pt.pwr ? 1 : 0) + (pt.gnd ? 1 : 0));
+        const px = bbX + 24 + nextCol * pitch;
+        const pw = span * pitch - 6;
+        const py = bbY + 52;
+        const ph = 42;
+
+        // Part card on breadboard
+        svg += `<rect x="${px - 6}" y="${py}" width="${pw + 12}" height="${ph}" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>`;
+        svg += `<text x="${px + pw/2}" y="${py + 17}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">${pt.icon} ${pt.name.split(' ')[0]}</text>`;
+
+        let pinSlot = 0;
+        if (pt.pwr) {
+          const hx = px + pinSlot * pitch;
+          svg += `<line x1="${hx}" y1="${py + ph}" x2="${hx}" y2="${bbY + 16}" stroke="#dc2626" stroke-width="2.4"/>`;
+          svg += `<text x="${hx}" y="${py + 34}" text-anchor="middle" font-size="8" font-weight="bold" fill="#dc2626">${pt.pwr}</text>`;
+          pinSlot++;
+        }
+        if (pt.gnd) {
+          const hx = px + pinSlot * pitch;
+          svg += `<line x1="${hx}" y1="${py + ph}" x2="${hx}" y2="${bbY + 30}" stroke="#1e293b" stroke-width="2.4"/>`;
+          svg += `<text x="${hx}" y="${py + 34}" text-anchor="middle" font-size="8" font-weight="bold" fill="#1e293b">GND</text>`;
+          pinSlot++;
+        }
+        pt.wires.forEach((w) => {
+          const hx = px + pinSlot * pitch;
+          const target = pinCoords[String(w.gpio)];
+          svg += `<text x="${hx}" y="${py + 34}" text-anchor="middle" font-size="7.5" font-weight="bold" fill="${w.color}">G${w.gpio}</text>`;
+          if (target) {
+            const wy = bbY + 122;
+            svg += `<circle cx="${hx}" cy="${wy}" r="3.2" fill="${w.color}"/>`;
+            const midY = (target.y + wy) / 2 + (idx % 2 === 0 ? -12 : 12);
+            svg += `<path d="M ${target.x} ${target.y} C ${target.x} ${midY}, ${hx} ${midY}, ${hx} ${wy}" fill="none" stroke="${w.color}" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>`;
+          }
+          pinSlot++;
+        });
+
+        nextCol += span + 2;
+      });
+
+      svg += `</svg>`;
+      container.innerHTML = svg;
+
+      // Render wiring checklist table below SVG
+      let tbl = `<div class="text-xs font-bold text-slate-700 mb-2">📋 配線チェックリスト（${spec.title}）</div>`;
+      tbl += `<table class="w-full border-collapse text-left text-xs"><thead><tr class="bg-slate-100 border-b border-slate-200 text-slate-600"><th class="p-2">パーツ</th><th class="p-2">信号線 (GPIO)</th><th class="p-2">電源 / GND</th><th class="p-2">配線手順・メモ</th></tr></thead><tbody class="divide-y divide-slate-100">`;
+      parts.forEach(pt => {
+        const sigText = pt.wires.map(w => `<span class="inline-block px-1.5 py-0.5 rounded text-white font-mono text-[10px] mr-1" style="background:${w.color}">${w.label}: GP${w.gpio}</span>`).join('');
+        const pwrText = [pt.pwr ? `VCC→${pt.pwr}` : null, pt.gnd ? 'GND→GND' : null].filter(Boolean).join(' / ') || '不要';
+        tbl += `<tr><td class="p-2 font-bold">${pt.icon} ${pt.name}</td><td class="p-2">${sigText}</td><td class="p-2 font-mono text-[11px]">${pwrText}</td><td class="p-2 text-slate-600">${pt.note}</td></tr>`;
+      });
+      tbl += `</tbody></table>`;
+      tableEl.innerHTML = tbl;
+    }
+
+    function downloadBreadboardSvg() {
+      const svgEl = document.getElementById('breadboardSvgEl');
+      if (!svgEl) return;
+      const serializer = new XMLSerializer();
+      const svgStr = serializer.serializeToString(svgEl);
+      const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'esp_block_studio_breadboard.svg';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     function getPinoutBoardSpec(board) {
