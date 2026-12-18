@@ -108,6 +108,38 @@
     <!-- カテゴリ別ブロック一覧コンテナ -->
     <div id="manual-sections" class="space-y-6"></div>
 
+    <section class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-5 sm:p-6 mt-6 space-y-4">
+      <div class="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-3">
+        <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-mono font-bold">v1.0.1</span>
+        <h3 class="text-lg font-bold text-slate-900">追加・更新された最新ブロック（2026-12-18 反映）</h3>
+      </div>
+      <div class="grid gap-3 md:grid-cols-2 text-xs leading-relaxed">
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1">
+          <div class="font-bold text-cyan-800 text-sm">📺 TFT(ST7789) 初期化 — パネル選択</div>
+          <p class="text-slate-700"><b>パネル</b>プルダウンで <code>2.0" (320×240)</code>（外付け）と <code>1.14" (240×135)</code>（TS-ESP32-S3 内蔵・オフセット自動補正）を明示的に切り替えられます。「向き」表示もパネルに連動します。</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1">
+          <div class="font-bold text-cyan-800 text-sm">🎨 スプライト（左下原点・32×32 自作）</div>
+          <p class="text-slate-700"><code>esp_tft_sprite_set / move / hide / hit</code>。中学数学のグラフに合わせて<b>左下を (0, 0)</b>、<b>dX(→+)</b>・<b>dY(↑+)</b> に統一。形に<b>自作ドット絵</b>を選ぶと、<b>「👾 キャラ」</b>で描いた（または画像から変換した）最大 32×32 キャラを高速・低チラつきで動かせます。</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1">
+          <div class="font-bold text-cyan-800 text-sm">🖼️ TFT 背景JPEG を表示</div>
+          <p class="text-slate-700"><code>esp_tft_bg_image</code>。<b>「✂️ 作成」</b>で切り抜いた背景画像（<code>bg.rgb565</code>）は、プロジェクトの<b>「書き込み」</b>実行時に <code>main.py</code> と一緒に自動で実機へ転送されます。</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1">
+          <div class="font-bold text-cyan-800 text-sm">📟 OLED (128×64 文字専用)</div>
+          <p class="text-slate-700"><code>esp_oled_init / print / clear</code>。SH1106（1.3"）/ SSD1306（0.96"）に対応し、メニューや数値表示に最適です。</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1">
+          <div class="font-bold text-emerald-800 text-sm">🌡️ BMP280・🧭 QMI8658C（内蔵 I2C）</div>
+          <p class="text-slate-700"><code>esp_bmp280_read</code>（温度℃ / 気圧hPa / 高度m）、<code>esp_qmi8658_read</code>（加速度XYZ g / 角速度XYZ dps / 温度℃）。TS-ESP32-S3 では <code>SDA=42 / SCL=41</code> が初期選択されます。</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1">
+          <div class="font-bold text-indigo-800 text-sm">🎛️ EC11 ロータリーエンコーダー・外部割込み</div>
+          <p class="text-slate-700"><code>esp_ec11_init / value / reset / button</code>（PSH / BAK / CON Active LOW）。<code>esp_ext_interrupt</code> は <code>LOW</code> / <code>HIGH</code> レベル条件にも対応しました。</p>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="max-w-6xl mx-auto px-4 py-6 text-center text-xs text-slate-400">

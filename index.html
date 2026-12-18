@@ -167,6 +167,12 @@
           <button onclick="loadPreset('tft_st7789')" class="w-full text-left px-3.5 py-2 text-xs hover:bg-cyan-50 font-semibold text-cyan-800 flex items-center space-x-2">
             <span>📺</span><span>2.0インチ TFT (ST7789V) カラー＆図形表示</span>
           </button>
+          <button onclick="loadPreset('ts_esp32s3_sensors')" class="w-full text-left px-3.5 py-2 text-xs hover:bg-emerald-50 font-semibold text-emerald-800 flex items-center space-x-2">
+            <span>🌡️</span><span>TS-ESP32-S3 内蔵TFT＋BMP280＆QMI8658C</span>
+          </button>
+          <button onclick="loadPreset('oled_ec11_demo')" class="w-full text-left px-3.5 py-2 text-xs hover:bg-cyan-50 font-semibold text-cyan-800 flex items-center space-x-2">
+            <span>🎛️</span><span>OLED (128×64)＋EC11 カウンタ＆ボタン</span>
+          </button>
 
           <div class="border-t border-slate-100 my-1"></div>
           <div class="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">保存・読み込み</div>
@@ -273,6 +279,7 @@
           <select id="boardSelect" onchange="onBoardChange()" class="w-full text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 outline-none focus:border-blue-500 mb-2">
             <option value="esp32s3" selected>ESP32-S3 N16R8 CAM (デュアルUSB-C / RGB GPIO48)</option>
             <option value="esp32s3zero">ESP32-S3-Zero (超小型 / RGB GPIO21)</option>
+            <option value="ts_esp32s3">TENSTAR TS-ESP32-S3 (1.14"TFT / BMP280 / QMI8658C / RGB GP33)</option>
             <option value="esp32">Freenove_ESP32_WROOM (LED GPIO2 / WS2812 GPIO16 / DAC 25,26)</option>
             <option value="esp32devkitc">ESP32-DevKitC-32D (WROOM-32D / 38ピン / DAC 25,26)</option>
           </select>
@@ -437,7 +444,7 @@
             <div class="flex items-center gap-1">
               <span class="text-[8px] font-bold text-slate-500 shrink-0">📡S1</span>
               <select id="simSensorType0" onchange="onSimSensorTypeChange(0)" class="flex-1 min-w-0 text-[9px] font-semibold bg-white border border-slate-300 rounded px-1 py-0 text-slate-700 outline-none">
-                <option value="ultrasonic" selected>超音波距離</option><option value="cds">光(CdS)</option><option value="tmp36">温度(TMP36)</option><option value="dht">温湿度(DHT)</option><option value="water">水位</option><option value="touch">タッチ</option><option value="pir">人感(PIR)</option><option value="ir">赤外線障害物</option><option value="tilt">傾き(SW520D)</option>
+                <option value="ultrasonic" selected>超音波距離</option><option value="cds">光(CdS)</option><option value="tmp36">温度(TMP36)</option><option value="dht">温湿度(DHT)</option><option value="water">水位</option><option value="touch">タッチ</option><option value="pir">人感(PIR)</option><option value="ir">赤外線障害物</option><option value="tilt">傾き(SW520D)</option><option value="bmp280">気圧/温度(BMP280)</option><option value="qmi8658">6軸IMU(QMI8658C)</option>
               </select>
             </div>
             <div id="simSensorSliderRow0" class="flex items-center gap-1">
@@ -457,7 +464,7 @@
             <div class="flex items-center gap-1">
               <span class="text-[8px] font-bold text-slate-500 shrink-0">📡S2</span>
               <select id="simSensorType1" onchange="onSimSensorTypeChange(1)" class="flex-1 min-w-0 text-[9px] font-semibold bg-white border border-slate-300 rounded px-1 py-0 text-slate-700 outline-none">
-                <option value="ultrasonic">超音波距離</option><option value="cds" selected>光(CdS)</option><option value="tmp36">温度(TMP36)</option><option value="dht">温湿度(DHT)</option><option value="water">水位</option><option value="touch">タッチ</option><option value="pir">人感(PIR)</option><option value="ir">赤外線障害物</option><option value="tilt">傾き(SW520D)</option>
+                <option value="ultrasonic">超音波距離</option><option value="cds" selected>光(CdS)</option><option value="tmp36">温度(TMP36)</option><option value="dht">温湿度(DHT)</option><option value="water">水位</option><option value="touch">タッチ</option><option value="pir">人感(PIR)</option><option value="ir">赤外線障害物</option><option value="tilt">傾き(SW520D)</option><option value="bmp280">気圧/温度(BMP280)</option><option value="qmi8658">6軸IMU(QMI8658C)</option>
               </select>
             </div>
             <div id="simSensorSliderRow1" class="flex items-center gap-1">
@@ -477,7 +484,7 @@
             <div class="flex items-center gap-1">
               <span class="text-[8px] font-bold text-slate-500 shrink-0">📡S3</span>
               <select id="simSensorType2" onchange="onSimSensorTypeChange(2)" class="flex-1 min-w-0 text-[9px] font-semibold bg-white border border-slate-300 rounded px-1 py-0 text-slate-700 outline-none">
-                <option value="ultrasonic">超音波距離</option><option value="cds">光(CdS)</option><option value="tmp36" selected>温度(TMP36)</option><option value="dht">温湿度(DHT)</option><option value="water">水位</option><option value="touch">タッチ</option><option value="pir">人感(PIR)</option><option value="ir">赤外線障害物</option><option value="tilt">傾き(SW520D)</option>
+                <option value="ultrasonic">超音波距離</option><option value="cds">光(CdS)</option><option value="tmp36" selected>温度(TMP36)</option><option value="dht">温湿度(DHT)</option><option value="water">水位</option><option value="touch">タッチ</option><option value="pir">人感(PIR)</option><option value="ir">赤外線障害物</option><option value="tilt">傾き(SW520D)</option><option value="bmp280">気圧/温度(BMP280)</option><option value="qmi8658">6軸IMU(QMI8658C)</option>
               </select>
             </div>
             <div id="simSensorSliderRow2" class="flex items-center gap-1">
@@ -675,11 +682,43 @@
             </div>
           </div>
 
-          <!-- 液晶モニター (TFT ST7789) -->
+          <!-- OLED 128x64 (SH1106 / SSD1306 + EC11) -->
           <div class="bg-slate-50 rounded border border-slate-200/80 px-2 py-1">
             <div class="flex items-center justify-between mb-0.5">
-              <span class="text-[9px] font-bold text-slate-600">📺 液晶モニター (TFT)</span>
-              <span id="simTftSizeText" class="text-[8px] font-mono text-slate-400">320×240</span>
+              <span class="text-[9px] font-bold text-slate-600">📟 OLED (128×64)</span>
+              <span id="simOledDriverText" class="text-[8px] font-mono text-slate-400">SH1106/SSD1306</span>
+            </div>
+            <div class="rounded border-2 border-slate-800 bg-black overflow-hidden flex justify-center">
+              <canvas id="simOledCanvas" width="128" height="64" class="w-full max-h-[58px] object-contain block bg-black"></canvas>
+            </div>
+            <div class="flex items-center justify-between gap-1 mt-1">
+              <span class="text-[8px] font-bold text-slate-500 shrink-0">🎛️ EC11</span>
+              <div class="flex items-center gap-0.5">
+                <button type="button" onclick="simEc11Step(-1)" class="px-1.5 py-0 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 text-[8px] font-bold cursor-pointer">◀</button>
+                <span id="simEc11ValText" class="text-[8px] font-mono font-bold text-cyan-700 w-7 text-center">0</span>
+                <button type="button" onclick="simEc11Step(1)" class="px-1.5 py-0 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 text-[8px] font-bold cursor-pointer">▶</button>
+              </div>
+              <div class="flex items-center gap-0.5">
+                <button type="button" onmousedown="simEc11Btn('PSH',true)" onmouseup="simEc11Btn('PSH',false)" onmouseleave="simEc11Btn('PSH',false)" ontouchstart="simEc11Btn('PSH',true)" ontouchend="simEc11Btn('PSH',false)" id="simEc11BtnPSH" class="px-1 py-0 rounded bg-slate-200 text-slate-700 text-[8px] font-bold cursor-pointer">PSH</button>
+                <button type="button" onmousedown="simEc11Btn('BAK',true)" onmouseup="simEc11Btn('BAK',false)" onmouseleave="simEc11Btn('BAK',false)" ontouchstart="simEc11Btn('BAK',true)" ontouchend="simEc11Btn('BAK',false)" id="simEc11BtnBAK" class="px-1 py-0 rounded bg-slate-200 text-slate-700 text-[8px] font-bold cursor-pointer">BAK</button>
+                <button type="button" onmousedown="simEc11Btn('CON',true)" onmouseup="simEc11Btn('CON',false)" onmouseleave="simEc11Btn('CON',false)" ontouchstart="simEc11Btn('CON',true)" ontouchend="simEc11Btn('CON',false)" id="simEc11BtnCON" class="px-1 py-0 rounded bg-slate-200 text-slate-700 text-[8px] font-bold cursor-pointer">CON</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 液晶モニター (TFT ST7789) -->
+          <div class="bg-slate-50 rounded border border-slate-200/80 px-2 py-1">
+            <div class="flex flex-wrap items-center justify-between gap-1 mb-0.5">
+              <span class="text-[9px] font-bold text-slate-600 shrink-0 whitespace-nowrap">📺 液晶 (TFT)</span>
+              <div class="flex items-center gap-1 flex-wrap justify-end whitespace-nowrap">
+                <input id="simTftBgFileInput" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="loadSimTftBgFile(this.files && this.files[0])" />
+                <button type="button" onclick="openSpriteEditorModal()" title="最大32×32のドット絵キャラクターを作成してスプライトNo.1〜4に紐づけ" class="px-1 py-0 rounded bg-amber-500 hover:bg-amber-400 text-slate-900 text-[8px] font-bold leading-tight cursor-pointer">👾 キャラ</button>
+                <button type="button" onclick="openBgCropModal()" title="画像を読み込んでフレームで切り抜く背景作成ツールを開く" class="px-1 py-0 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[8px] font-bold leading-tight cursor-pointer">✂️ 作成</button>
+                <button type="button" onclick="document.getElementById('simTftBgFileInput')?.click()" title="JPEG/PNGを背景に読み込み" class="px-1 py-0 rounded bg-cyan-600 hover:bg-cyan-500 text-white text-[8px] font-bold leading-tight cursor-pointer">🖼️ 背景JPEG</button>
+                <button id="simTftBgUploadBtn" type="button" onclick="uploadSimTftBgToEsp32()" title="読み込んだ背景をESP32のフラッシュ(bg.rgb565)へ転送" class="hidden px-1 py-0 rounded bg-purple-600 hover:bg-purple-500 text-white text-[8px] font-bold leading-tight cursor-pointer">⬆転送</button>
+                <button id="simTftBgClearBtn" type="button" onclick="clearSimTftBgImage()" title="背景画像を解除" class="hidden px-1 py-0 rounded bg-slate-500 hover:bg-slate-600 text-white text-[8px] font-bold leading-tight cursor-pointer">×</button>
+                <span id="simTftSizeText" class="text-[8px] font-mono text-slate-400">320×240</span>
+              </div>
             </div>
             <div class="rounded border-2 border-slate-800 bg-black overflow-hidden flex justify-center">
               <canvas id="simTftCanvas" width="320" height="240" class="w-full max-h-[96px] object-contain block bg-black"></canvas>
@@ -899,6 +938,7 @@
           <select id="pinoutBoardSelect" onchange="renderPinoutDiagram(this.value); renderBreadboardDiagram();" class="bg-white/20 hover:bg-white/30 text-white font-bold text-xs rounded-lg px-2.5 py-1.5 border border-white/30 outline-none cursor-pointer">
             <option value="esp32s3" class="text-slate-800">ESP32-S3 N16R8 CAM</option>
             <option value="esp32s3zero" class="text-slate-800">ESP32-S3-Zero (超小型)</option>
+            <option value="ts_esp32s3" class="text-slate-800">TENSTAR TS-ESP32-S3 (1.14"TFT)</option>
             <option value="esp32" class="text-slate-800">Freenove_ESP32_WROOM</option>
             <option value="esp32devkitc" class="text-slate-800">ESP32-DevKitC-32D (WROOM-32D)</option>
           </select>
@@ -951,6 +991,7 @@
             <tr><td class="p-2.5 font-bold">🦾 サーボ (SG90 / FS90R)</td><td class="p-2.5 font-mono text-blue-700">橙(信号) → GPIO 21</td><td class="p-2.5 font-mono">赤 → 5V / 茶 → GND</td></tr>
             <tr><td class="p-2.5 font-bold">🧲 電磁石モジュール</td><td class="p-2.5 font-mono text-blue-700">SIG → GPIO 4</td><td class="p-2.5 font-mono">VCC → 5V / GND → GND</td></tr>
             <tr><td class="p-2.5 font-bold">🖥️ I2C 1602 LCD</td><td class="p-2.5 font-mono text-blue-700">SDA → GPIO 8 (WROOM:21) / SCL → GPIO 9 (WROOM:22)</td><td class="p-2.5 font-mono">VCC → 5V / GND → GND</td></tr>
+            <tr><td class="p-2.5 font-bold">📺 OLED (1.3" SH1106 / 0.96" SSD1306) + EC11 エンコーダー</td><td class="p-2.5 font-mono text-blue-700">SDA / SCL (I2C) ・ TRA / TRB (回転) ・ PSH (押込) ・ BAK(KEY0) / CON(KEY1)</td><td class="p-2.5 font-mono">VCC → 3V3 / GND → GND（全SWは10KΩプルアップ済・Active LOW）</td></tr>
           </tbody>
         </table>
       </div>
@@ -1021,7 +1062,10 @@
   <div id="helpModal" class="app-modal hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[10000] flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-5 space-y-3 text-xs text-slate-700">
       <div class="flex items-center justify-between border-b pb-2.5">
-        <h3 class="font-bold text-base text-slate-800">❓ クイックスタートガイド（Bluetooth / BLE）</h3>
+        <div class="flex items-center gap-2">
+          <h3 class="font-bold text-base text-slate-800">❓ クイックスタートガイド（Bluetooth / BLE）</h3>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-mono font-bold">v1.0.1</span>
+        </div>
         <button onclick="closeModal('helpModal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">&times;</button>
       </div>
       <ol class="list-decimal list-inside space-y-2 leading-relaxed">
@@ -1036,7 +1080,8 @@
           <a href="https://esp32blockstudio.github.io/esp_block_studio_ブロック機能説明.html" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-1.5 rounded-lg no-underline">🧩 ブロック機能説明 ↗</a>
         </div>
       </div>
-      <div class="flex justify-end pt-1">
+      <div class="flex items-center justify-between pt-1 border-t border-slate-100">
+        <span class="text-[10px] font-mono text-slate-500">ESP-Block Studio <b class="text-slate-700">v1.0.1</b>（2026-12-18 更新）</span>
         <button onclick="closeModal('helpModal')" class="bg-blue-600 text-white font-bold px-4 py-2 rounded-lg cursor-pointer">OK</button>
       </div>
     </div>
@@ -1079,6 +1124,129 @@
   </div>
 
   <!-- MicroPython 未書き込み検出・自動フラッシュ消去＆ファーム書き込みモーダル -->
+  <!-- スプライトキャラクター作成（最大32×32 ドット絵エディター）モーダル -->
+  <div id="spriteEditorModal" class="app-modal hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-[10000] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-hidden flex flex-col border border-slate-200">
+      <div class="flex items-center justify-between px-5 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-900">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">👾</span>
+          <div>
+            <h3 class="font-bold text-sm leading-tight">スプライト キャラエディター（最大 32×32）</h3>
+            <p class="text-[11px] text-slate-800">スプライト番号を選んでドットを描き、プロジェクトに一緒に保存できます</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('spriteEditorModal')" class="w-8 h-8 rounded-lg bg-black/15 hover:bg-black/25 text-slate-900 font-bold cursor-pointer">×</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 flex-1 bg-slate-50">
+        <div class="flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-xl p-2.5">
+          <div class="flex items-center gap-1.5 text-xs">
+            <span class="font-bold text-slate-600">スプライトNo:</span>
+            <select id="spEditIdSelect" onchange="onSpriteEditorIdChange()" class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold bg-white text-slate-800">
+              <option value="1">No.1</option>
+              <option value="2">No.2</option>
+              <option value="3">No.3</option>
+              <option value="4">No.4</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs">
+            <span class="font-bold text-slate-600">サイズ:</span>
+            <select id="spEditSizeSelect" onchange="onSpriteEditorSizeChange()" class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold bg-white text-slate-800">
+              <option value="8">8×8</option>
+              <option value="16" selected>16×16</option>
+              <option value="32">32×32</option>
+            </select>
+          </div>
+          <input id="spEditFileInput" type="file" accept="image/*" class="hidden" onchange="importImageToSpriteEditor(this.files && this.files[0]); this.value='';" />
+          <button type="button" onclick="document.getElementById('spEditFileInput')?.click()" title="画像を32×32（または選択サイズ）のドット絵に変換して読み込み" class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold cursor-pointer">📁 画像から読込</button>
+          <div class="flex items-center gap-1 ml-auto">
+            <button type="button" id="spToolPenBtn" onclick="setSpriteEditorTool('pen')" class="px-2.5 py-1 rounded-lg bg-cyan-600 text-white text-xs font-bold cursor-pointer">🖊️ ペン</button>
+            <button type="button" id="spToolEraseBtn" onclick="setSpriteEditorTool('erase')" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">🧽 消しゴム</button>
+            <button type="button" onclick="clearSpriteEditorGrid()" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold cursor-pointer">🗑️ 全消去</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-[1fr_210px] gap-3 items-start">
+          <div class="bg-slate-800 rounded-xl border border-slate-700 p-3 flex flex-col items-center justify-center select-none">
+            <canvas id="spEditCanvas" width="320" height="320" class="w-[320px] h-[320px] max-w-full rounded cursor-crosshair touch-none bg-slate-900"></canvas>
+            <span class="text-[10px] text-slate-400 mt-1.5">クリック / ドラッグでドットを配置（市松模様は透明）</span>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-3 space-y-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">色を選ぶ</span>
+                <input id="spEditColorInput" type="color" value="#ffe600" onchange="spriteEditorState.color=this.value;setSpriteEditorTool('pen')" class="w-8 h-6 border border-slate-300 rounded cursor-pointer" />
+              </div>
+              <div id="spEditSwatches" class="grid grid-cols-5 gap-1"></div>
+            </div>
+            <div class="space-y-1">
+              <span class="text-xs font-bold text-slate-700">プレビュー</span>
+              <div class="bg-black rounded-lg border-2 border-slate-800 p-2 flex items-center justify-center">
+                <canvas id="spEditPreviewCanvas" width="64" height="64" class="w-16 h-16 block" style="image-rendering: pixelated;"></canvas>
+              </div>
+            </div>
+            <button type="button" onclick="saveSpriteEditorCurrent()" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow cursor-pointer">✅ この番号に保存</button>
+            <p class="text-[10px] text-slate-500 leading-relaxed">「🎨 スプライト」ブロックの形を <b>自作ドット絵</b> にすると表示されます。プロジェクト保存（.xml / .jpg）時に自動で同梱されます。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 背景画像作成（切り抜きツール）モーダル -->
+  <div id="bgCropModal" class="app-modal hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-[10000] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] overflow-hidden flex flex-col border border-slate-200">
+      <div class="flex items-center justify-between px-5 py-3 bg-gradient-to-r from-emerald-600 to-cyan-600 text-white">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">✂️</span>
+          <div>
+            <h3 class="font-bold text-sm leading-tight">背景画像メーカー（切り抜きツール）</h3>
+            <p class="text-[11px] text-emerald-50">元画像を読み込み、フレームをドラッグして TFT サイズに切り抜きます</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('bgCropModal')" class="w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 text-white font-bold cursor-pointer">×</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 flex-1 bg-slate-50">
+        <div class="flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-xl p-2.5">
+          <input id="bgCropFileInput" type="file" accept="image/*" class="hidden" onchange="onBgCropFileSelected(this.files && this.files[0])" />
+          <button type="button" onclick="document.getElementById('bgCropFileInput')?.click()" class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold cursor-pointer">📁 元画像を開く</button>
+          <div class="flex items-center gap-1.5 text-xs">
+            <span class="font-bold text-slate-600">フレーム:</span>
+            <select id="bgCropSizeSelect" onchange="onBgCropSizeChange()" class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold bg-white text-slate-800">
+              <option value="240x135">240×135（TS-ESP32-S3 1.14" 横）</option>
+              <option value="135x240">135×240（TS-ESP32-S3 1.14" 縦）</option>
+              <option value="320x240">320×240（2.0" TFT 横）</option>
+              <option value="240x320">240×320（2.0" TFT 縦）</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs ml-auto">
+            <span class="font-bold text-slate-600">枠サイズ:</span>
+            <input id="bgCropScaleSlider" type="range" min="20" max="100" value="100" oninput="onBgCropScaleChange(this.value)" class="w-28 accent-emerald-600 cursor-pointer" />
+            <span id="bgCropScaleText" class="font-mono font-bold text-emerald-700 w-9 text-right">100%</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-[1fr_260px] gap-3 items-start">
+          <div class="bg-slate-900 rounded-xl border border-slate-700 p-2 flex flex-col items-center justify-center min-h-[280px] relative select-none">
+            <canvas id="bgCropEditorCanvas" width="600" height="380" class="max-w-full max-h-[52vh] rounded cursor-move touch-none bg-slate-950"></canvas>
+            <div id="bgCropHintText" class="text-[11px] text-slate-400 mt-1.5">「📁 元画像を開く」で画像を選択すると、フレームをマウスで移動できます</div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700">切り抜きプレビュー</span>
+              <span id="bgCropOutDimText" class="text-[10px] font-mono font-bold text-cyan-700">240×135</span>
+            </div>
+            <div class="bg-black rounded-lg border-2 border-slate-800 overflow-hidden flex items-center justify-center p-1 min-h-[140px]">
+              <canvas id="bgCropPreviewCanvas" width="240" height="135" class="max-w-full max-h-[200px] object-contain block"></canvas>
+            </div>
+            <div class="space-y-1.5 pt-1">
+              <button type="button" onclick="applyBgCropToSim()" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow cursor-pointer">✅ 背景に適用（転送可能にする）</button>
+              <button type="button" onclick="downloadBgCropJpeg()" class="w-full py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow cursor-pointer">💾 JPEG として保存</button>
+            </div>
+            <p class="text-[10px] text-slate-500 leading-relaxed">適用後、シミュレーターの「⬆転送」ボタンで実機に <code>bg.rgb565</code> として保存できます。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="firmwareFlashModal" class="app-modal hidden fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-[10000] flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden text-xs text-slate-700">
       <div class="px-5 py-3.5 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 text-white flex items-center justify-between">
@@ -1203,6 +1371,26 @@
           ["GPIO 36 (ADC1_CH0 VP)", "36"], ["GPIO 39 (ADC1_CH3 VN)", "39"], ["GPIO 0 (BOOT)", "0"]
         ];
       }
+      if (board === 'ts_esp32s3') {
+        return [
+          ["GPIO 1 (TX / T1 / ADC1)", "1"], ["GPIO 2 (RX / T2 / ADC1)", "2"],
+          ["GPIO 3 (QMI8658C INT1)", "3"],
+          ["GPIO 5 (D5 / ADC1)", "5"], ["GPIO 6 (D6 / ADC1)", "6"],
+          ["GPIO 7 (TFT_CS)", "7"], ["GPIO 8 (A5 / T8 / ADC1)", "8"],
+          ["GPIO 9 (D9 / ADC1)", "9"], ["GPIO 10 (D10 / ADC1)", "10"],
+          ["GPIO 11 (D11 / ADC2)", "11"], ["GPIO 12 (D12 / ADC2)", "12"],
+          ["GPIO 13 (D13 / 内蔵赤LED)", "13"], ["GPIO 14 (A4 / T14 / ADC2)", "14"],
+          ["GPIO 15 (A3 / ADC2)", "15"], ["GPIO 16 (A2 / ADC2)", "16"],
+          ["GPIO 17 (A1 / ADC2)", "17"], ["GPIO 18 (A0 / ADC2)", "18"],
+          ["GPIO 21 (TFT_I2C_POWER)", "21"],
+          ["GPIO 33 (オンボードRGB LED)", "33"], ["GPIO 34 (NEOPIXEL_POWER)", "34"],
+          ["GPIO 35 (SPI MOSI / TFT_SDA)", "35"], ["GPIO 36 (SPI SCK / TFT_SCL)", "36"],
+          ["GPIO 37 (SPI MISO)", "37"], ["GPIO 39 (TFT_DC)", "39"],
+          ["GPIO 40 (TFT_RST)", "40"], ["GPIO 41 (I2C SCL / BMP280・QMI8658C)", "41"],
+          ["GPIO 42 (I2C SDA / BMP280・QMI8658C)", "42"], ["GPIO 45 (TFT_BACKLIGHT)", "45"],
+          ["GPIO 0 (BOOT)", "0"]
+        ];
+      }
       if (board === 'esp32s3zero') {
         return [
           ["GPIO 1 (ADC1 / SPI / I2C)", "1"], ["GPIO 2 (ADC1 / SPI / I2C)", "2"], ["GPIO 3 (ADC1)", "3"],
@@ -1292,6 +1480,9 @@
       if (board === 'esp32') {
         return [["GPIO 16 (Freenove WS2812)", "16"], ["GPIO 2 (LED IO2)", "2"], ["GPIO 4", "4"], ["GPIO 15", "15"], ["GPIO 27", "27"]];
       }
+      if (board === 'ts_esp32s3') {
+        return [["GPIO 33 (TS-ESP32-S3 内蔵RGB)", "33"], ["GPIO 13 (内蔵赤LED)", "13"], ["GPIO 5", "5"], ["GPIO 6", "6"], ["GPIO 9", "9"]];
+      }
       if (board === 'esp32s3zero') {
         return [["GPIO 21 (S3-Zero オンボードRGB)", "21"], ["GPIO 1", "1"], ["GPIO 2", "2"], ["GPIO 4", "4"], ["GPIO 5", "5"]];
       }
@@ -1301,6 +1492,7 @@
     function getBoardRgbPin(board) {
       if (board === 'esp32devkitc') return 4;
       if (board === 'esp32') return 16;
+      if (board === 'ts_esp32s3') return 33;
       if (board === 'esp32s3zero') return 21;
       return 48;
     }
@@ -1670,9 +1862,30 @@
             .appendField(new Blockly.FieldDropdown(outPinMenu), "DC")
             .appendField("CS")
             .appendField(new Blockly.FieldDropdown(outPinMenu), "CS")
+            .appendField("パネル")
+            .appendField(new Blockly.FieldDropdown([
+              ['2.0" (320×240)', "320x240"],
+              ['1.14" (240×135)', "240x135"]
+            ], function() {
+              const blk = this.getSourceBlock && this.getSourceBlock();
+              if (blk) {
+                const rf = blk.getField('ROT');
+                if (rf && typeof rf.getOptions === 'function') {
+                  const rv = rf.getValue();
+                  setTimeout(() => { rf.getOptions(false); rf.setValue(rv); if (typeof rf.forceRerender === 'function') rf.forceRerender(); }, 0);
+                }
+              }
+            }), "PANEL")
             .appendField("向き")
-            .appendField(new Blockly.FieldDropdown([["横 (320x240)", "1"], ["縦 (240x320)", "0"], ["横反転 (320x240)", "3"], ["縦反転 (240x320)", "2"]]), "ROT");
+            .appendField(new Blockly.FieldDropdown(function() {
+              const blk = this.getSourceBlock && this.getSourceBlock();
+              const pv = blk ? blk.getFieldValue('PANEL') : ((document.getElementById('boardSelect')?.value || 'esp32s3') === 'ts_esp32s3' ? '240x135' : '320x240');
+              return pv === '240x135'
+                ? [["横 (240x135)", "1"], ["縦 (135x240)", "0"], ["横反転 (240x135)", "3"], ["縦反転 (135x240)", "2"]]
+                : [["横 (320x240)", "1"], ["縦 (240x320)", "0"], ["横反転 (320x240)", "3"], ["縦反転 (240x320)", "2"]];
+            }), "ROT");
           const _b = document.getElementById('boardSelect')?.value || 'esp32s3';
+          this.setFieldValue(_b === 'ts_esp32s3' ? '240x135' : '320x240', 'PANEL');
           if (isClassicEsp32(_b)) {
             this.setFieldValue('18', 'SCL'); this.setFieldValue('23', 'SDA');
             this.setFieldValue('17', 'RES'); this.setFieldValue('4', 'DC'); this.setFieldValue('5', 'CS');
@@ -1751,7 +1964,199 @@
         }
       };
 
+      const tftSpriteIdMenu = [["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"]];
+      const tftSpriteShapeMenu = [
+        ["● 円", "CIRCLE"],
+        ["■ 四角", "RECT"],
+        ["▲ 三角", "TRI"],
+        ["🚀 ロケット", "ROCKET"],
+        ["👾 インベーダー", "INVADER"],
+        ["🎨 自作ドット絵", "CUSTOM"]
+      ];
+      const tftSpriteBgMenu = [["透明", "-1"], ...tftColorMenu];
+
+      Blockly.Blocks['esp_tft_sprite_set'] = {
+        init: function() {
+          this.appendDummyInput()
+            .appendField("🎨 スプライト")
+            .appendField(new Blockly.FieldDropdown(tftSpriteIdMenu), "ID")
+            .appendField("形")
+            .appendField(new Blockly.FieldDropdown(tftSpriteShapeMenu), "SHAPE");
+          this.appendValueInput("X").setCheck("Number").appendField("X");
+          this.appendValueInput("Y").setCheck("Number").appendField("Y");
+          this.appendValueInput("SIZE").setCheck("Number").appendField("サイズ");
+          this.appendDummyInput()
+            .appendField("色").appendField(new Blockly.FieldDropdown(tftColorMenu), "COLOR")
+            .appendField("背景").appendField(new Blockly.FieldDropdown(tftSpriteBgMenu), "BG");
+          this.setFieldValue("0xFFE0", "COLOR");
+          this.setFieldValue("-1", "BG");
+          this.setInputsInline(true); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#0e7490");
+        }
+      };
+
+      Blockly.Blocks['esp_tft_sprite_move'] = {
+        init: function() {
+          this.appendDummyInput()
+            .appendField("🏃 スプライト")
+            .appendField(new Blockly.FieldDropdown(tftSpriteIdMenu), "ID")
+            .appendField("を移動");
+          this.appendValueInput("DX").setCheck("Number").appendField("dX(→+)");
+          this.appendValueInput("DY").setCheck("Number").appendField("dY(↑+)");
+          this.setInputsInline(true); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#0e7490");
+        }
+      };
+
+      Blockly.Blocks['esp_tft_sprite_hide'] = {
+        init: function() {
+          this.appendDummyInput()
+            .appendField("🙈 スプライト")
+            .appendField(new Blockly.FieldDropdown(tftSpriteIdMenu), "ID")
+            .appendField("を消す");
+          this.setInputsInline(true); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#0e7490");
+        }
+      };
+
+      Blockly.Blocks['esp_tft_sprite_hit'] = {
+        init: function() {
+          this.appendDummyInput()
+            .appendField("💥 スプライト")
+            .appendField(new Blockly.FieldDropdown(tftSpriteIdMenu), "ID_A")
+            .appendField("と")
+            .appendField(new Blockly.FieldDropdown(tftSpriteIdMenu), "ID_B")
+            .appendField("が当たった");
+          this.setFieldValue("2", "ID_B");
+          this.setOutput(true, "Boolean"); this.setColour("#0e7490");
+        }
+      };
+
+      Blockly.Blocks['esp_tft_bg_image'] = {
+        init: function() {
+          this.appendDummyInput()
+            .appendField("🖼️ TFT 背景JPEG (320×240) を表示")
+            .appendField(new Blockly.FieldTextInput("bg.rgb565"), "FILE")
+            .appendField("補正")
+            .appendField(new Blockly.FieldDropdown([
+              ["自動", "AUTO"],
+              ["中央トリム", "COVER"],
+              ["全体表示", "CONTAIN"],
+              ["伸縮", "STRETCH"]
+            ]), "FIT");
+          this.setInputsInline(true); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#0e7490");
+        }
+      };
+
+      Blockly.Blocks['esp_oled_init'] = {
+        init: function() {
+          this.appendDummyInput()
+            .appendField("📟 OLED 初期化")
+            .appendField(new Blockly.FieldDropdown([["1.3インチ (SH1106)", "SH1106"], ["0.96インチ (SSD1306)", "SSD1306"]]), "DRV")
+            .appendField("SDA").appendField(new Blockly.FieldDropdown(pinMenu), "SDA")
+            .appendField("SCL").appendField(new Blockly.FieldDropdown(pinMenu), "SCL");
+          const _b = document.getElementById('boardSelect')?.value || 'esp32s3';
+          this.setFieldValue(isClassicEsp32(_b) ? '21' : (_b === 'ts_esp32s3' ? '42' : '8'), 'SDA');
+          this.setFieldValue(isClassicEsp32(_b) ? '22' : (_b === 'ts_esp32s3' ? '41' : '9'), 'SCL');
+          this.setInputsInline(true); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#0e7490");
+        }
+      };
+
+      Blockly.Blocks['esp_oled_print'] = {
+        init: function() {
+          this.appendValueInput("TEXT").setCheck(["String", "Number"]).appendField("📟 OLED 文字");
+          this.appendValueInput("X").setCheck("Number").appendField("X");
+          this.appendValueInput("Y").setCheck("Number").appendField("Y");
+          this.setInputsInline(true); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#0e7490");
+        }
+      };
+
+      Blockly.Blocks['esp_oled_clear'] = {
+        init: function() {
+          this.appendDummyInput().appendField("📟 OLED 画面を消去 (クリア)");
+          this.setInputsInline(true); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#0e7490");
+        }
+      };
+
       // --- 5. センサー ---
+      Blockly.Blocks['esp_bmp280_read'] = {
+        init: function() {
+          this.appendDummyInput()
+            .appendField("🌡️ BMP280")
+            .appendField(new Blockly.FieldDropdown([
+              ["温度 (℃)", "TEMP"],
+              ["気圧 (hPa)", "PRESS"],
+              ["推定高度 (m)", "ALT"]
+            ]), "KIND")
+            .appendField("SDA").appendField(new Blockly.FieldDropdown(pinMenu), "SDA")
+            .appendField("SCL").appendField(new Blockly.FieldDropdown(pinMenu), "SCL");
+          const _b = document.getElementById('boardSelect')?.value || 'esp32s3';
+          this.setFieldValue(isClassicEsp32(_b) ? '21' : (_b === 'ts_esp32s3' ? '42' : '8'), 'SDA');
+          this.setFieldValue(isClassicEsp32(_b) ? '22' : (_b === 'ts_esp32s3' ? '41' : '9'), 'SCL');
+          this.setOutput(true, "Number"); this.setColour("#06b6d4");
+        }
+      };
+
+      Blockly.Blocks['esp_qmi8658_read'] = {
+        init: function() {
+          this.appendDummyInput()
+            .appendField("🧭 QMI8658C")
+            .appendField(new Blockly.FieldDropdown([
+              ["加速度X (g)", "AX"],
+              ["加速度Y (g)", "AY"],
+              ["加速度Z (g)", "AZ"],
+              ["角速度X (dps)", "GX"],
+              ["角速度Y (dps)", "GY"],
+              ["角速度Z (dps)", "GZ"],
+              ["温度 (℃)", "TEMP"]
+            ]), "AXIS")
+            .appendField("SDA").appendField(new Blockly.FieldDropdown(pinMenu), "SDA")
+            .appendField("SCL").appendField(new Blockly.FieldDropdown(pinMenu), "SCL");
+          const _b = document.getElementById('boardSelect')?.value || 'esp32s3';
+          this.setFieldValue(isClassicEsp32(_b) ? '21' : (_b === 'ts_esp32s3' ? '42' : '8'), 'SDA');
+          this.setFieldValue(isClassicEsp32(_b) ? '22' : (_b === 'ts_esp32s3' ? '41' : '9'), 'SCL');
+          this.setOutput(true, "Number"); this.setColour("#06b6d4");
+        }
+      };
+
+      Blockly.Blocks['esp_ec11_init'] = {
+        init: function() {
+          this.appendDummyInput()
+            .appendField("🎛️ EC11 初期化 TRA").appendField(new Blockly.FieldDropdown(pinMenu), "TRA")
+            .appendField("TRB").appendField(new Blockly.FieldDropdown(pinMenu), "TRB")
+            .appendField("PSH").appendField(new Blockly.FieldDropdown(pinMenu), "PSH");
+          const _b = document.getElementById('boardSelect')?.value || 'esp32s3';
+          this.setFieldValue(isClassicEsp32(_b) ? '32' : (_b === 'ts_esp32s3' ? '5' : '4'), 'TRA');
+          this.setFieldValue(isClassicEsp32(_b) ? '33' : (_b === 'ts_esp32s3' ? '6' : '5'), 'TRB');
+          this.setFieldValue(isClassicEsp32(_b) ? '25' : (_b === 'ts_esp32s3' ? '8' : '6'), 'PSH');
+          this.setInputsInline(true); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#0891b2");
+        }
+      };
+
+      Blockly.Blocks['esp_ec11_value'] = {
+        init: function() {
+          this.appendDummyInput().appendField("🎛️ EC11 回転カウント値");
+          this.setOutput(true, "Number"); this.setColour("#0891b2");
+        }
+      };
+
+      Blockly.Blocks['esp_ec11_reset'] = {
+        init: function() {
+          this.appendValueInput("VAL").setCheck("Number").appendField("🎛️ EC11 カウントを");
+          this.appendDummyInput().appendField("に設定");
+          this.setInputsInline(true); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#0891b2");
+        }
+      };
+
+      Blockly.Blocks['esp_ec11_button'] = {
+        init: function() {
+          this.appendDummyInput()
+            .appendField("🎛️ EC11 ボタン")
+            .appendField(new Blockly.FieldDropdown([["PSH (押込)", "PSH"], ["BAK (戻る)", "BAK"], ["CON (決定)", "CON"]]), "BTN")
+            .appendField("ピン").appendField(new Blockly.FieldDropdown(pinMenu), "PIN")
+            .appendField("が押されている");
+          const _b = document.getElementById('boardSelect')?.value || 'esp32s3';
+          this.setFieldValue(isClassicEsp32(_b) ? '25' : (_b === 'ts_esp32s3' ? '8' : '6'), 'PIN');
+          this.setOutput(true, "Boolean"); this.setColour("#0891b2");
+        }
+      };
       Blockly.Blocks['esp_ultrasonic_read'] = {
         init: function() {
           this.appendDummyInput()
@@ -2398,6 +2803,25 @@
             <value name="X2"><shadow type="math_number"><field name="NUM">300</field></shadow></value>
             <value name="Y2"><shadow type="math_number"><field name="NUM">200</field></shadow></value>
           </block>
+          <block type="esp_tft_sprite_set">
+            <value name="X"><shadow type="math_number"><field name="NUM">40</field></shadow></value>
+            <value name="Y"><shadow type="math_number"><field name="NUM">120</field></shadow></value>
+            <value name="SIZE"><shadow type="math_number"><field name="NUM">28</field></shadow></value>
+          </block>
+          <block type="esp_tft_sprite_move">
+            <value name="DX"><shadow type="math_number"><field name="NUM">6</field></shadow></value>
+            <value name="DY"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+          </block>
+          <block type="esp_tft_sprite_hide"></block>
+          <block type="esp_tft_sprite_hit"></block>
+          <block type="esp_tft_bg_image"></block>
+          <block type="esp_oled_init"></block>
+          <block type="esp_oled_print">
+            <value name="TEXT"><shadow type="text"><field name="TEXT">Hello OLED!</field></shadow></value>
+            <value name="X"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+            <value name="Y"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+          </block>
+          <block type="esp_oled_clear"></block>
         </category>
         <category name="センサー" colour="#06b6d4">
           <block type="esp_ultrasonic_read"></block>
@@ -2412,6 +2836,14 @@
           <block type="esp_boot_pressed"></block>
           <block type="esp_touch_read"></block>
           <block type="esp_dht_read"></block>
+          <block type="esp_bmp280_read"></block>
+          <block type="esp_qmi8658_read"></block>
+          <block type="esp_ec11_init"></block>
+          <block type="esp_ec11_value"></block>
+          <block type="esp_ec11_reset">
+            <value name="VAL"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+          </block>
+          <block type="esp_ec11_button"></block>
         </category>
         <category name="イベント" colour="#eab308">
           <block type="esp_on_start"></block>
@@ -3850,8 +4282,13 @@ ${scriptClose}`;
         case 'esp_tilt_switch': return `(_readDigitalPull(${b.getFieldValue('PIN')}, INPUT_PULLUP) == ${b.getFieldValue('STATE')})`;
         case 'esp_timer_get': return `((millis() - _timerStart) / 1000.0)`;
         case 'esp_boot_pressed': return `(digitalRead(${getBoardBootPin(document.getElementById('boardSelect')?.value || 'esp32s3')}) == LOW)`;
+        case 'esp_tft_sprite_hit': return `_tftSpriteHit(${b.getFieldValue('ID_A')}, ${b.getFieldValue('ID_B')})`;
         case 'esp_touch_read': return `touchRead(${b.getFieldValue('PIN')})`;
         case 'esp_dht_read': return `readDht(${b.getFieldValue('TYPE')}, ${b.getFieldValue('PIN')}, "${b.getFieldValue('KIND')}")`;
+        case 'esp_bmp280_read': return `readBmp280("${b.getFieldValue('KIND')}", ${b.getFieldValue('SDA')}, ${b.getFieldValue('SCL')})`;
+        case 'esp_qmi8658_read': return `readQmi8658("${b.getFieldValue('AXIS')}", ${b.getFieldValue('SDA')}, ${b.getFieldValue('SCL')})`;
+        case 'esp_ec11_value': return `_ec11Count`;
+        case 'esp_ec11_button': return `(digitalRead(${b.getFieldValue('PIN')}) == LOW)`;
         case 'esp_wifi_connected': return `_bleConnected`;
         case 'esp_wifi_ip': return `_bleDeviceName`;
         case 'esp_webserver_has_req': return `hasBleCmd()`;
@@ -4049,7 +4486,7 @@ ${scriptClose}`;
             code += `${indent}SPI.begin(${b.getFieldValue('SCL')}, -1, ${b.getFieldValue('SDA')}, ${b.getFieldValue('CS')});\n`;
             code += `${indent}if (_tft) delete _tft;\n`;
             code += `${indent}_tft = new Adafruit_ST7789(&SPI, ${b.getFieldValue('CS')}, ${b.getFieldValue('DC')}, ${b.getFieldValue('RES')});\n`;
-            code += `${indent}_tft->init(240, 320); _tft->setRotation(${b.getFieldValue('ROT')}); _tft->fillScreen(0x0000);\n`;
+            { const _p = b.getFieldValue('PANEL') || '320x240'; code += `${indent}_tft->init(${_p === '240x135' ? '135, 240' : '240, 320'}); _tft->setRotation(${b.getFieldValue('ROT')}); _tft->fillScreen(0x0000);\n`; }
             break;
           case 'esp_tft_fill':
             code += `${indent}if (_tft) _tft->fillScreen(${b.getFieldValue('COLOR')});\n`;
@@ -4065,6 +4502,33 @@ ${scriptClose}`;
             break;
           case 'esp_tft_line':
             code += `${indent}if (_tft) _tft->drawLine((int)(${exprCpp(b,'X1','0')}), (int)(${exprCpp(b,'Y1','0')}), (int)(${exprCpp(b,'X2','100')}), (int)(${exprCpp(b,'Y2','100')}), ${b.getFieldValue('COLOR')});\n`;
+            break;
+          case 'esp_tft_sprite_set':
+            code += `${indent}_tftSpriteSet(${b.getFieldValue('ID')}, "${b.getFieldValue('SHAPE')}", (int)(${exprCpp(b,'X','40')}), (int)(${exprCpp(b,'Y','120')}), (int)(${exprCpp(b,'SIZE','28')}), ${b.getFieldValue('COLOR')}, ${b.getFieldValue('BG')});\n`;
+            break;
+          case 'esp_tft_sprite_move':
+            code += `${indent}_tftSpriteMove(${b.getFieldValue('ID')}, (int)(${exprCpp(b,'DX','6')}), (int)(${exprCpp(b,'DY','0')}));\n`;
+            break;
+          case 'esp_tft_sprite_hide':
+            code += `${indent}_tftSpriteHide(${b.getFieldValue('ID')});\n`;
+            break;
+          case 'esp_oled_init':
+            code += `${indent}// OLED (${b.getFieldValue('DRV')}) 128x64: SDA=${b.getFieldValue('SDA')} SCL=${b.getFieldValue('SCL')} (U8g2/SSD1306)\n`;
+            break;
+          case 'esp_oled_print':
+            code += `${indent}// OLED 文字 (${exprCpp(b,'X','0')}, ${exprCpp(b,'Y','0')}): ${exprCpp(b,'TEXT','""')}\n`;
+            break;
+          case 'esp_oled_clear':
+            code += `${indent}// OLED 画面クリア\n`;
+            break;
+          case 'esp_ec11_init':
+            code += `${indent}// EC11 初期化: TRA=${b.getFieldValue('TRA')} TRB=${b.getFieldValue('TRB')} PSH=${b.getFieldValue('PSH')} (Active LOW)\n`;
+            break;
+          case 'esp_ec11_reset':
+            code += `${indent}_ec11Count = ${exprCpp(b,'VAL','0')};\n`;
+            break;
+          case 'esp_tft_bg_image':
+            code += `${indent}// 背景JPEG (320x240): ${b.getFieldValue('FILE') || 'bg.rgb565'} (SD/SPIFFSから読込)\n`;
             break;
           case 'esp_timer_reset':
             code += `${indent}_timerStart = millis();\n`;
@@ -4306,7 +4770,41 @@ ${scriptClose}`;
         userVarDecl.trimEnd(),
         `unsigned long _timerStart = 0;`,
         `LiquidCrystal_I2C lcd(0x27, 16, 2);`,
-        ...(setupBody.includes('_tft') ? [`Adafruit_ST7789* _tft = nullptr;`] : []),
+        ...(setupBody.includes('_tft') ? [
+          `Adafruit_ST7789* _tft = nullptr;`,
+          `struct _TftSprite { const char* shape; int x, y, sz; uint16_t col; int32_t bg; bool vis; };`,
+          `_TftSprite _tftSprites[5] = {};`,
+          `uint16_t _tftBgCol = 0x0000;`,
+          `void _tftSpriteDrawCol(const _TftSprite& s, uint16_t c) {`,
+          `  if (!_tft || !s.vis) return;`,
+          `  int sz = s.sz < 4 ? 4 : s.sz, h = sz / 2;`,
+          `  if (strcmp(s.shape, "CIRCLE") == 0) _tft->fillCircle(s.x + h, s.y + h, h > 0 ? h : 1, c);`,
+          `  else if (strcmp(s.shape, "TRI") == 0) _tft->fillTriangle(s.x + h, s.y, s.x, s.y + sz, s.x + sz, s.y + sz, c);`,
+          `  else _tft->fillRect(s.x, s.y, sz, sz, c);`,
+          `}`,
+          `void _tftSpriteDraw(const _TftSprite& s) { _tftSpriteDrawCol(s, s.col); }`,
+          `void _tftSpriteErase(const _TftSprite& s) {`,
+          `  if (!_tft || !s.vis) return;`,
+          `  if (s.bg < 0) _tftSpriteDrawCol(s, _tftBgCol);`,
+          `  else _tft->fillRect(s.x, s.y, s.sz < 4 ? 4 : s.sz, s.sz < 4 ? 4 : s.sz, (uint16_t)s.bg);`,
+          `}`,
+          `void _tftSpriteSet(int id, const char* shape, int x, int y, int sz, uint16_t col, int32_t bg) {`,
+          `  if (id < 1 || id > 4) return;`,
+          `  if (_tftSprites[id].vis) _tftSpriteErase(_tftSprites[id]);`,
+          `  _tftSprites[id] = { shape, x, y, sz < 4 ? 4 : sz, col, bg, true };`,
+          `  _tftSpriteDraw(_tftSprites[id]);`,
+          `}`,
+          `void _tftSpriteMove(int id, int dx, int dy) {`,
+          `  if (id < 1 || id > 4 || !_tftSprites[id].vis) return;`,
+          `  _tftSpriteErase(_tftSprites[id]); _tftSprites[id].x += dx; _tftSprites[id].y += dy; _tftSpriteDraw(_tftSprites[id]);`,
+          `}`,
+          `void _tftSpriteHide(int id) { if (id >= 1 && id <= 4 && _tftSprites[id].vis) { _tftSpriteErase(_tftSprites[id]); _tftSprites[id].vis = false; } }`,
+          `bool _tftSpriteHit(int a, int b) {`,
+          `  if (a < 1 || a > 4 || b < 1 || b > 4 || !_tftSprites[a].vis || !_tftSprites[b].vis) return false;`,
+          `  const auto &sa = _tftSprites[a], &sb = _tftSprites[b];`,
+          `  return sa.x < sb.x + sb.sz && sa.x + sa.sz > sb.x && sa.y < sb.y + sb.sz && sa.y + sa.sz > sb.y;`,
+          `}`
+        ] : []),
         `Adafruit_NeoPixel rgbLed(1, ${rgbPin}, NEO_GRB + NEO_KHZ800);`,
         `BLEServer* _bleServer = nullptr;`,
         `BLECharacteristic* _bleTxChar = nullptr;`,
@@ -4722,8 +5220,13 @@ ${scriptClose}`;
         case 'esp_tilt_switch': return `(_read_digital(${b.getFieldValue('PIN')}, Pin.PULL_UP) == ${b.getFieldValue('STATE')})`;
         case 'esp_timer_get': return `round((time.ticks_diff(time.ticks_ms(), _timer_start)) / 1000.0, 2)`;
         case 'esp_boot_pressed': return `(_read_digital(${getBoardBootPin(document.getElementById('boardSelect')?.value || 'esp32s3')}, Pin.PULL_UP) == 0)`;
+        case 'esp_tft_sprite_hit': return `_tft_sprite_hit(${b.getFieldValue('ID_A')}, ${b.getFieldValue('ID_B')})`;
         case 'esp_touch_read': return `_read_touch(${b.getFieldValue('PIN')})`;
         case 'esp_dht_read': return `_read_dht(${b.getFieldValue('TYPE')}, ${b.getFieldValue('PIN')}, ${JSON.stringify(b.getFieldValue('KIND'))})`;
+        case 'esp_bmp280_read': return `_bmp280_read(${b.getFieldValue('SDA')}, ${b.getFieldValue('SCL')}, ${JSON.stringify(b.getFieldValue('KIND'))})`;
+        case 'esp_qmi8658_read': return `_qmi8658_read(${b.getFieldValue('SDA')}, ${b.getFieldValue('SCL')}, ${JSON.stringify(b.getFieldValue('AXIS'))})`;
+        case 'esp_ec11_value': return `_ec11_val()`;
+        case 'esp_ec11_button': return `_ec11_btn(${b.getFieldValue('PIN')})`;
         case 'esp_wifi_connected': return `_ble_is_connected()`;
         case 'esp_wifi_ip': return `_ble_get_name()`;
         case 'esp_webserver_has_req': return `_web_poll_req()`;
@@ -4917,7 +5420,7 @@ ${scriptClose}`;
             code += `${indent}_lcd_clear()\n`;
             break;
           case 'esp_tft_init':
-            code += `${indent}_tft_init(${b.getFieldValue('SCL')}, ${b.getFieldValue('SDA')}, ${b.getFieldValue('RES')}, ${b.getFieldValue('DC')}, ${b.getFieldValue('CS')}, ${b.getFieldValue('ROT')})\n`;
+            code += `${indent}_tft_init(${b.getFieldValue('SCL')}, ${b.getFieldValue('SDA')}, ${b.getFieldValue('RES')}, ${b.getFieldValue('DC')}, ${b.getFieldValue('CS')}, ${b.getFieldValue('ROT')}, ${JSON.stringify(b.getFieldValue('PANEL') || '320x240')})\n`;
             break;
           case 'esp_tft_fill':
             code += `${indent}_tft_fill(${b.getFieldValue('COLOR')})\n`;
@@ -4933,6 +5436,33 @@ ${scriptClose}`;
             break;
           case 'esp_tft_line':
             code += `${indent}_tft_line(${exprPy(b,'X1','0')}, ${exprPy(b,'Y1','0')}, ${exprPy(b,'X2','100')}, ${exprPy(b,'Y2','100')}, ${b.getFieldValue('COLOR')})\n`;
+            break;
+          case 'esp_tft_sprite_set':
+            code += `${indent}_tft_sprite_set(${b.getFieldValue('ID')}, ${JSON.stringify(b.getFieldValue('SHAPE') || 'CIRCLE')}, ${exprPy(b,'X','40')}, ${exprPy(b,'Y','120')}, ${exprPy(b,'SIZE','28')}, ${b.getFieldValue('COLOR')}, ${b.getFieldValue('BG')})\n`;
+            break;
+          case 'esp_tft_sprite_move':
+            code += `${indent}_tft_sprite_move(${b.getFieldValue('ID')}, ${exprPy(b,'DX','6')}, ${exprPy(b,'DY','0')})\n`;
+            break;
+          case 'esp_tft_sprite_hide':
+            code += `${indent}_tft_sprite_hide(${b.getFieldValue('ID')})\n`;
+            break;
+          case 'esp_oled_init':
+            code += `${indent}_oled_init(${b.getFieldValue('SDA')}, ${b.getFieldValue('SCL')}, ${JSON.stringify(b.getFieldValue('DRV') || 'SH1106')})\n`;
+            break;
+          case 'esp_oled_print':
+            code += `${indent}_oled_print(${exprPy(b,'TEXT','""')}, ${exprPy(b,'X','0')}, ${exprPy(b,'Y','0')})\n`;
+            break;
+          case 'esp_oled_clear':
+            code += `${indent}_oled_clear()\n`;
+            break;
+          case 'esp_ec11_init':
+            code += `${indent}_ec11_init(${b.getFieldValue('TRA')}, ${b.getFieldValue('TRB')}, ${b.getFieldValue('PSH')})\n`;
+            break;
+          case 'esp_ec11_reset':
+            code += `${indent}_ec11_set(${exprPy(b,'VAL','0')})\n`;
+            break;
+          case 'esp_tft_bg_image':
+            code += `${indent}_tft_bg_show(${JSON.stringify(b.getFieldValue('FILE') || 'bg.rgb565')})\n`;
             break;
           case 'esp_timer_reset':
             code += `${indent}_timer_start = time.ticks_ms()\n`;
@@ -5340,6 +5870,9 @@ ${scriptClose}`;
         ``,
         `def _set_rgb(pin_num, r, g, b):`,
         `    if neopixel is None: return`,
+        `    if int(pin_num) == 33:`,
+        `        try: Pin(34, Pin.OUT).value(1)`,
+        `        except Exception: pass`,
         `    if pin_num not in _np_cache:`,
         `        _np_cache[pin_num] = neopixel.NeoPixel(Pin(pin_num, Pin.OUT), 1)`,
         `    _np_cache[pin_num][0] = (int(r * _rgb_brightness), int(g * _rgb_brightness), int(b * _rgb_brightness))`,
@@ -5468,12 +6001,143 @@ ${scriptClose}`;
         `    addr = (0x80 if int(row) == 0 else 0xC0) + max(0, min(15, int(col)))`,
         `    _lcd_send(addr, 0)`,
         `    for ch in str(text)[:16]: _lcd_send(ord(ch), 1)`,
+        ...((mainBody + procDefs + labelDefs + irqSetup).includes('_oled_') ? [
+          `import framebuf as _oled_fb`,
+          `_oled = None`,
+          `class _OledI2C:`,
+          `    def __init__(self, i2c, drv="SH1106", addr=0x3C):`,
+          `        self.i2c = i2c; self.drv = drv; self.addr = addr; self.w = 128; self.h = 64`,
+          `        self.buf = bytearray(self.w * self.h // 8)`,
+          `        self.fb = _oled_fb.FrameBuffer(self.buf, self.w, self.h, _oled_fb.MONO_VLSB)`,
+          `        for c in (0xAE, 0x20, 0x00, 0x40, 0xA1, 0xC8, 0xDA, 0x12, 0x81, 0x7F, 0xA4, 0xA6, 0xD5, 0x80, 0x8D, 0x14, 0xAF):`,
+          `            try: self.i2c.writeto(self.addr, bytes([0x80, c]))`,
+          `            except Exception: pass`,
+          `    def show(self):`,
+          `        col_off = 2 if self.drv == "SH1106" else 0`,
+          `        for p in range(8):`,
+          `            self.i2c.writeto(self.addr, bytes([0x80, 0xB0 + p, 0x80, col_off & 0x0F, 0x80, 0x10 | (col_off >> 4)]))`,
+          `            self.i2c.writeto(self.addr, b"\x40" + memoryview(self.buf)[p * 128:(p + 1) * 128])`,
+          `def _oled_init(sda, scl, drv="SH1106"):`,
+          `    global _oled`,
+          `    try:`,
+          `        i2c = SoftI2C(scl=Pin(int(scl)), sda=Pin(int(sda)), freq=400000)`,
+          `        devs = i2c.scan()`,
+          `        addr = 0x3C if 0x3C in devs else (0x3D if 0x3D in devs else 0x3C)`,
+          `        _oled = _OledI2C(i2c, drv, addr); _oled.fb.fill(0); _oled.show()`,
+          `    except Exception as e: print("OLED初期化エラー:", e); _oled = None`,
+          `def _oled_clear():`,
+          `    if _oled: _oled.fb.fill(0); _oled.show()`,
+          `def _oled_print(txt, x=0, y=0):`,
+          `    if _oled: _oled.fb.fill_rect(int(x), int(y), 128 - int(x), 8, 0); _oled.fb.text(str(txt), int(x), int(y), 1); _oled.show()`,
+        ] : []),
+        ...((mainBody + procDefs + labelDefs + irqSetup).includes('_bmp280_read') ? [
+          `_bmp280_cache = {}`,
+          `def _bmp280_read(sda, scl, kind="TEMP"):`,
+          `    import struct`,
+          `    key = (int(sda), int(scl))`,
+          `    try:`,
+          `        if key not in _bmp280_cache:`,
+          `            if key == (42, 41):`,
+          `                try: Pin(21, Pin.OUT).value(1); time.sleep_ms(10)`,
+          `                except Exception: pass`,
+          `            i2c = SoftI2C(scl=Pin(int(scl)), sda=Pin(int(sda)), freq=400000)`,
+          `            devs = i2c.scan()`,
+          `            addr = 0x77 if 0x77 in devs else (0x76 if 0x76 in devs else 0x77)`,
+          `            cal = struct.unpack("<HhhHhhhhhhhh", i2c.readfrom_mem(addr, 0x88, 24))`,
+          `            i2c.writeto_mem(addr, 0xF4, b"\x27")`,
+          `            i2c.writeto_mem(addr, 0xF5, b"\xA0")`,
+          `            time.sleep_ms(50)`,
+          `            _bmp280_cache[key] = (i2c, addr, cal)`,
+          `        i2c, addr, cal = _bmp280_cache[key]`,
+          `        d = i2c.readfrom_mem(addr, 0xF7, 6)`,
+          `        adc_p = (d[0] << 12) | (d[1] << 4) | (d[2] >> 4)`,
+          `        adc_t = (d[3] << 12) | (d[4] << 4) | (d[5] >> 4)`,
+          `        T1, T2, T3, P1, P2, P3, P4, P5, P6, P7, P8, P9 = cal`,
+          `        v1 = (adc_t / 16384.0 - T1 / 1024.0) * T2`,
+          `        v2 = ((adc_t / 131072.0 - T1 / 8192.0) ** 2) * T3`,
+          `        tf = v1 + v2; temp = tf / 5120.0`,
+          `        if kind == "TEMP": return round(temp, 2)`,
+          `        v1 = tf / 2.0 - 64000.0`,
+          `        v2 = v1 * v1 * P6 / 32768.0`,
+          `        v2 = v2 + v1 * P5 * 2.0`,
+          `        v2 = v2 / 4.0 + P4 * 65536.0`,
+          `        v1 = (P3 * v1 * v1 / 524288.0 + P2 * v1) / 524288.0`,
+          `        v1 = (1.0 + v1 / 32768.0) * P1`,
+          `        if v1 == 0: return 0.0`,
+          `        p = 1048576.0 - adc_p`,
+          `        p = ((p - v2 / 4096.0) * 6250.0) / v1`,
+          `        v1 = P9 * p * p / 2147483648.0`,
+          `        v2 = p * P8 / 32768.0`,
+          `        press = (p + (v1 + v2 + P7) / 16.0) / 100.0`,
+          `        if kind == "PRESS": return round(press, 1)`,
+          `        return round(44330.0 * (1.0 - (press / 1013.25) ** 0.1903), 1)`,
+          `    except Exception as e:`,
+          `        print("BMP280読取エラー:", e); return 0.0`,
+        ] : []),
+        ...((mainBody + procDefs + labelDefs + irqSetup).includes('_qmi8658_read') ? [
+          `_qmi8658_cache = {}`,
+          `def _qmi8658_read(sda, scl, axis="AX"):`,
+          `    import struct`,
+          `    key = (int(sda), int(scl))`,
+          `    try:`,
+          `        if key not in _qmi8658_cache:`,
+          `            if key == (42, 41):`,
+          `                try: Pin(21, Pin.OUT).value(1); time.sleep_ms(10)`,
+          `                except Exception: pass`,
+          `            i2c = SoftI2C(scl=Pin(int(scl)), sda=Pin(int(sda)), freq=400000)`,
+          `            devs = i2c.scan()`,
+          `            addr = 0x6B if 0x6B in devs else (0x6A if 0x6A in devs else 0x6B)`,
+          `            i2c.writeto_mem(addr, 0x02, b"\x40")`,
+          `            i2c.writeto_mem(addr, 0x03, b"\x15")`,
+          `            i2c.writeto_mem(addr, 0x04, b"\x55")`,
+          `            i2c.writeto_mem(addr, 0x08, b"\x03")`,
+          `            time.sleep_ms(20)`,
+          `            _qmi8658_cache[key] = (i2c, addr)`,
+          `        i2c, addr = _qmi8658_cache[key]`,
+          `        if axis == "TEMP":`,
+          `            t = struct.unpack("<h", i2c.readfrom_mem(addr, 0x33, 2))[0]`,
+          `            return round(t / 256.0, 1)`,
+          `        ax, ay, az, gx, gy, gz = struct.unpack("<hhhhhh", i2c.readfrom_mem(addr, 0x35, 12))`,
+          `        if axis == "AX": return round(ax / 8192.0, 3)`,
+          `        if axis == "AY": return round(ay / 8192.0, 3)`,
+          `        if axis == "AZ": return round(az / 8192.0, 3)`,
+          `        if axis == "GX": return round(gx / 64.0, 1)`,
+          `        if axis == "GY": return round(gy / 64.0, 1)`,
+          `        if axis == "GZ": return round(gz / 64.0, 1)`,
+          `        return 0.0`,
+          `    except Exception as e:`,
+          `        print("QMI8658C読取エラー:", e); return 0.0`,
+        ] : []),
+        ...((mainBody + procDefs + labelDefs + irqSetup).includes('_ec11_') ? [
+          `_ec11_count = 0`,
+          `_ec11_last_a = 1`,
+          `_ec11_pins = None`,
+          `def _ec11_irq(p):`,
+          `    global _ec11_count, _ec11_last_a`,
+          `    if not _ec11_pins: return`,
+          `    a = _ec11_pins[0].value(); b = _ec11_pins[1].value()`,
+          `    if a != _ec11_last_a:`,
+          `        _ec11_count += (1 if b != a else -1)`,
+          `        _ec11_last_a = a`,
+          `def _ec11_init(tra, trb, psh):`,
+          `    global _ec11_pins, _ec11_last_a`,
+          `    pa = Pin(int(tra), Pin.IN, Pin.PULL_UP)`,
+          `    pb = Pin(int(trb), Pin.IN, Pin.PULL_UP)`,
+          `    Pin(int(psh), Pin.IN, Pin.PULL_UP)`,
+          `    _ec11_pins = (pa, pb); _ec11_last_a = pa.value()`,
+          `    pa.irq(trigger=Pin.IRQ_RISING | Pin.IRQ_FALLING, handler=_ec11_irq)`,
+          `def _ec11_val(): return _ec11_count`,
+          `def _ec11_set(v):`,
+          `    global _ec11_count; _ec11_count = int(v)`,
+          `def _ec11_btn(pin):`,
+          `    return Pin(int(pin), Pin.IN, Pin.PULL_UP).value() == 0`,
+        ] : []),
         ...((mainBody + procDefs + labelDefs + irqSetup).includes('_tft_') ? [
           ``,
           `# --- 2.0インチ TFT (ST7789V 240x320 SPI) ドライバ (外部ライブラリ不要) ---`,
           `_tft = None`,
           `class _ST7789:`,
-          `    def __init__(self, scl, sda, res, dc, cs, rot=1):`,
+          `    def __init__(self, scl, sda, res, dc, cs, rot=1, panel="320x240"):`,
           `        from machine import SPI`,
           `        self.spi = SPI(1, baudrate=40000000, polarity=0, phase=0, sck=Pin(int(scl)), mosi=Pin(int(sda)))`,
           `        self.dc = Pin(int(dc), Pin.OUT, value=0)`,
@@ -5485,7 +6149,12 @@ ${scriptClose}`;
           `        self.cmd(0x3A, b"\\x55")`,
           `        rot = int(rot) % 4`,
           `        mad = (0x00, 0x60, 0xC0, 0xA0)[rot]`,
-          `        self.w, self.h = (320, 240) if rot in (1, 3) else (240, 320)`,
+          `        if str(panel) == "240x135":`,
+          `            self.w, self.h = (240, 135) if rot in (1, 3) else (135, 240)`,
+          `            self.xoff, self.yoff = ((52, 40), (40, 53), (53, 40), (40, 52))[rot]`,
+          `        else:`,
+          `            self.w, self.h = (320, 240) if rot in (1, 3) else (240, 320)`,
+          `            self.xoff, self.yoff = 0, 0`,
           `        self.cmd(0x36, bytes([mad]))`,
           `        self.cmd(0x21)`,
           `        self.cmd(0x13); time.sleep_ms(10)`,
@@ -5495,6 +6164,7 @@ ${scriptClose}`;
           `        if d: self.dc.value(1); self.spi.write(d)`,
           `        self.cs.value(1)`,
           `    def _win(self, x0, y0, x1, y1):`,
+          `        x0 += self.xoff; x1 += self.xoff; y0 += self.yoff; y1 += self.yoff`,
           `        self.cmd(0x2A, bytes([x0 >> 8, x0 & 0xFF, x1 >> 8, x1 & 0xFF]))`,
           `        self.cmd(0x2B, bytes([y0 >> 8, y0 & 0xFF, y1 >> 8, y1 & 0xFF]))`,
           `        self.cmd(0x2C)`,
@@ -5588,12 +6258,194 @@ ${scriptClose}`;
           `                y += 1`,
           `                if d < 0: d += 2 * y + 1`,
           `                else: x -= 1; d += 2 * (y - x) + 1`,
-          `def _tft_init(scl, sda, res, dc, cs, rot=1):`,
+          `def _tft_init(scl, sda, res, dc, cs, rot=1, panel="320x240"):`,
           `    global _tft`,
-          `    try: _tft = _ST7789(scl, sda, res, dc, cs, rot); _tft.fill(0x0000)`,
+          `    try:`,
+          `        if str(panel) == "240x135" and int(cs) == 7 and int(dc) == 39 and int(res) == 40:`,
+          `            try: Pin(21, Pin.OUT).value(1); Pin(45, Pin.OUT).value(1); time.sleep_ms(30)`,
+          `            except Exception: pass`,
+          `        _tft = _ST7789(scl, sda, res, dc, cs, rot, panel); _tft.fill(0x0000)`,
           `    except Exception as e: print("TFT初期化エラー:", e); _tft = None`,
+          `_tft_bg_col = 0x0000`,
+          `_tft_sprites = {}`,
+          `_tft_bg_path = None`,
+          `_tft_bg_file = None`,
+          `def _tft_bg_show(path="bg.rgb565"):`,
+          `    global _tft_bg_path, _tft_bg_file`,
+          `    if not _tft: return`,
+          `    try:`,
+          `        if _tft_bg_file:`,
+          `            try: _tft_bg_file.close()`,
+          `            except: pass`,
+          `        _tft_bg_file = open(path, "rb")`,
+          `        _tft_bg_path = path`,
+          `        _tft_sprites.clear()`,
+          `        row_bytes = _tft.w * 2`,
+          `        buf = bytearray(row_bytes)`,
+          `        _tft._win(0, 0, _tft.w - 1, _tft.h - 1)`,
+          `        _tft.cs.value(0); _tft.dc.value(1)`,
+          `        for _y in range(_tft.h):`,
+          `            n = _tft_bg_file.readinto(buf)`,
+          `            if n == row_bytes: _tft.spi.write(buf)`,
+          `        _tft.cs.value(1)`,
+          `    except Exception as e:`,
+          `        _tft_bg_path = None; _tft_bg_file = None`,
+          `        print("背景読込エラー:", path, e)`,
+          `def _tft_bg_restore_rect(x, y, w, h):`,
+          `    if not _tft or not _tft_bg_file: return False`,
+          `    x0 = max(0, int(x)); y0 = max(0, int(y))`,
+          `    x1 = min(_tft.w, int(x + w)); y1 = min(_tft.h, int(y + h))`,
+          `    rw = x1 - x0; rh = y1 - y0`,
+          `    if rw <= 0 or rh <= 0: return True`,
+          `    try:`,
+          `        row_stride = _tft.w * 2`,
+          `        buf = bytearray(rw * 2)`,
+          `        _tft._win(x0, y0, x1 - 1, y1 - 1)`,
+          `        _tft.cs.value(0); _tft.dc.value(1)`,
+          `        for ry in range(y0, y1):`,
+          `            _tft_bg_file.seek(ry * row_stride + x0 * 2)`,
+          `            if _tft_bg_file.readinto(buf) == rw * 2: _tft.spi.write(buf)`,
+          `        _tft.cs.value(1)`,
+          `        return True`,
+          `    except Exception:`,
+          `        return False`,
+          `_SPRITE_PATTERNS = {`,
+          `    "ROCKET": ["00010000","00111000","00111000","01101100","01111100","11111110","10101010","00101000"],`,
+          `    "INVADER": ["00100100","00011000","00111100","01101110","11111111","10111101","10100101","00011000"],`,
+          `}`,
+          `_CUSTOM_SPRITES = ${buildCustomSpritesPyDict()}`,
+          `_CUSTOM_CACHE = {}`,
+          `def _tft_sprite_draw(s, col_override=None):`,
+          `    if not _tft or not s: return`,
+          `    sh, x, y, sz = s["shape"], int(s["x"]), int(s["y"]), max(4, int(s["sz"]))`,
+          `    col = int(s["col"] if col_override is None else col_override)`,
+          `    half = sz // 2`,
+          `    if sh == "CUSTOM" and int(s.get("id", 1)) in _CUSTOM_SPRITES:`,
+          `        sid = int(s.get("id", 1))`,
+          `        if sid not in _CUSTOM_CACHE:`,
+          `            import ubinascii`,
+          `            csz, b64 = _CUSTOM_SPRITES[sid]`,
+          `            _CUSTOM_CACHE[sid] = (csz, ubinascii.a2b_base64(b64))`,
+          `        csz, raw = _CUSTOM_CACHE[sid]`,
+          `        if col_override is not None:`,
+          `            _tft.fill_rect(x, y, sz, sz, col); return`,
+          `        row_buf = bytearray(sz * 2)`,
+          `        for dy in range(sz):`,
+          `            sy = (dy * csz) // sz`,
+          `            py = y + dy`,
+          `            if py < 0 or py >= _tft.h: continue`,
+          `            row_off = sy * csz * 2`,
+          `            has_t = False`,
+          `            for dx in range(sz):`,
+          `                sx = (dx * csz) // sz`,
+          `                p = row_off + sx * 2`,
+          `                hi, lo = raw[p], raw[p + 1]`,
+          `                if hi == 0 and lo == 1: has_t = True`,
+          `                row_buf[dx * 2] = hi; row_buf[dx * 2 + 1] = lo`,
+          `            if not has_t and x >= 0 and x + sz <= _tft.w:`,
+          `                _tft._win(x, py, x + sz - 1, py); _tft.cs.value(0); _tft.dc.value(1); _tft.spi.write(row_buf); _tft.cs.value(1)`,
+          `            else:`,
+          `                dx = 0`,
+          `                while dx < sz:`,
+          `                    hi, lo = row_buf[dx * 2], row_buf[dx * 2 + 1]`,
+          `                    if hi == 0 and lo == 1: dx += 1; continue`,
+          `                    st = dx; dx += 1`,
+          `                    while dx < sz and not (row_buf[dx * 2] == 0 and row_buf[dx * 2 + 1] == 1): dx += 1`,
+          `                    x0 = max(0, x + st); x1 = min(_tft.w, x + dx)`,
+          `                    if x1 > x0:`,
+          `                        _tft._win(x0, py, x1 - 1, py); _tft.cs.value(0); _tft.dc.value(1)`,
+          `                        _tft.spi.write(memoryview(row_buf)[(x0 - x) * 2:(x1 - x) * 2]); _tft.cs.value(1)`,
+          `    elif sh == "CIRCLE": _tft.circle(x + half, y + half, max(1, half), col, True)`,
+          `    elif sh == "RECT": _tft.fill_rect(x, y, sz, sz, col)`,
+          `    elif sh == "TRI":`,
+          `        for row in range(sz):`,
+          `            w = max(1, int((row + 1) * sz / sz))`,
+          `            _tft.fill_rect(x + (sz - w) // 2, y + row, w, 1, col)`,
+          `    else:`,
+          `        pat = _SPRITE_PATTERNS.get(sh, _SPRITE_PATTERNS["ROCKET"])`,
+          `        cell = max(1, sz // 8)`,
+          `        for ry, row in enumerate(pat):`,
+          `            for rx, ch in enumerate(row):`,
+          `                if ch == "1": _tft.fill_rect(x + rx * cell, y + ry * cell, cell, cell, col)`,
+          `def _tft_sprite_erase(s):`,
+          `    if not _tft or not s: return`,
+          `    sz = max(4, int(s["sz"]))`,
+          `    if _tft_bg_restore_rect(int(s["x"]), int(s["y"]), sz, sz): return`,
+          `    if int(s["bg"]) < 0:`,
+          `        _tft_sprite_draw(s, _tft_bg_col)`,
+          `    else:`,
+          `        _tft.fill_rect(int(s["x"]), int(s["y"]), sz, sz, int(s["bg"]))`,
+          `def _tft_sprite_set(sid, shape, x, y, sz, col, bg):`,
+          `    sid = int(sid); x, y, sz = int(x), int(y), max(4, int(sz))`,
+          `    py = (_tft.h - y - sz) if _tft else y`,
+          `    old = _tft_sprites.get(sid)`,
+          `    if old: _tft_sprite_erase(old)`,
+          `    s = {"id": sid, "shape": str(shape), "x": x, "y": py, "sz": sz, "col": int(col), "bg": int(bg), "vis": True}`,
+          `    _tft_sprites[sid] = s`,
+          `    _tft_sprite_draw(s)`,
+          `def _tft_sprite_move(sid, dx, dy):`,
+          `    s = _tft_sprites.get(int(sid))`,
+          `    if not s or not s["vis"] or not _tft: return`,
+          `    ox, oy = int(s["x"]), int(s["y"])`,
+          `    nx, ny = int(ox + dx), int(oy - dy)`,
+          `    if nx == ox and ny == oy: return`,
+          `    s["x"] = nx; s["y"] = ny`,
+          `    sz = max(4, int(s["sz"]))`,
+          `    if s["shape"] == "CUSTOM" and int(s.get("id", 1)) in _CUSTOM_SPRITES:`,
+          `        sid_i = int(s.get("id", 1))`,
+          `        if sid_i not in _CUSTOM_CACHE:`,
+          `            import ubinascii`,
+          `            csz, b64 = _CUSTOM_SPRITES[sid_i]`,
+          `            _CUSTOM_CACHE[sid_i] = (csz, ubinascii.a2b_base64(b64))`,
+          `        csz, raw = _CUSTOM_CACHE[sid_i]`,
+          `        ux0 = max(0, min(ox, nx)); uy0 = max(0, min(oy, ny))`,
+          `        ux1 = min(_tft.w, max(ox + sz, nx + sz)); uy1 = min(_tft.h, max(oy + sz, ny + sz))`,
+          `        uw = ux1 - ux0`,
+          `        if uw > 0 and uy1 > uy0:`,
+          `            bg_c = _tft_bg_col if int(s["bg"]) < 0 else int(s["bg"])`,
+          `            bg_px = bytes([(bg_c >> 8) & 0xFF, bg_c & 0xFF])`,
+          `            row_stride = _tft.w * 2`,
+          `            rb = bytearray(uw * 2)`,
+          `            _tft._win(ux0, uy0, ux1 - 1, uy1 - 1)`,
+          `            _tft.cs.value(0); _tft.dc.value(1)`,
+          `            for py in range(uy0, uy1):`,
+          `                if _tft_bg_file:`,
+          `                    try: _tft_bg_file.seek(py * row_stride + ux0 * 2); _tft_bg_file.readinto(rb)`,
+          `                    except Exception: rb[:] = bg_px * uw`,
+          `                else:`,
+          `                    rb[:] = bg_px * uw`,
+          `                if ny <= py < ny + sz:`,
+          `                    sy = ((py - ny) * csz) // sz`,
+          `                    row_off = sy * csz * 2`,
+          `                    sx0 = max(ux0, nx); sx1 = min(ux1, nx + sz)`,
+          `                    for px in range(sx0, sx1):`,
+          `                        p = row_off + (((px - nx) * csz) // sz) * 2`,
+          `                        hi, lo = raw[p], raw[p + 1]`,
+          `                        if not (hi == 0 and lo == 1):`,
+          `                            di = (px - ux0) * 2`,
+          `                            rb[di] = hi; rb[di + 1] = lo`,
+          `                _tft.spi.write(rb)`,
+          `            _tft.cs.value(1)`,
+          `            return`,
+          `    s["x"] = ox; s["y"] = oy; _tft_sprite_erase(s)`,
+          `    s["x"] = nx; s["y"] = ny; _tft_sprite_draw(s)`,
+          `def _tft_sprite_hide(sid):`,
+          `    s = _tft_sprites.get(int(sid))`,
+          `    if not s or not s["vis"]: return`,
+          `    _tft_sprite_erase(s); s["vis"] = False`,
+          `def _tft_sprite_hit(a, b):`,
+          `    sa, sb = _tft_sprites.get(int(a)), _tft_sprites.get(int(b))`,
+          `    if not sa or not sb or not sa["vis"] or not sb["vis"]: return False`,
+          `    return (sa["x"] < sb["x"] + sb["sz"] and sa["x"] + sa["sz"] > sb["x"] and sa["y"] < sb["y"] + sb["sz"] and sa["y"] + sa["sz"] > sb["y"])`,
           `def _tft_fill(col):`,
-          `    if _tft: _tft.fill(int(col))`,
+          `    global _tft_bg_col, _tft_bg_path, _tft_bg_file`,
+          `    _tft_bg_col = int(col)`,
+          `    if _tft_bg_file:`,
+          `        try: _tft_bg_file.close()`,
+          `        except: pass`,
+          `    _tft_bg_path = None; _tft_bg_file = None`,
+          `    _tft_sprites.clear()`,
+          `    if _tft: _tft.fill(_tft_bg_col)`,
           `def _tft_text(txt, x, y, col=0xFFFF, bg=0x0000, scale=2):`,
           `    if _tft: _tft.text(txt, x, y, int(col), int(bg), int(scale))`,
           `def _tft_rect(x, y, w, h, col, fill=True):`,
@@ -5965,7 +6817,7 @@ ${scriptClose}`;
       detectedBoardType = suggestedBoard;
       if (swBtn) {
         if (suggestedBoard) {
-          const names = { esp32s3: "ESP32-S3 N16R8 CAM", esp32s3zero: "ESP32-S3-Zero", esp32: "Freenove_ESP32_WROOM", esp32devkitc: "ESP32-DevKitC-32D" };
+          const names = { esp32s3: "ESP32-S3 N16R8 CAM", esp32s3zero: "ESP32-S3-Zero", ts_esp32s3: "TENSTAR TS-ESP32-S3", esp32: "Freenove_ESP32_WROOM", esp32devkitc: "ESP32-DevKitC-32D" };
           swBtn.textContent = `✅ 「${names[suggestedBoard] || suggestedBoard}」に切り替える`;
           swBtn.classList.remove('hidden');
         } else {
@@ -5990,7 +6842,7 @@ ${scriptClose}`;
     function applyAutoDetectedBoard(actual, detail = "") {
       const sel = document.getElementById('boardSelect');
       if (!sel || !actual) return;
-      const names = { esp32s3: "ESP32-S3 N16R8 CAM", esp32s3zero: "ESP32-S3-Zero", esp32: "Freenove_ESP32_WROOM", esp32devkitc: "ESP32-DevKitC-32D" };
+      const names = { esp32s3: "ESP32-S3 N16R8 CAM", esp32s3zero: "ESP32-S3-Zero", ts_esp32s3: "TENSTAR TS-ESP32-S3", esp32: "Freenove_ESP32_WROOM", esp32devkitc: "ESP32-DevKitC-32D" };
       const prev = sel.value;
       const pinSel = document.getElementById('pinoutBoardSelect');
       if (prev !== actual) {
@@ -6009,13 +6861,15 @@ ${scriptClose}`;
         if (usbVid === 0x1A86) return 'esp32';
         return currentSelected === 'esp32devkitc' ? 'esp32devkitc' : 'esp32';
       };
-      const m = text.match(/__BD__:([^\r\n|]+)\|F:(\d+)/);
+      const m = text.match(/__BD__:([^\r\n|]+)\|F:(\d+)(\|TS:1)?/);
       if (m) {
         const mach = m[1];
         const flashBytes = parseInt(m[2], 10) || 0;
+        const hasTsSensors = Boolean(m[3]);
         const flashMb = Math.round(flashBytes / (1024 * 1024));
         if (/ESP32S3|ESP32-S3/i.test(mach)) {
           if (flashBytes > 0 && flashBytes <= 4 * 1024 * 1024) {
+            if (hasTsSensors) return { board: 'ts_esp32s3', detail: `TS-ESP32-S3 / Flash ${flashMb}MB / I2C検出` };
             return { board: 'esp32s3zero', detail: `ESP32-S3 / Flash ${flashMb}MB` };
           }
           return { board: 'esp32s3', detail: `ESP32-S3 / Flash ${flashMb || 16}MB` };
@@ -6027,7 +6881,8 @@ ${scriptClose}`;
         }
       }
       if (/ESP32S3|ESP32-S3/i.test(text)) {
-        return { board: currentSelected === 'esp32s3zero' ? 'esp32s3zero' : 'esp32s3', detail: 'ESP32-S3 バナー検出' };
+        const b = (currentSelected === 'esp32s3zero' || currentSelected === 'ts_esp32s3') ? currentSelected : 'esp32s3';
+        return { board: b, detail: 'ESP32-S3 バナー検出' };
       }
       if (/module with ESP32\b/i.test(text) && !/ESP32S|ESP32C|ESP32H/i.test(text)) {
         return { board: pickClassicEsp32(), detail: 'ESP32 バナー検出' };
@@ -6088,10 +6943,10 @@ ${scriptClose}`;
 
         if (isConnected && serialRxAccum.includes(">>>")) {
           serialRxAccum = "";
-          await writeRawSerial('import os,esp;print("__BD__:"+os.uname().machine+"|F:"+str(esp.flash_size()))\r\n');
+          await writeRawSerial('import os,esp;f=esp.flash_size();t="";exec("try:\\n import time\\n from machine import Pin,SoftI2C\\n Pin(21,Pin.OUT).value(1)\\n time.sleep_ms(15)\\n d=SoftI2C(scl=Pin(41),sda=Pin(42),freq=400000).scan()\\n if any(a in d for a in (0x6B,0x6A,0x77,0x76)):t=\\"|TS:1\\"\\nexcept:pass") if f<=4194304 else None;print("__BD__:"+os.uname().machine+"|F:"+str(f)+t)\r\n');
           const tProbe = Date.now();
           while (isConnected && Date.now() - tProbe < 1200) {
-            if (/__BD__:[^\r\n|]+\|F:\d+/.test(serialRxAccum)) {
+            if (/__BD__:[^\r\n|]+\|F:\d+(?:\|TS:1)?/.test(serialRxAccum)) {
               const res = parseBoardProbeText(serialRxAccum, document.getElementById('boardSelect')?.value || 'esp32s3', usbVid);
               if (res) {
                 lastMismatchAlertedKey = `${res.board}->auto`;
@@ -6461,6 +7316,23 @@ ${scriptClose}`;
             ? Math.round((raw / 4095 * 100) * 10) / 10
             : Math.round((15 + raw / 4095 * 25) * 10) / 10;
         }
+        case 'esp_bmp280_read': {
+          const raw = getSimSensorRaw('bmp280');
+          const k = b.getFieldValue('KIND');
+          if (k === 'PRESS') return Math.round((960 + raw / 4095 * 90) * 10) / 10;
+          if (k === 'ALT') return Math.round(((1013.25 - (960 + raw / 4095 * 90)) * 8.43) * 10) / 10;
+          return Math.round((10 + raw / 4095 * 30) * 10) / 10;
+        }
+        case 'esp_qmi8658_read': {
+          const raw = getSimSensorRaw('qmi8658');
+          const ax = b.getFieldValue('AXIS');
+          if (ax === 'TEMP') return Math.round((18 + raw / 4095 * 20) * 10) / 10;
+          if (ax === 'AX' || ax === 'AY') return Math.round(((raw - 2048) / 2048 * 2) * 100) / 100;
+          if (ax === 'AZ') return Math.round((1.0 - Math.abs(raw - 2048) / 4095) * 100) / 100;
+          return Math.round(((raw - 2048) / 2048 * 250) * 10) / 10;
+        }
+        case 'esp_ec11_value': return simEc11Count;
+        case 'esp_ec11_button': return Boolean(simEc11Btns[b.getFieldValue('BTN') || 'PSH']);
         case 'esp_wlan_connected': return Boolean(simVars['_wlan_ok']);
         case 'esp_wlan_ip': return simVars['_wlan_ip'] || '0.0.0.0';
         case 'esp_http_server_has_req': return false;
@@ -6474,6 +7346,7 @@ ${scriptClose}`;
         case 'esp_wifi_ip': return simVars['_ble_name'] || "ESP32-Robot";
         case 'esp_web_get_key': return simVars['_web_' + b.getFieldValue('KEY')] ?? "";
         case 'esp_boot_pressed': return simBootPressed;
+        case 'esp_tft_sprite_hit': return hitSimTftSprite(b.getFieldValue('ID_A'), b.getFieldValue('ID_B'));
         case 'esp_timer_get': return Math.round((Date.now() - simStartTime) / 10) / 100;
         case 'esp_map': {
           const x = Number(evalSimExpr(b.getInputTargetBlock('VAL')));
@@ -6989,13 +7862,16 @@ ${scriptClose}`;
             updateSimContServo('--', 'STOP', 0);
       updateSimMagnet('--', false);
       clearSimLcd();
+      clearSimOled();
             appendSerialLog(`[SIM] LCD 画面クリア`, "text-cyan-300");
             break;
           }
           case 'esp_tft_init': {
             const rot = String(b.getFieldValue('ROT') || '1');
-            initSimTft(rot);
-            appendSerialLog(`[SIM] 📺 TFT(ST7789) 初期化 SCL:${b.getFieldValue('SCL')} SDA:${b.getFieldValue('SDA')} RES:${b.getFieldValue('RES')} DC:${b.getFieldValue('DC')} CS:${b.getFieldValue('CS')}`, "text-cyan-300");
+            const panel = String(b.getFieldValue('PANEL') || '320x240');
+            const is114 = (panel === '240x135');
+            initSimTft(rot, is114);
+            appendSerialLog(`[SIM] 📺 TFT(ST7789 ${is114 ? '1.14" 240×135' : '2.0" 320×240'}) 初期化 SCL:${b.getFieldValue('SCL')} SDA:${b.getFieldValue('SDA')} RES:${b.getFieldValue('RES')} DC:${b.getFieldValue('DC')} CS:${b.getFieldValue('CS')}`, "text-cyan-300");
             break;
           }
           case 'esp_tft_fill': {
@@ -7033,6 +7909,57 @@ ${scriptClose}`;
             const x2 = Number(evalSimExpr(b.getInputTargetBlock('X2'))) || 0;
             const y2 = Number(evalSimExpr(b.getInputTargetBlock('Y2'))) || 0;
             drawSimTftLine(x1, y1, x2, y2, b.getFieldValue('COLOR') || '0x07E0');
+            break;
+          }
+          case 'esp_tft_sprite_set': {
+            const id = Number(b.getFieldValue('ID')) || 1;
+            const shape = String(b.getFieldValue('SHAPE') || 'CIRCLE');
+            const x = Number(evalSimExpr(b.getInputTargetBlock('X'))) || 0;
+            const y = Number(evalSimExpr(b.getInputTargetBlock('Y'))) || 0;
+            const sz = Number(evalSimExpr(b.getInputTargetBlock('SIZE'))) || 24;
+            setSimTftSprite(id, shape, x, y, sz, b.getFieldValue('COLOR') || '0xFFE0', b.getFieldValue('BG') ?? '-1');
+            break;
+          }
+          case 'esp_tft_sprite_move': {
+            const id = Number(b.getFieldValue('ID')) || 1;
+            const dx = Number(evalSimExpr(b.getInputTargetBlock('DX'))) || 0;
+            const dy = Number(evalSimExpr(b.getInputTargetBlock('DY'))) || 0;
+            moveSimTftSprite(id, dx, dy);
+            break;
+          }
+          case 'esp_tft_sprite_hide': {
+            const id = Number(b.getFieldValue('ID')) || 1;
+            hideSimTftSprite(id);
+            break;
+          }
+          case 'esp_oled_init': {
+            initSimOled(String(b.getFieldValue('DRV') || 'SH1106'));
+            appendSerialLog(`[SIM] 📟 OLED(${b.getFieldValue('DRV')}) 初期化 SDA:${b.getFieldValue('SDA')} SCL:${b.getFieldValue('SCL')}`, "text-cyan-300");
+            break;
+          }
+          case 'esp_oled_print': {
+            const txt = String(evalSimExpr(b.getInputTargetBlock('TEXT')) ?? '');
+            const x = Number(evalSimExpr(b.getInputTargetBlock('X'))) || 0;
+            const y = Number(evalSimExpr(b.getInputTargetBlock('Y'))) || 0;
+            drawSimOledText(txt, x, y);
+            break;
+          }
+          case 'esp_oled_clear': {
+            clearSimOled();
+            break;
+          }
+          case 'esp_ec11_init': {
+            appendSerialLog(`[SIM] 🎛️ EC11 初期化 TRA:${b.getFieldValue('TRA')} TRB:${b.getFieldValue('TRB')} PSH:${b.getFieldValue('PSH')}`, "text-cyan-300");
+            break;
+          }
+          case 'esp_ec11_reset': {
+            simEc11Count = Math.round(Number(evalSimExpr(b.getInputTargetBlock('VAL'))) || 0);
+            const el = document.getElementById('simEc11ValText');
+            if (el) el.textContent = String(simEc11Count);
+            break;
+          }
+          case 'esp_tft_bg_image': {
+            drawSimTftBgImage(b.getFieldValue('FIT') || 'AUTO');
             break;
           }
           case 'procedures_callnoreturn': {
@@ -7294,6 +8221,12 @@ ${scriptClose}`;
         txtEl.textContent = `${Math.min(100, Math.round(raw / 2320 * 100))}%`;
       } else if (kind === 'touch' && txtEl) {
         txtEl.textContent = `${Math.round(raw / 4095 * 100)}%`;
+      } else if (kind === 'bmp280' && txtEl) {
+        const p = (960 + raw / 4095 * 90).toFixed(0);
+        txtEl.textContent = `${p}hPa`;
+      } else if (kind === 'qmi8658' && txtEl) {
+        const g = ((raw - 2048) / 2048 * 2).toFixed(2);
+        txtEl.textContent = `${g}g`;
       } else {
         const btn = document.getElementById(`simSensorBoolBtn${idx}`);
         const desc = document.getElementById(`simSensorBoolDesc${idx}`);
@@ -7328,7 +8261,54 @@ ${scriptClose}`;
       sel.value = vStr;
     }
 
+    function syncSimPinDropdownsToBoard() {
+      const pinOpts = getBoardPinOptions()
+        .slice()
+        .sort((a, b) => Number(a[1]) - Number(b[1]));
+      const adcOpts = getBoardAdcOptions()
+        .slice()
+        .sort((a, b) => Number(a[1]) - Number(b[1]));
+      const validPinSet = new Set(pinOpts.map(o => String(o[1])));
+      const validAdcSet = new Set(adcOpts.map(o => String(o[1])));
+
+      const populateSelect = (selId, opts, validSet, fallbackList, idx) => {
+        const sel = document.getElementById(selId);
+        if (!sel || opts.length === 0) return;
+        const prev = String(sel.value || '');
+        sel.innerHTML = '';
+        for (const [label, val] of opts) {
+          const vStr = String(val);
+          const opt = document.createElement('option');
+          opt.value = vStr;
+          opt.textContent = `GP${vStr}`;
+          opt.title = label;
+          sel.appendChild(opt);
+        }
+        if (validSet.has(prev)) {
+          sel.value = prev;
+        } else {
+          const fb = fallbackList[idx];
+          if (fb && validSet.has(fb)) sel.value = fb;
+          else sel.value = String(opts[Math.min(idx, opts.length - 1)][1]);
+        }
+      };
+
+      const lockDefaults = ['4', '5', '12', '13'];
+      const pushDefaults = ['0', '14', '15', '18'];
+      const board = document.getElementById('boardSelect')?.value || 'esp32s3';
+      const adcDefaults = isClassicEsp32(board) ? ['32', '33'] : ['1', '2'];
+
+      for (let i = 0; i < 4; i++) {
+        populateSelect(`simLockPin${i}`, pinOpts, validPinSet, lockDefaults, i);
+        populateSelect(`simPushPin${i}`, pinOpts, validPinSet, pushDefaults, i);
+      }
+      for (let i = 0; i < 2; i++) {
+        populateSelect(`simAnalogPin${i}`, adcOpts, validAdcSet, adcDefaults, i);
+      }
+    }
+
     function syncSimAllFromWorkspace() {
+      syncSimPinDropdownsToBoard();
       if (typeof workspace === 'undefined' || !workspace) return;
       const blocks = workspace.getAllBlocks(false);
       const digReadPins = [];
@@ -7342,6 +8322,8 @@ ${scriptClose}`;
         esp_cds_light_read: 'cds',
         esp_tmp36_read: 'tmp36',
         esp_dht_read: 'dht',
+        esp_bmp280_read: 'bmp280',
+        esp_qmi8658_read: 'qmi8658',
         esp_water_sensor_read: 'water',
         esp_touch_read: 'touch',
         esp_pir_motion: 'pir',
@@ -7560,15 +8542,783 @@ ${scriptClose}`;
     }
 
     let simTftTextMeta = {};
+    let simTftSprites = {};
+    // --- 自作ドット絵スプライト（最大32×32） ---
+    let customSprites = {};
+    const SP_SWATCHES = ['#ff2e4c','#ff8c00','#ffe600','#00e676','#00e5ff','#2979ff','#aa00ff','#ff6ec7','#ffffff','#000000'];
+    const spriteEditorState = { id: '1', size: 16, pixels: [], color: '#ffe600', tool: 'pen', drawing: false, bound: false };
 
-    function initSimTft(rot) {
+    function hexToRgb565Int(hex) {
+      if (!hex || typeof hex !== 'string' || !hex.startsWith('#') || hex.length < 7) return 0xFFFF;
+      const r = parseInt(hex.slice(1, 3), 16) || 0;
+      const g = parseInt(hex.slice(3, 5), 16) || 0;
+      const b = parseInt(hex.slice(5, 7), 16) || 0;
+      return (((r >> 3) & 0x1F) << 11) | (((g >> 2) & 0x3F) << 5) | ((b >> 3) & 0x1F);
+    }
+
+    function buildCustomSpritesPyDict() {
+      const entries = [];
+      for (const id of Object.keys(customSprites)) {
+        const sp = customSprites[id];
+        if (!sp || !Array.isArray(sp.pixels)) continue;
+        const sz = Math.max(4, Math.min(32, Number(sp.size) || 16));
+        const buf = new Uint8Array(sz * sz * 2);
+        let any = false;
+        for (let i = 0; i < sz * sz; i++) {
+          const c = sp.pixels[i];
+          let v = 0x0001;
+          if (c) {
+            any = true;
+            v = hexToRgb565Int(c);
+            if (v === 0x0001) v = 0x0000;
+          }
+          buf[i * 2] = (v >> 8) & 0xFF;
+          buf[i * 2 + 1] = v & 0xFF;
+        }
+        if (!any) continue;
+        let bin = "";
+        for (let j = 0; j < buf.length; j++) bin += String.fromCharCode(buf[j]);
+        entries.push(`${Number(id)}: (${sz}, "${btoa(bin)}")`);
+      }
+      return `{${entries.join(', ')}}`;
+    }
+
+    function openSpriteEditorModal() {
+      const sw = document.getElementById('spEditSwatches');
+      if (sw && sw.childElementCount === 0) {
+        SP_SWATCHES.forEach(c => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.style.backgroundColor = c;
+          b.className = 'w-7 h-7 rounded border border-slate-400 cursor-pointer hover:scale-105 transition';
+          b.title = c;
+          b.onclick = () => {
+            spriteEditorState.color = c;
+            const ci = document.getElementById('spEditColorInput');
+            if (ci) ci.value = c;
+            setSpriteEditorTool('pen');
+          };
+          sw.appendChild(b);
+        });
+      }
+      if (!spriteEditorState.bound) {
+        spriteEditorState.bound = true;
+        const ec = document.getElementById('spEditCanvas');
+        if (ec) {
+          const paintAt = (e) => {
+            const rect = ec.getBoundingClientRect();
+            const pt = e.touches ? e.touches[0] : e;
+            const gx = Math.floor((pt.clientX - rect.left) / rect.width * spriteEditorState.size);
+            const gy = Math.floor((pt.clientY - rect.top) / rect.height * spriteEditorState.size);
+            if (gx < 0 || gy < 0 || gx >= spriteEditorState.size || gy >= spriteEditorState.size) return;
+            spriteEditorState.pixels[gy * spriteEditorState.size + gx] = (spriteEditorState.tool === 'erase') ? '' : spriteEditorState.color;
+            renderSpriteEditor();
+          };
+          ec.addEventListener('mousedown', (e) => { spriteEditorState.drawing = true; paintAt(e); });
+          ec.addEventListener('mousemove', (e) => { if (spriteEditorState.drawing) paintAt(e); });
+          window.addEventListener('mouseup', () => { spriteEditorState.drawing = false; });
+          ec.addEventListener('touchstart', (e) => { spriteEditorState.drawing = true; paintAt(e); if (e.cancelable) e.preventDefault(); }, { passive: false });
+          ec.addEventListener('touchmove', (e) => { if (spriteEditorState.drawing) paintAt(e); if (e.cancelable) e.preventDefault(); }, { passive: false });
+          window.addEventListener('touchend', () => { spriteEditorState.drawing = false; });
+        }
+      }
+      loadSpriteEditorSlot(document.getElementById('spEditIdSelect')?.value || '1');
+      openModal('spriteEditorModal');
+    }
+
+    function loadSpriteEditorSlot(id) {
+      spriteEditorState.id = String(id);
+      const saved = customSprites[spriteEditorState.id];
+      const sz = saved ? (Number(saved.size) || 16) : (Number(document.getElementById('spEditSizeSelect')?.value) || 16);
+      spriteEditorState.size = sz;
+      const szSel = document.getElementById('spEditSizeSelect');
+      if (szSel) szSel.value = String(sz);
+      spriteEditorState.pixels = (saved && Array.isArray(saved.pixels) && saved.pixels.length === sz * sz)
+        ? saved.pixels.slice()
+        : new Array(sz * sz).fill('');
+      renderSpriteEditor();
+    }
+
+    function onSpriteEditorIdChange() {
+      loadSpriteEditorSlot(document.getElementById('spEditIdSelect')?.value || '1');
+    }
+
+    function onSpriteEditorSizeChange() {
+      const nextSz = Number(document.getElementById('spEditSizeSelect')?.value) || 16;
+      spriteEditorState.size = nextSz;
+      spriteEditorState.pixels = new Array(nextSz * nextSz).fill('');
+      renderSpriteEditor();
+    }
+
+    function setSpriteEditorTool(tool) {
+      spriteEditorState.tool = tool;
+      const pBtn = document.getElementById('spToolPenBtn');
+      const eBtn = document.getElementById('spToolEraseBtn');
+      if (pBtn) pBtn.className = tool === 'pen' ? 'px-2.5 py-1 rounded-lg bg-cyan-600 text-white text-xs font-bold cursor-pointer' : 'px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer';
+      if (eBtn) eBtn.className = tool === 'erase' ? 'px-2.5 py-1 rounded-lg bg-amber-500 text-slate-900 text-xs font-bold cursor-pointer' : 'px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer';
+    }
+
+    function clearSpriteEditorGrid() {
+      spriteEditorState.pixels = new Array(spriteEditorState.size * spriteEditorState.size).fill('');
+      renderSpriteEditor();
+    }
+
+    function renderSpriteEditor() {
+      const ec = document.getElementById('spEditCanvas');
+      const pc = document.getElementById('spEditPreviewCanvas');
+      if (!ec) return;
+      const ctx = ec.getContext('2d');
+      const sz = spriteEditorState.size;
+      const cell = ec.width / sz;
+      for (let y = 0; y < sz; y++) {
+        for (let x = 0; x < sz; x++) {
+          ctx.fillStyle = ((x + y) % 2 === 0) ? '#334155' : '#1e293b';
+          ctx.fillRect(x * cell, y * cell, cell, cell);
+          const c = spriteEditorState.pixels[y * sz + x];
+          if (c) {
+            ctx.fillStyle = c;
+            ctx.fillRect(x * cell, y * cell, cell, cell);
+          }
+          ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x * cell, y * cell, cell, cell);
+        }
+      }
+      if (pc) {
+        const pctx = pc.getContext('2d');
+        pctx.fillStyle = '#000000';
+        pctx.fillRect(0, 0, pc.width, pc.height);
+        const pcell = pc.width / sz;
+        for (let y = 0; y < sz; y++) {
+          for (let x = 0; x < sz; x++) {
+            const c = spriteEditorState.pixels[y * sz + x];
+            if (c) { pctx.fillStyle = c; pctx.fillRect(x * pcell, y * pcell, pcell, pcell); }
+          }
+        }
+      }
+    }
+
+    function importImageToSpriteEditor(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const sz = 32;
+          spriteEditorState.size = sz;
+          const szSel = document.getElementById('spEditSizeSelect');
+          if (szSel) szSel.value = String(sz);
+          const off = document.createElement('canvas');
+          off.width = sz;
+          off.height = sz;
+          const octx = off.getContext('2d');
+          octx.clearRect(0, 0, sz, sz);
+          const sc = Math.min(sz / img.width, sz / img.height);
+          const dw = Math.max(1, Math.round(img.width * sc));
+          const dh = Math.max(1, Math.round(img.height * sc));
+          const dx = Math.round((sz - dw) / 2);
+          const dy = Math.round((sz - dh) / 2);
+          octx.imageSmoothingEnabled = true;
+          octx.drawImage(img, dx, dy, dw, dh);
+          const data = octx.getImageData(0, 0, sz, sz).data;
+          const pixels = new Array(sz * sz).fill('');
+          const toHex = (n) => n.toString(16).padStart(2, '0');
+          for (let i = 0; i < sz * sz; i++) {
+            const a = data[i * 4 + 3];
+            if (a < 128) continue;
+            pixels[i] = '#' + toHex(data[i * 4]) + toHex(data[i * 4 + 1]) + toHex(data[i * 4 + 2]);
+          }
+          spriteEditorState.pixels = pixels;
+          renderSpriteEditor();
+          appendSerialLog(`🖼️ 画像「${file.name}」を ${sz}×${sz} ドット絵に変換しました（ペン・消しゴムで微調整できます）`, 'text-cyan-300');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveSpriteEditorCurrent() {
+      customSprites[spriteEditorState.id] = {
+        size: spriteEditorState.size,
+        pixels: spriteEditorState.pixels.slice()
+      };
+      updateCodeDisplay();
+      appendSerialLog(`✅ スプライト No.${spriteEditorState.id} (${spriteEditorState.size}×${spriteEditorState.size}) のドット絵を保存しました`, 'text-emerald-400');
+      closeModal('spriteEditorModal');
+    }
+
+    const SIM_SPRITE_PATTERNS = {
+      ROCKET: ["00010000","00111000","00111000","01101100","01111100","11111110","10101010","00101000"],
+      INVADER: ["00100100","00011000","00111100","01101110","11111111","10111101","10100101","00011000"]
+    };
+
+    function drawSimTftSpriteShape(ctx, s) {
+      const sz = Math.max(4, Math.round(s.sz));
+      const x = Math.round(s.x), y = Math.round(s.y);
+      ctx.fillStyle = rgb565ToCss(s.col);
+      if (s.shape === 'CUSTOM' && customSprites[String(s.id || 1)]) {
+        const sp = customSprites[String(s.id || 1)];
+        const csz = Number(sp.size) || 16;
+        const pix = sp.pixels || [];
+        for (let ry = 0; ry < csz; ry++) {
+          for (let rx = 0; rx < csz; rx++) {
+            const c = pix[ry * csz + rx];
+            if (!c) continue;
+            const x0 = x + Math.floor(rx * sz / csz);
+            const x1 = x + Math.floor((rx + 1) * sz / csz);
+            const y0 = y + Math.floor(ry * sz / csz);
+            const y1 = y + Math.floor((ry + 1) * sz / csz);
+            ctx.fillStyle = c;
+            ctx.fillRect(x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0));
+          }
+        }
+        return;
+      }
+      if (s.shape === 'CIRCLE') {
+        const r = Math.max(1, sz / 2);
+        ctx.beginPath();
+        ctx.arc(x + r, y + r, r, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (s.shape === 'RECT') {
+        ctx.fillRect(x, y, sz, sz);
+      } else if (s.shape === 'TRI') {
+        ctx.beginPath();
+        ctx.moveTo(x + sz / 2, y);
+        ctx.lineTo(x, y + sz);
+        ctx.lineTo(x + sz, y + sz);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        const pat = SIM_SPRITE_PATTERNS[s.shape] || SIM_SPRITE_PATTERNS.ROCKET;
+        const cell = Math.max(1, Math.floor(sz / 8));
+        for (let ry = 0; ry < pat.length; ry++) {
+          for (let rx = 0; rx < pat[ry].length; rx++) {
+            if (pat[ry][rx] === '1') ctx.fillRect(x + rx * cell, y + ry * cell, cell, cell);
+          }
+        }
+      }
+    }
+
+    function captureSimTftSpriteBg(ctx, s) {
+      if (String(s.bg) !== '-1') { s.savedBg = null; return; }
+      try {
+        const sz = Math.max(4, Math.round(s.sz));
+        const x = Math.round(s.x), y = Math.round(s.y);
+        s.savedBg = ctx.getImageData(x, y, sz, sz);
+      } catch (e) {
+        s.savedBg = null;
+      }
+    }
+
+    let simTftBgCanvas = null;
+    let simTftBgActive = false;
+    let simTftBgRgb565 = null;
+    let simTftBgSourceImg = null;
+    let simTftBgSourceName = '';
+    let simTftBgFitMode = 'AUTO';
+
+    function renderSimTftBgFromSource(img, fitMode = 'AUTO') {
+      if (!img || !img.width || !img.height) return { modeUsed: 'NONE' };
+      const _bgBoard = document.getElementById('boardSelect')?.value || 'esp32s3';
+      const targetW = (_bgBoard === 'ts_esp32s3') ? 240 : 320;
+      const targetH = (_bgBoard === 'ts_esp32s3') ? 135 : 240;
+      const off = document.createElement('canvas');
+      off.width = targetW;
+      off.height = targetH;
+      const octx = off.getContext('2d');
+      octx.fillStyle = '#000000';
+      octx.fillRect(0, 0, targetW, targetH);
+
+      const iw = img.width, ih = img.height;
+      const srcRatio = iw / ih;
+      const dstRatio = targetW / targetH;
+      const ratioDiff = Math.abs(srcRatio - dstRatio) / dstRatio;
+      let modeUsed = fitMode;
+      if (fitMode === 'AUTO') {
+        if (iw === targetW && ih === targetH) modeUsed = 'EXACT';
+        else if (ratioDiff <= 0.25) modeUsed = 'STRETCH';
+        else modeUsed = 'COVER';
+      }
+
+      if (modeUsed === 'EXACT' || modeUsed === 'STRETCH') {
+        octx.drawImage(img, 0, 0, iw, ih, 0, 0, targetW, targetH);
+      } else if (modeUsed === 'CONTAIN') {
+        const scale = Math.min(targetW / iw, targetH / ih);
+        const dw = Math.round(iw * scale);
+        const dh = Math.round(ih * scale);
+        const dx = Math.round((targetW - dw) / 2);
+        const dy = Math.round((targetH - dh) / 2);
+        octx.drawImage(img, 0, 0, iw, ih, dx, dy, dw, dh);
+      } else {
+        const scale = Math.max(targetW / iw, targetH / ih);
+        const sw = targetW / scale;
+        const sh = targetH / scale;
+        const sx = (iw - sw) / 2;
+        const sy = (ih - sh) / 2;
+        octx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+      }
+
+      simTftBgCanvas = off;
+      simTftBgFitMode = fitMode;
+      try {
+        const px = octx.getImageData(0, 0, targetW, targetH).data;
+        const buf = new Uint8Array(targetW * targetH * 2);
+        for (let i = 0, j = 0; i < px.length; i += 4, j += 2) {
+          const r = (px[i] >> 3) & 0x1F;
+          const g = (px[i + 1] >> 2) & 0x3F;
+          const b = (px[i + 2] >> 3) & 0x1F;
+          const rgb565 = (r << 11) | (g << 5) | b;
+          buf[j] = (rgb565 >> 8) & 0xFF;
+          buf[j + 1] = rgb565 & 0xFF;
+        }
+        simTftBgRgb565 = buf;
+      } catch (e) {
+        simTftBgRgb565 = null;
+      }
+      return { modeUsed, iw, ih, targetW, targetH };
+    }
+
+    function loadSimTftBgFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          simTftBgSourceImg = img;
+          simTftBgSourceName = file.name || 'image.jpg';
+          const info = renderSimTftBgFromSource(img, 'AUTO');
+          document.getElementById('simTftBgClearBtn')?.classList.remove('hidden');
+          document.getElementById('simTftBgUploadBtn')?.classList.remove('hidden');
+          drawSimTftBgImage('AUTO');
+          const modeLabel = { EXACT: 'そのまま', STRETCH: '自動フィット', COVER: '中央トリム', CONTAIN: '全体表示' }[info.modeUsed] || info.modeUsed;
+          appendSerialLog(`[SIM] 🖼️ 背景画像: ${simTftBgSourceName} (${info.iw}×${info.ih} → ${info.targetW}×${info.targetH} / ${modeLabel})`, "text-cyan-300");
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function drawSimTftBgImage(fitMode) {
+      const canvas = document.getElementById('simTftCanvas');
+      if (!canvas) return;
+      if (simTftBgSourceImg && fitMode && fitMode !== simTftBgFitMode) {
+        renderSimTftBgFromSource(simTftBgSourceImg, fitMode);
+      }
+      if (!simTftBgCanvas) {
+        appendSerialLog(`[SIM] ⚠ 背景画像が未選択です（「🖼️ 背景JPEG」から選択してください）`, "text-amber-300");
+        return;
+      }
+      simTftTextMeta = {};
+      simTftSprites = {};
+      simTftBgActive = true;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(simTftBgCanvas, 0, 0, canvas.width, canvas.height);
+    }
+
+    function clearSimTftBgImage() {
+      simTftBgCanvas = null;
+      simTftBgSourceImg = null;
+      simTftBgSourceName = '';
+      simTftBgFitMode = 'AUTO';
+      simTftBgActive = false;
+      simTftBgRgb565 = null;
+      document.getElementById('simTftBgClearBtn')?.classList.add('hidden');
+      document.getElementById('simTftBgUploadBtn')?.classList.add('hidden');
+      const inp = document.getElementById('simTftBgFileInput');
+      if (inp) inp.value = '';
+      fillSimTft('0x0000');
+      appendSerialLog(`[SIM] 🖼️ 背景画像を解除しました`, "text-slate-400");
+    }
+
+    // --- 背景画像メーカー（切り抜きツール） ---
+    const bgCropState = {
+      img: null,
+      name: 'bg',
+      outW: 240,
+      outH: 135,
+      scalePct: 100,
+      fx: 0, fy: 0, fw: 240, fh: 135,
+      drawX: 0, drawY: 0, drawW: 1, drawH: 1, dispScale: 1,
+      dragging: false, dragOffX: 0, dragOffY: 0,
+      bound: false
+    };
+
+    function openBgCropModal() {
+      const sel = document.getElementById('bgCropSizeSelect');
+      const board = document.getElementById('boardSelect')?.value || 'esp32s3';
+      if (sel) {
+        sel.value = (board === 'ts_esp32s3') ? '240x135' : '320x240';
+      }
+      onBgCropSizeChange();
+      if (!bgCropState.bound) {
+        bgCropState.bound = true;
+        const ec = document.getElementById('bgCropEditorCanvas');
+        if (ec) {
+          const getPos = (e) => {
+            const rect = ec.getBoundingClientRect();
+            const pt = e.touches ? e.touches[0] : e;
+            return { x: (pt.clientX - rect.left) * (ec.width / rect.width), y: (pt.clientY - rect.top) * (ec.height / rect.height) };
+          };
+          const onDown = (e) => {
+            if (!bgCropState.img) return;
+            const p = getPos(e);
+            const sx = bgCropState.drawX + bgCropState.fx * bgCropState.dispScale;
+            const sy = bgCropState.drawY + bgCropState.fy * bgCropState.dispScale;
+            const sw = bgCropState.fw * bgCropState.dispScale;
+            const sh = bgCropState.fh * bgCropState.dispScale;
+            if (p.x >= sx && p.x <= sx + sw && p.y >= sy && p.y <= sy + sh) {
+              bgCropState.dragging = true;
+              bgCropState.dragOffX = p.x - sx;
+              bgCropState.dragOffY = p.y - sy;
+              if (e.cancelable) e.preventDefault();
+            }
+          };
+          const onMove = (e) => {
+            if (!bgCropState.dragging || !bgCropState.img) return;
+            const p = getPos(e);
+            bgCropState.fx = (p.x - bgCropState.dragOffX - bgCropState.drawX) / bgCropState.dispScale;
+            bgCropState.fy = (p.y - bgCropState.dragOffY - bgCropState.drawY) / bgCropState.dispScale;
+            clampBgCropFrame();
+            renderBgCropEditor();
+            if (e.cancelable) e.preventDefault();
+          };
+          const onUp = () => { bgCropState.dragging = false; };
+          ec.addEventListener('mousedown', onDown);
+          window.addEventListener('mousemove', onMove);
+          window.addEventListener('mouseup', onUp);
+          ec.addEventListener('touchstart', onDown, { passive: false });
+          window.addEventListener('touchmove', onMove, { passive: false });
+          window.addEventListener('touchend', onUp);
+        }
+      }
+      openModal('bgCropModal');
+      renderBgCropEditor();
+    }
+
+    function onBgCropFileSelected(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          bgCropState.img = img;
+          bgCropState.name = (file.name || 'bg').replace(/\.[^.]+$/, '');
+          resetBgCropFrame();
+          renderBgCropEditor();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function onBgCropSizeChange() {
+      const val = document.getElementById('bgCropSizeSelect')?.value || '240x135';
+      const [w, h] = val.split('x').map(n => parseInt(n, 10) || 240);
+      bgCropState.outW = w;
+      bgCropState.outH = h;
+      const dim = document.getElementById('bgCropOutDimText');
+      if (dim) dim.textContent = `${w}×${h}`;
+      const pc = document.getElementById('bgCropPreviewCanvas');
+      if (pc) { pc.width = w; pc.height = h; }
+      resetBgCropFrame();
+      renderBgCropEditor();
+    }
+
+    function onBgCropScaleChange(v) {
+      const pct = Math.max(20, Math.min(100, Number(v) || 100));
+      bgCropState.scalePct = pct;
+      const txt = document.getElementById('bgCropScaleText');
+      if (txt) txt.textContent = `${pct}%`;
+      if (bgCropState.img) {
+        const cx = bgCropState.fx + bgCropState.fw / 2;
+        const cy = bgCropState.fy + bgCropState.fh / 2;
+        computeBgCropFrameSize();
+        bgCropState.fx = cx - bgCropState.fw / 2;
+        bgCropState.fy = cy - bgCropState.fh / 2;
+        clampBgCropFrame();
+        renderBgCropEditor();
+      }
+    }
+
+    function computeBgCropFrameSize() {
+      if (!bgCropState.img) return;
+      const iw = bgCropState.img.width, ih = bgCropState.img.height;
+      const ar = bgCropState.outW / bgCropState.outH;
+      let maxW = iw, maxH = iw / ar;
+      if (maxH > ih) { maxH = ih; maxW = ih * ar; }
+      const s = bgCropState.scalePct / 100;
+      bgCropState.fw = maxW * s;
+      bgCropState.fh = maxH * s;
+    }
+
+    function resetBgCropFrame() {
+      if (!bgCropState.img) return;
+      computeBgCropFrameSize();
+      bgCropState.fx = (bgCropState.img.width - bgCropState.fw) / 2;
+      bgCropState.fy = (bgCropState.img.height - bgCropState.fh) / 2;
+      clampBgCropFrame();
+    }
+
+    function clampBgCropFrame() {
+      if (!bgCropState.img) return;
+      bgCropState.fx = Math.max(0, Math.min(bgCropState.img.width - bgCropState.fw, bgCropState.fx));
+      bgCropState.fy = Math.max(0, Math.min(bgCropState.img.height - bgCropState.fh, bgCropState.fy));
+    }
+
+    function renderBgCropEditor() {
+      const ec = document.getElementById('bgCropEditorCanvas');
+      const pc = document.getElementById('bgCropPreviewCanvas');
+      const hint = document.getElementById('bgCropHintText');
+      if (!ec) return;
+      const ctx = ec.getContext('2d');
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, ec.width, ec.height);
+      if (!bgCropState.img) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = 'bold 14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('「元画像を開く」から画像を選んでください', ec.width / 2, ec.height / 2);
+        if (pc) { const pctx = pc.getContext('2d'); pctx.fillStyle = '#000'; pctx.fillRect(0, 0, pc.width, pc.height); }
+        return;
+      }
+      const iw = bgCropState.img.width, ih = bgCropState.img.height;
+      const sc = Math.min((ec.width - 16) / iw, (ec.height - 16) / ih);
+      const dw = iw * sc, dh = ih * sc;
+      const dx = (ec.width - dw) / 2, dy = (ec.height - dh) / 2;
+      bgCropState.drawX = dx; bgCropState.drawY = dy; bgCropState.drawW = dw; bgCropState.drawH = dh; bgCropState.dispScale = sc;
+      ctx.drawImage(bgCropState.img, dx, dy, dw, dh);
+      const sx = dx + bgCropState.fx * sc, sy = dy + bgCropState.fy * sc;
+      const sw = bgCropState.fw * sc, sh = bgCropState.fh * sc;
+      ctx.fillStyle = 'rgba(0,0,0,0.58)';
+      ctx.fillRect(dx, dy, dw, sy - dy);
+      ctx.fillRect(dx, sy + sh, dw, (dy + dh) - (sy + sh));
+      ctx.fillRect(dx, sy, sx - dx, sh);
+      ctx.fillRect(sx + sw, sy, (dx + dw) - (sx + sw), sh);
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(sx, sy, sw, sh);
+      ctx.fillStyle = 'rgba(8,145,178,0.88)';
+      ctx.fillRect(sx, Math.max(dy, sy - 18), 86, 17);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 10px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`${bgCropState.outW}×${bgCropState.outH}`, sx + 6, Math.max(dy, sy - 18) + 12);
+      if (hint) hint.textContent = `元画像: ${iw}×${ih} px ／ 枠内をドラッグして位置を調整`;
+      if (pc) {
+        const pctx = pc.getContext('2d');
+        pctx.fillStyle = '#000';
+        pctx.fillRect(0, 0, pc.width, pc.height);
+        pctx.drawImage(bgCropState.img, bgCropState.fx, bgCropState.fy, bgCropState.fw, bgCropState.fh, 0, 0, pc.width, pc.height);
+      }
+    }
+
+    function applyBgCropToSim() {
+      if (!bgCropState.img) {
+        appendSerialLog('⚠ 先に「元画像を開く」で画像を選択してください', 'text-amber-300');
+        return;
+      }
+      const off = document.createElement('canvas');
+      off.width = bgCropState.outW;
+      off.height = bgCropState.outH;
+      const octx = off.getContext('2d');
+      octx.drawImage(bgCropState.img, bgCropState.fx, bgCropState.fy, bgCropState.fw, bgCropState.fh, 0, 0, off.width, off.height);
+      simTftBgSourceImg = null;
+      simTftBgCanvas = off;
+      simTftBgFitMode = 'EXACT';
+      const px = octx.getImageData(0, 0, off.width, off.height).data;
+      const buf = new Uint8Array(off.width * off.height * 2);
+      for (let i = 0, j = 0; i < px.length; i += 4, j += 2) {
+        const r = (px[i] >> 3) & 0x1F;
+        const g = (px[i + 1] >> 2) & 0x3F;
+        const b = (px[i + 2] >> 3) & 0x1F;
+        const rgb565 = (r << 11) | (g << 5) | b;
+        buf[j] = (rgb565 >> 8) & 0xFF;
+        buf[j + 1] = rgb565 & 0xFF;
+      }
+      simTftBgRgb565 = buf;
+      document.getElementById('simTftBgClearBtn')?.classList.remove('hidden');
+      document.getElementById('simTftBgUploadBtn')?.classList.remove('hidden');
+      drawSimTftBgImage('EXACT');
+      closeModal('bgCropModal');
+      appendSerialLog(`[SIM] ✂️ 切り抜き背景を適用: ${off.width}×${off.height} (${buf.length} bytes)`, 'text-emerald-400');
+    }
+
+    function downloadBgCropJpeg() {
+      if (!bgCropState.img) return;
+      const off = document.createElement('canvas');
+      off.width = bgCropState.outW;
+      off.height = bgCropState.outH;
+      const octx = off.getContext('2d');
+      octx.drawImage(bgCropState.img, bgCropState.fx, bgCropState.fy, bgCropState.fw, bgCropState.fh, 0, 0, off.width, off.height);
+      const a = document.createElement('a');
+      a.href = off.toDataURL('image/jpeg', 0.92);
+      a.download = `${bgCropState.name}_${off.width}x${off.height}.jpg`;
+      a.click();
+    }
+
+    async function uploadSimTftBgToEsp32() {
+      if (simTftBgSourceImg) renderSimTftBgFromSource(simTftBgSourceImg, simTftBgFitMode || 'AUTO');
+      if (!simTftBgRgb565) {
+        appendSerialLog("⚠ 先に「🖼️ 背景JPEG」から画像を選択してください", "text-amber-300");
+        return;
+      }
+      if (typeof serialPort === 'undefined' || !serialPort) {
+        appendSerialLog("⚠ 先に「デバイスに接続」で ESP32 と接続してください", "text-amber-300");
+        return;
+      }
+      appendSerialLog(`⬆ ESP32 に bg.rgb565 (${simTftBgRgb565.length} bytes) を転送中...`, "text-purple-400");
+      isUploadingMainPy = true;
+      uploadRxBuf = "";
+      try {
+        for (let i = 0; i < 4; i++) {
+          await writeRawSerial("\x03");
+          await new Promise(r => setTimeout(r, 80));
+        }
+        uploadRxBuf = "";
+        await writeRawSerial("\r\n\x01");
+        const entered = await waitForUploadMatch(/raw REPL/, 1800);
+        if (!entered) throw new Error("Raw REPL モードに入れませんでした。");
+        await execRawRepl("import ubinascii, gc, os\ngc.collect()\n_bgf = open('bg.rgb565', 'wb')");
+        const chunkBytes = 192;
+        const total = Math.ceil(simTftBgRgb565.length / chunkBytes);
+        for (let idx = 0; idx < total; idx++) {
+          const slice = simTftBgRgb565.subarray(idx * chunkBytes, (idx + 1) * chunkBytes);
+          let binStr = "";
+          for (let j = 0; j < slice.length; j++) binStr += String.fromCharCode(slice[j]);
+          await execRawRepl(`_bgf.write(ubinascii.a2b_base64('${btoa(binStr)}'))`);
+          if (idx % 100 === 0) {
+            appendSerialLog(`⬆ bg.rgb565 転送中... ${Math.round((idx / total) * 100)}%`, "text-slate-400");
+          }
+        }
+        const szStr = await execRawRepl("_bgf.close()\ngc.collect()\nprint(os.stat('bg.rgb565')[6])");
+        await writeRawSerial("\x02");
+        appendSerialLog(`✅ bg.rgb565 (${szStr} bytes) の転送が完了しました！`, "text-emerald-400");
+      } catch (err) {
+        try { await writeRawSerial("\x02"); } catch (e) {}
+        appendSerialLog(`❌ 背景転送エラー: ${err.message}`, "text-rose-400");
+      } finally {
+        isUploadingMainPy = false;
+      }
+    }
+
+    function eraseSimTftSprite(ctx, s) {
+      const sz = Math.max(4, Math.round(s.sz));
+      const x = Math.round(s.x), y = Math.round(s.y);
+      if (simTftBgActive && simTftBgCanvas) {
+        ctx.drawImage(simTftBgCanvas, x, y, sz, sz, x, y, sz, sz);
+        s.savedBg = null;
+        return;
+      }
+      if (String(s.bg) === '-1') {
+        if (s.savedBg) {
+          try { ctx.putImageData(s.savedBg, x, y); } catch (e) {}
+        }
+        s.savedBg = null;
+        return;
+      }
+      ctx.fillStyle = rgb565ToCss(s.bg);
+      ctx.fillRect(x, y, sz, sz);
+    }
+
+    function setSimTftSprite(id, shape, x, y, sz, col, bg) {
+      const canvas = document.getElementById('simTftCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const key = Number(id);
+      if (simTftSprites[key] && simTftSprites[key].vis) eraseSimTftSprite(ctx, simTftSprites[key]);
+      const _sz = Math.max(4, Math.round(sz));
+      const s = { id: key, shape, x: Math.round(x), y: Math.round(canvas.height - y - _sz), sz: _sz, col, bg: String(bg), vis: true, savedBg: null };
+      captureSimTftSpriteBg(ctx, s);
+      simTftSprites[key] = s;
+      drawSimTftSpriteShape(ctx, s);
+    }
+
+    function moveSimTftSprite(id, dx, dy) {
+      const canvas = document.getElementById('simTftCanvas');
+      if (!canvas) return;
+      const s = simTftSprites[Number(id)];
+      if (!s || !s.vis) return;
+      const ctx = canvas.getContext('2d');
+      eraseSimTftSprite(ctx, s);
+      s.x = Math.round(s.x + dx);
+      s.y = Math.round(s.y - dy);
+      captureSimTftSpriteBg(ctx, s);
+      drawSimTftSpriteShape(ctx, s);
+    }
+
+    function hideSimTftSprite(id) {
+      const canvas = document.getElementById('simTftCanvas');
+      if (!canvas) return;
+      const s = simTftSprites[Number(id)];
+      if (!s || !s.vis) return;
+      const ctx = canvas.getContext('2d');
+      eraseSimTftSprite(ctx, s);
+      s.vis = false;
+    }
+
+    function hitSimTftSprite(idA, idB) {
+      const a = simTftSprites[Number(idA)];
+      const b = simTftSprites[Number(idB)];
+      if (!a || !b || !a.vis || !b.vis) return false;
+      return a.x < b.x + b.sz && a.x + a.sz > b.x && a.y < b.y + b.sz && a.y + a.sz > b.y;
+    }
+
+    let simEc11Count = 0;
+    let simEc11Btns = { PSH: false, BAK: false, CON: false };
+    function simEc11Step(delta) {
+      simEc11Count += delta;
+      const el = document.getElementById('simEc11ValText');
+      if (el) el.textContent = String(simEc11Count);
+    }
+    function simEc11Btn(name, pressed) {
+      simEc11Btns[name] = Boolean(pressed);
+      const btn = document.getElementById('simEc11Btn' + name);
+      if (btn) {
+        btn.className = pressed
+          ? 'px-1 py-0 rounded bg-cyan-600 text-white text-[8px] font-bold cursor-pointer'
+          : 'px-1 py-0 rounded bg-slate-200 text-slate-700 text-[8px] font-bold cursor-pointer';
+      }
+    }
+
+    function initSimOled(drv) {
+      const lbl = document.getElementById('simOledDriverText');
+      if (lbl) lbl.textContent = drv || 'SH1106';
+      clearSimOled();
+    }
+    function clearSimOled() {
+      const c = document.getElementById('simOledCanvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, c.width, c.height);
+    }
+    function drawSimOledText(txt, x, y) {
+      const c = document.getElementById('simOledCanvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(Math.round(x), Math.round(y), Math.max(8, c.width - Math.round(x)), 9);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 8px monospace';
+      ctx.textBaseline = 'top';
+      ctx.fillText(String(txt), Math.round(x), Math.round(y));
+    }
+
+    function initSimTft(rot, is114) {
       const canvas = document.getElementById('simTftCanvas');
       const sizeTxt = document.getElementById('simTftSizeText');
       if (!canvas) return;
       simTftTextMeta = {};
+      simTftSprites = {};
+      simTftBgActive = false;
       const isPortrait = (rot === '0' || rot === '2');
-      canvas.width = isPortrait ? 240 : 320;
-      canvas.height = isPortrait ? 320 : 240;
+      if (is114) {
+        canvas.width = isPortrait ? 135 : 240;
+        canvas.height = isPortrait ? 240 : 135;
+      } else {
+        canvas.width = isPortrait ? 240 : 320;
+        canvas.height = isPortrait ? 320 : 240;
+      }
       if (sizeTxt) sizeTxt.textContent = `${canvas.width}×${canvas.height}`;
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = '#000000';
@@ -7579,6 +9329,8 @@ ${scriptClose}`;
       const canvas = document.getElementById('simTftCanvas');
       if (!canvas) return;
       simTftTextMeta = {};
+      simTftSprites = {};
+      simTftBgActive = false;
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = rgb565ToCss(colorHex);
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -7732,6 +9484,7 @@ ${scriptClose}`;
       updateSimContServo('--', 'STOP', 0);
       updateSimMagnet('--', false);
       clearSimLcd();
+      clearSimOled();
       initSimTft('1');
     }
 
@@ -7813,7 +9566,9 @@ ${scriptClose}`;
       electromagnet: "ESP32-S3_Electromagnet",
       lcd1602: "ESP32-S3_I2C_LCD1602",
       wifi_ap_webserver: "ESP32_WiFi_AP_WebServer",
-      wifi_sta_webserver: "ESP32_WiFi_STA_WebServer"
+      wifi_sta_webserver: "ESP32_WiFi_STA_WebServer",
+      ts_esp32s3_sensors: "TS-ESP32-S3_BMP280_QMI8658C_TFT",
+      oled_ec11_demo: "OLED_128x64_EC11_Demo"
     };
 
     const PRESETS = {
@@ -8297,7 +10052,7 @@ ${scriptClose}`;
       </xml>`,
       tft_st7789: `<xml xmlns="https://developers.google.com/blockly/xml">
         <block type="esp_on_start" x="40" y="30"><next>
-          <block type="esp_tft_init"><field name="SCL">12</field><field name="SDA">11</field><field name="RES">13</field><field name="DC">14</field><field name="CS">10</field><field name="ROT">1</field><next>
+          <block type="esp_tft_init"><field name="SCL">12</field><field name="SDA">11</field><field name="RES">13</field><field name="DC">14</field><field name="CS">10</field><field name="PANEL">320x240</field><field name="ROT">1</field><next>
           <block type="esp_tft_fill"><field name="COLOR">0x0000</field><next>
           <block type="esp_tft_rect"><field name="COLOR">0x001F</field><field name="MODE">FILL</field><value name="X"><shadow type="math_number"><field name="NUM">0</field></shadow></value><value name="Y"><shadow type="math_number"><field name="NUM">0</field></shadow></value><value name="W"><shadow type="math_number"><field name="NUM">320</field></shadow></value><value name="H"><shadow type="math_number"><field name="NUM">44</field></shadow></value><next>
           <block type="esp_tft_text"><field name="COLOR">0xFFFF</field><field name="SCALE">2</field><value name="TEXT"><shadow type="text"><field name="TEXT">ESP-Block Studio</field></shadow></value><value name="X"><shadow type="math_number"><field name="NUM">28</field></shadow></value><value name="Y"><shadow type="math_number"><field name="NUM">14</field></shadow></value><next>
@@ -8305,6 +10060,38 @@ ${scriptClose}`;
           <block type="esp_tft_text"><field name="COLOR">0x07FF</field><field name="SCALE">3</field><value name="TEXT"><shadow type="text"><field name="TEXT">ST7789V</field></shadow></value><value name="X"><shadow type="math_number"><field name="NUM">130</field></shadow></value><value name="Y"><shadow type="math_number"><field name="NUM">118</field></shadow></value><next>
           <block type="esp_tft_line"><field name="COLOR">0x07E0</field><value name="X1"><shadow type="math_number"><field name="NUM">20</field></shadow></value><value name="Y1"><shadow type="math_number"><field name="NUM">200</field></shadow></value><value name="X2"><shadow type="math_number"><field name="NUM">300</field></shadow></value><value name="Y2"><shadow type="math_number"><field name="NUM">200</field></shadow></value></block>
           </next></block></next></block></next></block></next></block></next></block></next></block>
+        </next></block>
+      </xml>`,
+      ts_esp32s3_sensors: `<xml xmlns="https://developers.google.com/blockly/xml">
+        <block type="esp_on_start" x="40" y="30"><next>
+          <block type="esp_tft_init"><field name="SCL">36</field><field name="SDA">35</field><field name="RES">40</field><field name="DC">39</field><field name="CS">7</field><field name="PANEL">240x135</field><field name="ROT">1</field><next>
+          <block type="esp_tft_fill"><field name="COLOR">0x0000</field><next>
+          <block type="esp_tft_rect"><field name="COLOR">0x001F</field><field name="MODE">FILL</field><value name="X"><shadow type="math_number"><field name="NUM">0</field></shadow></value><value name="Y"><shadow type="math_number"><field name="NUM">0</field></shadow></value><value name="W"><shadow type="math_number"><field name="NUM">240</field></shadow></value><value name="H"><shadow type="math_number"><field name="NUM">26</field></shadow></value><next>
+          <block type="esp_tft_text"><field name="COLOR">0xFFFF</field><field name="SCALE">2</field><value name="TEXT"><shadow type="text"><field name="TEXT">TS-ESP32-S3</field></shadow></value><value name="X"><shadow type="math_number"><field name="NUM">8</field></shadow></value><value name="Y"><shadow type="math_number"><field name="NUM">5</field></shadow></value><next>
+          <block type="esp_forever"><statement name="DO">
+            <block type="esp_tft_text"><field name="COLOR">0xFFE0</field><field name="SCALE">2</field><value name="TEXT"><block type="esp_bmp280_read"><field name="KIND">TEMP</field><field name="SDA">42</field><field name="SCL">41</field></block></value><value name="X"><shadow type="math_number"><field name="NUM">12</field></shadow></value><value name="Y"><shadow type="math_number"><field name="NUM">40</field></shadow></value><next>
+            <block type="esp_tft_text"><field name="COLOR">0x07FF</field><field name="SCALE">2</field><value name="TEXT"><block type="esp_bmp280_read"><field name="KIND">PRESS</field><field name="SDA">42</field><field name="SCL">41</field></block></value><value name="X"><shadow type="math_number"><field name="NUM">12</field></shadow></value><value name="Y"><shadow type="math_number"><field name="NUM">72</field></shadow></value><next>
+            <block type="esp_tft_text"><field name="COLOR">0x07E0</field><field name="SCALE">2</field><value name="TEXT"><block type="esp_qmi8658_read"><field name="AXIS">AX</field><field name="SDA">42</field><field name="SCL">41</field></block></value><value name="X"><shadow type="math_number"><field name="NUM">12</field></shadow></value><value name="Y"><shadow type="math_number"><field name="NUM">104</field></shadow></value><next>
+            <block type="esp_delay_sec"><value name="SEC"><shadow type="math_number"><field name="NUM">0.5</field></shadow></value></block>
+            </next></block></next></block></next></block>
+          </statement></block>
+          </next></block></next></block></next></block></next></block>
+        </next></block>
+      </xml>`,
+      oled_ec11_demo: `<xml xmlns="https://developers.google.com/blockly/xml">
+        <block type="esp_on_start" x="40" y="30"><next>
+          <block type="esp_oled_init"><field name="DRV">SH1106</field><field name="SDA">42</field><field name="SCL">41</field><next>
+          <block type="esp_ec11_init"><field name="TRA">5</field><field name="TRB">6</field><field name="PSH">8</field><next>
+          <block type="esp_oled_print"><value name="TEXT"><shadow type="text"><field name="TEXT">OLED + EC11</field></shadow></value><value name="X"><shadow type="math_number"><field name="NUM">0</field></shadow></value><value name="Y"><shadow type="math_number"><field name="NUM">0</field></shadow></value><next>
+          <block type="esp_forever"><statement name="DO">
+            <block type="controls_if"><value name="IF0"><block type="esp_ec11_button"><field name="BTN">PSH</field><field name="PIN">8</field></block></value><statement name="DO0">
+              <block type="esp_ec11_reset"><value name="VAL"><shadow type="math_number"><field name="NUM">0</field></shadow></value></block>
+            </statement><next>
+            <block type="esp_oled_print"><value name="TEXT"><block type="esp_ec11_value"></block></value><value name="X"><shadow type="math_number"><field name="NUM">0</field></shadow></value><value name="Y"><shadow type="math_number"><field name="NUM">20</field></shadow></value><next>
+            <block type="esp_delay_sec"><value name="SEC"><shadow type="math_number"><field name="NUM">0.15</field></shadow></value></block>
+            </next></block></next></block>
+          </statement></block>
+          </next></block></next></block></next></block>
         </next></block>
       </xml>`
     };
@@ -8320,6 +10107,9 @@ ${scriptClose}`;
       if (key === 'dac_output') {
         const bSel = document.getElementById('boardSelect');
         if (bSel) bSel.value = 'esp32';
+      } else if (key === 'ts_esp32s3_sensors') {
+        const bSel = document.getElementById('boardSelect');
+        if (bSel) { bSel.value = 'ts_esp32s3'; if (typeof onBoardChange === 'function') onBoardChange(); }
       }
 
       let adaptedXml = xmlText;
@@ -8354,18 +10144,65 @@ ${scriptClose}`;
         : doc.createElement('webDesign');
       designNode.textContent = JSON.stringify(webDesignState);
       dom.appendChild(designNode);
+      if (Object.keys(customSprites).length > 0) {
+        const spNode = dom.namespaceURI ? doc.createElementNS(dom.namespaceURI, 'spriteData') : doc.createElement('spriteData');
+        spNode.textContent = JSON.stringify(customSprites);
+        dom.appendChild(spNode);
+      }
+      if (simTftBgCanvas) {
+        const bgNode = dom.namespaceURI ? doc.createElementNS(dom.namespaceURI, 'bgData') : doc.createElement('bgData');
+        bgNode.textContent = JSON.stringify({ w: simTftBgCanvas.width, h: simTftBgCanvas.height, dataUrl: simTftBgCanvas.toDataURL('image/jpeg', 0.88) });
+        dom.appendChild(bgNode);
+      }
       return Blockly.Xml.domToPrettyText(dom);
     }
 
     function applyProjectXmlString(xmlString, rawFilename) {
       const dom = Blockly.utils.xml.textToDom(xmlString);
-      let designNode = null;
+      let designNode = null, spriteNode = null, bgNode = null;
       const allTags = dom.getElementsByTagName('*');
       for (let i = 0; i < allTags.length; i++) {
-        if ((allTags[i].localName || allTags[i].tagName || '').toLowerCase() === 'webdesign') {
-          designNode = allTags[i];
-          break;
-        }
+        const tn = (allTags[i].localName || allTags[i].tagName || '').toLowerCase();
+        if (tn === 'webdesign') designNode = allTags[i];
+        else if (tn === 'spritedata') spriteNode = allTags[i];
+        else if (tn === 'bgdata') bgNode = allTags[i];
+      }
+      if (spriteNode && spriteNode.textContent) {
+        try { customSprites = JSON.parse(spriteNode.textContent) || {}; } catch (e) { customSprites = {}; }
+        spriteNode.remove();
+      } else {
+        customSprites = {};
+      }
+      if (bgNode && bgNode.textContent) {
+        try {
+          const bgObj = JSON.parse(bgNode.textContent);
+          if (bgObj && bgObj.dataUrl) {
+            const img = new Image();
+            img.onload = () => {
+              const off = document.createElement('canvas');
+              off.width = Number(bgObj.w) || 240;
+              off.height = Number(bgObj.h) || 135;
+              const octx = off.getContext('2d');
+              octx.drawImage(img, 0, 0, off.width, off.height);
+              simTftBgSourceImg = null;
+              simTftBgCanvas = off;
+              simTftBgFitMode = 'EXACT';
+              const px = octx.getImageData(0, 0, off.width, off.height).data;
+              const buf = new Uint8Array(off.width * off.height * 2);
+              for (let i = 0, j = 0; i < px.length; i += 4, j += 2) {
+                const r = (px[i] >> 3) & 0x1F, g = (px[i + 1] >> 2) & 0x3F, b = (px[i + 2] >> 3) & 0x1F;
+                const rgb565 = (r << 11) | (g << 5) | b;
+                buf[j] = (rgb565 >> 8) & 0xFF; buf[j + 1] = rgb565 & 0xFF;
+              }
+              simTftBgRgb565 = buf;
+              document.getElementById('simTftBgClearBtn')?.classList.remove('hidden');
+              document.getElementById('simTftBgUploadBtn')?.classList.remove('hidden');
+              drawSimTftBgImage('EXACT');
+            };
+            img.src = bgObj.dataUrl;
+          }
+        } catch (e) {}
+        bgNode.remove();
       }
       if (designNode && designNode.textContent) {
         const parsed = JSON.parse(designNode.textContent);
@@ -8505,7 +10342,7 @@ ${scriptClose}`;
         const totalW = srcW;
         const totalH = srcH + headerH;
         const titleStr = escapeHtmlStr(document.getElementById('projectNameInput')?.value || 'ESP32_Project');
-        const _bVal = document.getElementById('boardSelect')?.value || 'esp32s3'; const boardLabel = { esp32: 'ESP32 WROOM', esp32devkitc: 'ESP32-DevKitC-32D', esp32s3zero: 'ESP32-S3-Zero', esp32s3: 'ESP32-S3' }[_bVal] || 'ESP32-S3';
+        const _bVal = document.getElementById('boardSelect')?.value || 'esp32s3'; const boardLabel = { esp32: 'ESP32 WROOM', esp32devkitc: 'ESP32-DevKitC-32D', esp32s3zero: 'ESP32-S3-Zero', ts_esp32s3: 'TENSTAR TS-ESP32-S3', esp32s3: 'ESP32-S3' }[_bVal] || 'ESP32-S3';
         const svgInner = new XMLSerializer().serializeToString(svgClone);
 
         const wrapperSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}">
@@ -8829,7 +10666,7 @@ ${scriptClose}`;
         return;
       }
       const board = document.getElementById('boardSelect')?.value || 'esp32s3';
-      const boardLabels = { esp32: 'Freenove_ESP32_WROOM', esp32devkitc: 'ESP32-DevKitC-32D', esp32s3zero: 'ESP32-S3-Zero', esp32s3: 'ESP32-S3 N16R8' };
+      const boardLabels = { esp32: 'Freenove_ESP32_WROOM', esp32devkitc: 'ESP32-DevKitC-32D', esp32s3zero: 'ESP32-S3-Zero', ts_esp32s3: 'TENSTAR TS-ESP32-S3', esp32s3: 'ESP32-S3 N16R8' };
       const boardLabel = boardLabels[board] || 'ESP32-S3 N16R8';
       const dlUrl = isClassicEsp32(board) ? 'https://micropython.org/download/ESP32_GENERIC/' : 'https://micropython.org/download/ESP32_GENERIC_S3/';
 
@@ -8929,7 +10766,7 @@ ${scriptClose}`;
           transport = new Transport(port, false);
           return new ESPLoader({
             transport,
-            baudrate: board === 'esp32s3zero' ? 115200 : 460800,
+            baudrate: (board === 'esp32s3zero' || board === 'ts_esp32s3') ? 115200 : 460800,
             romBaudrate: 115200,
             terminal: espTerm
           });
@@ -9060,7 +10897,7 @@ ${scriptClose}`;
         }
         if (!entered) throw new Error("Raw REPL モードに入れませんでした。");
         await execRawRepl("import ubinascii, gc, os\ngc.collect()\nf = open('main.py', 'wb')");
-        const rawChunkBytes = 144;
+        const rawChunkBytes = 288;
         const totalChunks = Math.ceil(utf8Bytes.length / rawChunkBytes);
         for (let idx = 0; idx < totalChunks; idx++) {
           const slice = utf8Bytes.subarray(idx * rawChunkBytes, (idx + 1) * rawChunkBytes);
@@ -9069,6 +10906,24 @@ ${scriptClose}`;
           await execRawRepl(`f.write(ubinascii.a2b_base64('${btoa(binStr)}'))`);
         }
         const writtenSizeStr = await execRawRepl("f.close()\ngc.collect()\nprint(os.stat('main.py')[6])");
+        // Auto-upload bg.rgb565 alongside main.py when workspace uses background image
+        if (pyCode.includes('_tft_bg_show(') && simTftBgRgb565 && simTftBgRgb565.length > 0) {
+          appendSerialLog(`⬆ 背景 bg.rgb565 (${simTftBgRgb565.length} bytes) も一緒に転送中...`, "text-purple-400");
+          await execRawRepl("_bgf = open('bg.rgb565', 'wb')");
+          const bgChunk = 288;
+          const bgTotal = Math.ceil(simTftBgRgb565.length / bgChunk);
+          for (let idx = 0; idx < bgTotal; idx++) {
+            const slice = simTftBgRgb565.subarray(idx * bgChunk, (idx + 1) * bgChunk);
+            let binStr = "";
+            for (let j = 0; j < slice.length; j++) binStr += String.fromCharCode(slice[j]);
+            await execRawRepl(`_bgf.write(ubinascii.a2b_base64('${btoa(binStr)}'))`);
+            if (idx > 0 && idx % Math.max(1, Math.floor(bgTotal / 4)) === 0) {
+              appendSerialLog(`⬆ 背景転送中... ${Math.round((idx / bgTotal) * 100)}%`, "text-slate-400");
+            }
+          }
+          const bgSzStr = await execRawRepl("_bgf.close()\ngc.collect()\nprint(os.stat('bg.rgb565')[6])");
+          appendSerialLog(`✅ bg.rgb565 (${bgSzStr} bytes) の同時転送が完了しました！`, "text-emerald-400");
+        }
         if (isClassicEsp32(board)) {
           await writeRawSerial("import machine\nmachine.reset()\x04");
           await new Promise(r => setTimeout(r, 150));
@@ -9442,8 +11297,9 @@ ${scriptClose}`;
       svg += `<text x="${bbX + 8}" y="${bbY + 20}" fill="#dc2626" font-size="11" font-weight="bold">+</text>`;
       svg += `<text x="${bbX + 8}" y="${bbY + 34}" fill="#2563eb" font-size="11" font-weight="bold">-</text>`;
 
-      // Center trough
+      // Center trough (electrically isolates upper a-e from lower f-j)
       svg += `<rect x="${bbX + 14}" y="${bbY + 98}" width="${bbW - 28}" height="14" rx="3" fill="#e5e7eb"/>`;
+      svg += `<text x="${bbX + bbW/2}" y="${bbY + 108}" text-anchor="middle" font-size="8" font-weight="bold" fill="#64748b">▲ 上段 (a-e) と下段 (f-j) は中央の溝で分離（別の配線） ▼</text>`;
 
       // Breadboard holes
       for (let c = 0; c < cols; c++) {
@@ -9481,33 +11337,37 @@ ${scriptClose}`;
         const span = Math.max(3, pt.wires.length + (pt.pwr ? 1 : 0) + (pt.gnd ? 1 : 0));
         const px = bbX + 24 + nextCol * pitch;
         const pw = span * pitch - 6;
-        const py = bbY + 52;
-        const ph = 42;
+        const py = bbY + 46;
+        const ph = 34;
 
-        // Part card on breadboard
+        // Part card on breadboard (upper terminal strip a-e, rows above center trench)
         svg += `<rect x="${px - 6}" y="${py}" width="${pw + 12}" height="${ph}" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>`;
-        svg += `<text x="${px + pw/2}" y="${py + 17}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">${pt.icon} ${pt.name.split(' ')[0]}</text>`;
+        svg += `<text x="${px + pw/2}" y="${py + 14}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">${pt.icon} ${pt.name.split(' ')[0]}</text>`;
 
         let pinSlot = 0;
         if (pt.pwr) {
           const hx = px + pinSlot * pitch;
-          svg += `<line x1="${hx}" y1="${py + ph}" x2="${hx}" y2="${bbY + 16}" stroke="#dc2626" stroke-width="2.4"/>`;
-          svg += `<text x="${hx}" y="${py + 34}" text-anchor="middle" font-size="8" font-weight="bold" fill="#dc2626">${pt.pwr}</text>`;
+          svg += `<line x1="${hx}" y1="${py}" x2="${hx}" y2="${bbY + 16}" stroke="#dc2626" stroke-width="2.4"/>`;
+          svg += `<circle cx="${hx}" cy="${bbY + 16}" r="3" fill="#dc2626"/>`;
+          svg += `<text x="${hx}" y="${py + 28}" text-anchor="middle" font-size="8" font-weight="bold" fill="#dc2626">${pt.pwr}</text>`;
           pinSlot++;
         }
         if (pt.gnd) {
           const hx = px + pinSlot * pitch;
-          svg += `<line x1="${hx}" y1="${py + ph}" x2="${hx}" y2="${bbY + 30}" stroke="#1e293b" stroke-width="2.4"/>`;
-          svg += `<text x="${hx}" y="${py + 34}" text-anchor="middle" font-size="8" font-weight="bold" fill="#1e293b">GND</text>`;
+          svg += `<line x1="${hx}" y1="${py}" x2="${hx}" y2="${bbY + 30}" stroke="#1e293b" stroke-width="2.4"/>`;
+          svg += `<circle cx="${hx}" cy="${bbY + 30}" r="3" fill="#1e293b"/>`;
+          svg += `<text x="${hx}" y="${py + 28}" text-anchor="middle" font-size="8" font-weight="bold" fill="#1e293b">GND</text>`;
           pinSlot++;
         }
         pt.wires.forEach((w) => {
           const hx = px + pinSlot * pitch;
           const target = pinCoords[String(w.gpio)];
-          svg += `<text x="${hx}" y="${py + 34}" text-anchor="middle" font-size="7.5" font-weight="bold" fill="${w.color}">G${w.gpio}</text>`;
+          // Connect GPIO jumper into row e (bbY + 88), SAME upper 5-hole vertical strip as module pin!
+          const wy = bbY + 88;
+          svg += `<line x1="${hx}" y1="${py + ph}" x2="${hx}" y2="${wy}" stroke="${w.color}" stroke-width="2.2" opacity="0.65"/>`;
+          svg += `<text x="${hx}" y="${py + 28}" text-anchor="middle" font-size="7.5" font-weight="bold" fill="${w.color}">G${w.gpio}</text>`;
           if (target) {
-            const wy = bbY + 122;
-            svg += `<circle cx="${hx}" cy="${wy}" r="3.2" fill="${w.color}"/>`;
+            svg += `<circle cx="${hx}" cy="${wy}" r="3.4" fill="${w.color}" stroke="#ffffff" stroke-width="0.8"/>`;
             const midY = (target.y + wy) / 2 + (idx % 2 === 0 ? -12 : 12);
             svg += `<path d="M ${target.x} ${target.y} C ${target.x} ${midY}, ${hx} ${midY}, ${hx} ${wy}" fill="none" stroke="${w.color}" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>`;
           }
@@ -9547,6 +11407,43 @@ ${scriptClose}`;
     }
 
     function getPinoutBoardSpec(board) {
+      if (board === 'ts_esp32s3') {
+        const topPins = [
+          { id: '3V3', label: '3V3', type: 'pwr' },
+          { id: 'EN', label: 'RST', type: 'rst' },
+          { id: '13', label: '13', type: 'gpio' },
+          { id: '12', label: '12', type: 'adc' },
+          { id: '11', label: '11', type: 'adc' },
+          { id: '10', label: '10', type: 'adc' },
+          { id: '9', label: '9', type: 'adc' },
+          { id: '6', label: '6', type: 'adc' },
+          { id: '5', label: '5', type: 'adc' },
+          { id: '8', label: '8', type: 'adc' },
+          { id: '33', label: '33', type: 'rgb' },
+          { id: '34', label: '34', type: 'gpio' },
+          { id: '35', label: '35', type: 'spi' },
+          { id: '36', label: '36', type: 'spi' },
+          { id: '37', label: '37', type: 'spi' }
+        ];
+        const bottomPins = [
+          { id: '5V', label: '5V', type: 'pwr' },
+          { id: 'GND', label: 'GND', type: 'gnd' },
+          { id: '14', label: '14', type: 'gpio' },
+          { id: '15', label: '15', type: 'gpio' },
+          { id: '16', label: '16', type: 'gpio' },
+          { id: '17', label: '17', type: 'gpio' },
+          { id: '18', label: '18', type: 'gpio' },
+          { id: '7', label: '7', type: 'spi' },
+          { id: '39', label: '39', type: 'spi' },
+          { id: '40', label: '40', type: 'spi' },
+          { id: '41', label: '41', type: 'i2c' },
+          { id: '42', label: '42', type: 'i2c' },
+          { id: '21', label: '21', type: 'gpio' },
+          { id: '45', label: '45', type: 'gpio' },
+          { id: '0', label: '0', type: 'gpio' }
+        ];
+        return { topList: topPins, bottomList: bottomPins, pinCountText: '29ピン (TS-ESP32-S3)', title: 'TENSTAR TS-ESP32-S3' };
+      }
       if (board === 'esp32') {
         const topPins = [
           { id: 'GND', label: 'GND', type: 'gnd' },
@@ -10112,7 +12009,50 @@ ${scriptClose}`;
       return s;
     }
 
+    function buildTsEsp32S3FullSvg() {
+      const left = [
+        ['GND', 'gnd'], ['3V3', 'pwr'], ['GP18 (A0)', 'adc'], ['GP17 (A1)', 'adc'],
+        ['GP16 (A2)', 'adc'], ['GP15 (A3)', 'adc'], ['GP14 (A4/T14)', 'adc'], ['GP8 (A5/T8)', 'adc'],
+        ['GP36 (SCK)', 'gpio'], ['GP35 (MOSI)', 'gpio'], ['GP37 (MISO)', 'gpio'], ['GP2 (RX/T2)', 'gpio'], ['GP1 (TX/T1)', 'gpio']
+      ];
+      const right = [
+        ['VBAT', 'pwr'], ['EN', 'rst'], ['VBUS(5V)', 'pwr'], ['GP13 (D13/LED)', 'gpio'],
+        ['GP12 (D12)', 'gpio'], ['GP11 (D11)', 'gpio'], ['GP10 (D10)', 'adc'], ['GP9 (D9)', 'adc'],
+        ['GP6 (D6)', 'adc'], ['GP5 (D5)', 'adc'], ['GP41 (SCL)', 'i2c'], ['GP42 (SDA)', 'i2c'], ['GP33 (RGB)', 'rgb']
+      ];
+      const colors = { gnd: '#334155', pwr: '#dc2626', rst: '#f59e0b', adc: '#0284c7', i2c: '#7c3aed', rgb: '#10b981', gpio: '#0f766e' };
+      const rows = Math.max(left.length, right.length);
+      const h = 95 + rows * 28;
+      let s = `<svg viewBox="0 0 600 ${h}" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">`;
+      s += `<rect x="0" y="0" width="600" height="${h}" rx="12" fill="#f8fafc"/>`;
+      s += `<text x="300" y="26" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">TENSTAR TS-ESP32-S3 (1.14" ST7789 240×135 / BMP280 / QMI8658C)</text>`;
+      s += `<text x="300" y="43" text-anchor="middle" font-size="10" fill="#475569">TFT: SCL=36 SDA=35 CS=7 DC=39 RST=40 BL=45 PWR=21 | I2C: SCL=41 SDA=42 | RGB=33 (PWR=34)</text>`;
+      s += `<rect x="200" y="56" width="200" height="${h - 76}" rx="14" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>`;
+      s += `<rect x="228" y="84" width="144" height="90" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>`;
+      s += `<text x="300" y="124" text-anchor="middle" font-size="12" font-weight="bold" fill="#38bdf8">1.14" IPS TFT</text>`;
+      s += `<text x="300" y="142" text-anchor="middle" font-size="10" fill="#94a3b8">240×135 ST7789</text>`;
+      s += `<text x="300" y="205" text-anchor="middle" font-size="10" fill="#cbd5e1">BMP280 / QMI8658C</text>`;
+      s += `<text x="300" y="222" text-anchor="middle" font-size="9" fill="#94a3b8">ESP32-S3FH4R2 (4MB/2MB)</text>`;
+      for (let i = 0; i < left.length; i++) {
+        const y = 78 + i * 28;
+        const [lbl, tp] = left[i];
+        s += `<circle cx="212" cy="${y}" r="5.5" fill="#fbbf24" stroke="#78350f"/>`;
+        s += `<rect x="64" y="${y - 10}" width="136" height="20" rx="4" fill="${colors[tp] || '#475569'}"/>`;
+        s += `<text x="132" y="${y + 4}" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">${lbl}</text>`;
+      }
+      for (let i = 0; i < right.length; i++) {
+        const y = 78 + i * 28;
+        const [lbl, tp] = right[i];
+        s += `<circle cx="388" cy="${y}" r="5.5" fill="#fbbf24" stroke="#78350f"/>`;
+        s += `<rect x="400" y="${y - 10}" width="136" height="20" rx="4" fill="${colors[tp] || '#475569'}"/>`;
+        s += `<text x="468" y="${y + 4}" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">${lbl}</text>`;
+      }
+      s += `</svg>`;
+      return s;
+    }
+
     function getBoardFullPinoutSvg(board) {
+      if (board === 'ts_esp32s3') return buildTsEsp32S3FullSvg();
       if (board === 'esp32devkitc') return buildDevKitC32DFullSvg();
       if (board === 'esp32') return buildWroomFullSvg();
       if (board === 'esp32s3zero') return buildS3ZeroFullSvg();
@@ -10122,6 +12062,7 @@ ${scriptClose}`;
     function getBoardPinoutBadgeText(board) {
       if (board === 'esp32devkitc') return 'DevKitC-32D 全38ピン';
       if (board === 'esp32') return 'WROOM 全40ピン';
+      if (board === 'ts_esp32s3') return 'TS-ESP32-S3 (TFT/RGB:33)';
       if (board === 'esp32s3zero') return 'S3-Zero (RGB:21)';
       return 'S3-N16R8 全40ピン';
     }
@@ -10168,7 +12109,7 @@ ${scriptClose}`;
       renderSidebarPinout(board);
       if (workspace) {
         const rgbPinStr = String(getBoardRgbPin(board));
-        const knownRgbPins = new Set(['48', '21', '16', '4']);
+        const knownRgbPins = new Set(['48', '21', '16', '4', '33']);
         const pinFields = ['PIN', 'SDA', 'SCL', 'TRIG', 'ECHO', 'RES', 'DC', 'CS'];
         workspace.getAllBlocks(false).forEach(blk => {
           if (blk.type === 'esp_rgb_led' || blk.type === 'esp_rgb_off') {
@@ -10177,12 +12118,21 @@ ${scriptClose}`;
               f.setValue(rgbPinStr);
             }
           } else if (blk.type === 'esp_tft_init') {
+          const rf = blk.getField('ROT');
+          if (rf && typeof rf.getOptions === 'function') {
+            const rv = rf.getValue();
+            rf.getOptions(false);
+            rf.setValue(rv);
+            if (typeof rf.forceRerender === 'function') rf.forceRerender();
+          }
             const fScl = blk.getField('SCL'), fSda = blk.getField('SDA'), fRes = blk.getField('RES'), fDc = blk.getField('DC'), fCs = blk.getField('CS');
             if (fScl && fSda && fRes && fDc && fCs) {
               const sig = `${fScl.getValue()}/${fSda.getValue()}/${fRes.getValue()}/${fDc.getValue()}/${fCs.getValue()}`;
               if (sig === '12/11/13/14/10' || sig === '12/11/13/9/10' || sig === '18/23/17/4/5') {
                 if (isClassicEsp32(board)) {
                   fScl.setValue('18'); fSda.setValue('23'); fRes.setValue('17'); fDc.setValue('4'); fCs.setValue('5');
+                } else if (board === 'ts_esp32s3') {
+                  fScl.setValue('36'); fSda.setValue('35'); fRes.setValue('40'); fDc.setValue('39'); fCs.setValue('7');
                 } else if (board === 'esp32s3zero') {
                   fScl.setValue('12'); fSda.setValue('11'); fRes.setValue('13'); fDc.setValue('9'); fCs.setValue('10');
                 } else {
@@ -10220,6 +12170,8 @@ ${scriptClose}`;
         const tb = workspace.getToolbox && workspace.getToolbox();
         if (tb && typeof tb.refreshSelection === 'function') tb.refreshSelection();
       }
+      syncSimPinDropdownsToBoard();
+      syncSimInputsToPins(true);
       updateCodeDisplay();
     }
 

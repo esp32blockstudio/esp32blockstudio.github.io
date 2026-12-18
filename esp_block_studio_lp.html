@@ -514,6 +514,39 @@
     </div>
   </section>
 
+  <!-- 更新履歴 (Changelog) -->
+  <section id="changelog" class="border-t border-slate-800 py-14">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6">
+      <h2 class="mb-6 text-center text-2xl font-extrabold text-white sm:text-3xl">更新履歴</h2>
+      <div class="space-y-4">
+        <div class="glass-card rounded-2xl border border-emerald-500/40 bg-slate-900/70 p-5 sm:p-6">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="rounded-full bg-emerald-500/20 border border-emerald-400/50 px-2.5 py-0.5 font-mono text-xs font-bold text-emerald-300">v1.0.1</span>
+            <span class="text-xs font-semibold text-slate-400">2026-12-18</span>
+            <span class="rounded bg-sky-500/20 px-2 py-0.5 text-[10px] font-bold text-sky-300">最新</span>
+          </div>
+          <ul class="space-y-1.5 text-sm text-slate-200 list-disc list-inside leading-relaxed">
+            <li><b>新ボード対応：TENSTAR TS-ESP32-S3</b>（1.14" 240×135 ST7789 TFT / BMP280 / QMI8658C / RGB GP33）。I2C センサー検出による <b>ESP32-S3-Zero との自動判別</b> に対応し、内蔵ファーム書き込み速度を <code>115200 bps</code> に最適化。</li>
+            <li><b>TFT パネルサイズ明示切替</b>：<code>TFT(ST7789) 初期化</code> に「パネル」選択（<code>2.0" (320×240)</code> / <code>1.14" (240×135)</code>）を追加し、外付け・内蔵 TFT を確実に切り替え可能に。</li>
+            <li><b>背景画像メーカー（✂️ 作成）＆同時転送</b>：元画像をフレーム移動で切り抜いて <code>bg.rgb565</code> 化し、「書き込み」ボタン 1 回で <code>main.py</code> と一緒に実機へ自動転送。</li>
+            <li><b>32×32 自作スプライトエディター（👾 キャラ）</b>：ドット絵作成・画像からの 32×32 自動変換・スプライト No.1〜4 紐づけ・Base64 RGB565 高速転送・背景合成 1 パス描画によるチラつき防止・<b>左下原点 (0, 0) 座標系</b>（右 +X / 上 +Y）に対応。</li>
+            <li><b>プロジェクト丸ごと保存・復元</b>：<code>.xml</code> / <code>.jpg</code> 保存時に自作スプライトと背景画像を同梱し、再読込時にエディターとシミュレーターへ自動復元。</li>
+            <li><b>OLED 128×64（文字専用）＋ EC11 ロータリーエンコーダー</b>：SH1106 / SSD1306 表示ブロックと EC11 回転・ボタン入力ブロック、シミュレーター操作バーを追加。</li>
+            <li><b>ブレッドボード配線図の修正</b>：パーツと GPIO ジャンパー線を中央の溝より上段（a〜e）に統一し、<code>TS-ESP32-S3</code> 専用ピン配置図にも対応。</li>
+            <li><b>外部割り込みの強化</b>：<code>LOW</code> / <code>HIGH</code> レベル条件および実機でのピン別ディスパッチ処理を改善。</li>
+          </ul>
+        </div>
+        <div class="glass-card rounded-2xl border border-slate-700 bg-slate-900/50 p-5 sm:p-6">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="rounded-full bg-slate-700 px-2.5 py-0.5 font-mono text-xs font-bold text-slate-300">v1.0.0</span>
+            <span class="text-xs font-semibold text-slate-400">2026-12</span>
+          </div>
+          <p class="text-sm text-slate-300 leading-relaxed">ESP-Block Studio 公開リリース（ESP32-S3 N16R8 CAM / ESP32-S3-Zero / Freenove ESP32 WROOM / ESP32-DevKitC-32D 対応、Web Serial 直書き、仮想シミュレーター、BLE / Wi-Fi / ESP-NOW、I2C LCD1602、2.0" ST7789V TFT）。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Footer -->
   <footer class="border-t border-slate-800 py-8 text-center text-xs text-slate-500">
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
