@@ -205,7 +205,12 @@
 
     <!-- 右側: USB接続・書き込み・Web画面・BT操作画面・ピン配置・コード表示 -->
     <div class="flex items-center space-x-1.5">
-      <button id="connectUsbBtn" onclick="toggleSerialConnection()" class="flex items-center space-x-1.5 bg-slate-900/80 hover:bg-slate-900 text-white font-semibold text-xs px-2.5 py-1.5 rounded-lg border border-white/20 shadow transition cursor-pointer">
+      <button id="connectBleIdeBtn" onclick="toggleBleIdeConnection()" class="flex items-center space-x-1.5 bg-sky-700 hover:bg-sky-600 text-white font-bold text-xs px-2.5 py-1.5 rounded-lg border border-sky-300/40 shadow transition cursor-pointer" title="Bluetooth (BLE) でESP32に接続">
+        <span id="bleIdeStatusDot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+        <span id="bleIdeBtnText">🔵 BLE接続</span>
+      </button>
+
+      <button id="connectUsbBtn" onclick="toggleSerialConnection()" class="teacher-only flex items-center space-x-1.5 bg-slate-900/80 hover:bg-slate-900 text-white font-semibold text-xs px-2.5 py-1.5 rounded-lg border border-white/20 shadow transition cursor-pointer">
         <span id="usbStatusDot" class="w-2 h-2 rounded-full bg-sky-400"></span>
         <span id="usbBtnText">デバイスに接続</span>
       </button>
@@ -275,15 +280,23 @@
 
       <!-- タブ1: ターゲットデバイス & ピン配置図 -->
       <div id="leftTabTarget" class="flex flex-col shrink-0 overflow-y-auto max-h-[62vh]">
-        <div class="p-3 border-b border-slate-200 bg-slate-50/70">
-          <select id="boardSelect" onchange="onBoardChange()" class="w-full text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 outline-none focus:border-blue-500 mb-2">
+        <div class="p-3 border-b border-slate-200 bg-slate-50/70 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-600 flex items-center space-x-1">
+              <span>⚡ ターゲットデバイス</span>
+            </span>
+            <button id="roleToggleBtn" onclick="toggleRoleMode()" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 hover:bg-purple-200 transition cursor-pointer" title="教師用（USB＋BLE全機能）と生徒用（BLE特化）を切り替え">
+              👨‍🏫 教師用 (全機能)
+            </button>
+          </div>
+          <select id="boardSelect" onchange="onBoardChange()" class="w-full text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 outline-none focus:border-blue-500">
             <option value="esp32s3" selected>ESP32-S3 N16R8 CAM (デュアルUSB-C / RGB GPIO48)</option>
             <option value="esp32s3zero">ESP32-S3-Zero (超小型 / RGB GPIO21)</option>
             <option value="ts_esp32s3">TENSTAR TS-ESP32-S3 (1.14"TFT / BMP280 / QMI8658C / RGB GP33)</option>
             <option value="esp32">Freenove_ESP32_WROOM (LED GPIO2 / WS2812 GPIO16 / DAC 25,26)</option>
             <option value="esp32devkitc">ESP32-DevKitC-32D (WROOM-32D / 38ピン / DAC 25,26)</option>
           </select>
-          <div class="flex items-center space-x-1.5">
+          <div class="teacher-only flex items-center space-x-1.5">
             <select id="baudSelect" class="text-xs text-slate-700 bg-white border border-slate-300 rounded-lg px-2 py-1 outline-none flex-1">
               <option value="115200" selected>115200 bps</option>
               <option value="9600">9600 bps</option>
@@ -291,6 +304,38 @@
             <button onclick="sendHardwareReset()" class="text-xs font-semibold text-blue-600 hover:bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-1 transition cursor-pointer">
               🔄 リセット
             </button>
+          </div>
+
+          <!-- 出席番号・BLEデバイス名設定 (4桁: 学年+クラス+出席番号) -->
+          <div class="bg-indigo-50/80 border border-indigo-200 rounded-xl p-2 space-y-1.5">
+            <div class="flex items-center justify-between text-[10px] font-bold text-indigo-800">
+              <span>🎓 出席番号</span>
+              <span id="bleNamePreview" class="font-mono text-indigo-600">(BLE名: ESP32-1101)</span>
+            </div>
+            <div class="flex items-center space-x-1 text-xs">
+              <select id="gradeSelect" onchange="updateBleNamePreview()" class="bg-white border border-indigo-200 rounded px-1 py-1 text-[11px] font-semibold">
+                <option value="1">1年</option><option value="2">2年</option><option value="3">3年</option>
+              </select>
+              <select id="classSelect" onchange="updateBleNamePreview()" class="bg-white border border-indigo-200 rounded px-1 py-1 text-[11px] font-semibold">
+                <option value="1">1組</option><option value="2">2組</option><option value="3">3組</option><option value="4">4組</option>
+                <option value="5">5組</option><option value="6">6組</option><option value="7">7組</option><option value="8">8組</option>
+              </select>
+              <input id="studentNumInput" type="number" min="1" max="99" value="1" oninput="updateBleNamePreview()"
+                class="w-12 bg-white border border-indigo-200 rounded px-1.5 py-1 text-center font-mono text-[11px] font-bold outline-none" />
+              <span class="text-[10px] text-slate-600">番</span>
+              <label class="teacher-only flex items-center space-x-0.5 text-[10px] font-bold text-indigo-700 cursor-pointer ml-1" title="書き込み後に番号を自動で+1する">
+                <input id="autoIncCheckbox" type="checkbox" checked class="w-3 h-3 accent-indigo-600" />
+                <span>連続</span>
+              </label>
+            </div>
+            <div class="teacher-only flex items-center space-x-1.5 pt-0.5">
+              <button onclick="uploadBootPyViaSerial()" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold py-1 rounded-lg shadow-sm cursor-pointer">
+                ⬆ boot.py書込
+              </button>
+              <button onclick="downloadBootPy()" class="bg-white hover:bg-indigo-100 border border-indigo-300 text-indigo-700 text-[11px] font-bold px-2 py-1 rounded-lg cursor-pointer" title="boot.pyをダウンロード">
+                ⬇
+              </button>
+            </div>
           </div>
         </div>
 
@@ -729,18 +774,20 @@
 
       <!-- シリアルモニター / REPL -->
       <div class="flex-1 min-h-[150px] flex flex-col bg-slate-950 text-slate-200 overflow-hidden">
-        <div class="px-3 py-1.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between shrink-0">
-          <span class="text-[11px] font-bold text-emerald-400 flex items-center space-x-1">
-            <span>📟 シリアルモニター / REPL</span>
-          </span>
+        <div class="px-2.5 py-1.5 bg-slate-900 border-b border-slate-800 space-y-1 shrink-0">
+          <div class="flex items-center justify-between">
+            <span id="serialMonitorTitle" class="text-[11px] font-bold text-emerald-400 whitespace-nowrap">📟 シリアルモニター (USB)</span>
+            <button onclick="clearSerialMonitor()" class="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-1.5 py-0.5 rounded whitespace-nowrap cursor-pointer">クリア</button>
+          </div>
           <div class="flex items-center space-x-1">
-            <button id="serialCtrlCBtn" onclick="sendCtrlC()" class="text-[10px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 px-1.5 py-0.5 rounded font-mono cursor-pointer">Ctrl+C</button>
-            <button id="serialRstBtn" onclick="sendHardwareReset()" title="マイコンをハードウェアリセット (PWM/GPIO完全初期化)" class="text-[10px] bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 px-1.5 py-0.5 rounded font-mono cursor-pointer">RST</button>
-            <button onclick="clearSerialMonitor()" class="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-1.5 py-0.5 rounded cursor-pointer">クリア</button>
+            <button id="bleRestartBtn" onclick="restartMainPyViaBle()" class="hidden flex-1 text-[10px] bg-emerald-600/30 hover:bg-emerald-500/40 text-emerald-300 border border-emerald-500/50 px-1.5 py-0.5 rounded font-bold whitespace-nowrap cursor-pointer" title="BLEを切らずにmain.pyを最初から再起動（起動ログ確認用）">▶ 再起動</button>
+            <button id="bleStopBtn" onclick="stopMainPyViaBle()" class="hidden flex-1 text-[10px] bg-rose-600/30 hover:bg-rose-500/40 text-rose-300 border border-rose-500/50 px-1.5 py-0.5 rounded font-bold whitespace-nowrap cursor-pointer" title="BLEを切らずにmain.pyを停止">⏹ 停止</button>
+            <button id="serialCtrlCBtn" onclick="sendCtrlC()" class="teacher-only text-[10px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 px-1.5 py-0.5 rounded font-mono whitespace-nowrap cursor-pointer">Ctrl+C</button>
+            <button id="serialRstBtn" onclick="sendHardwareReset()" title="マイコンをハードウェアリセット (PWM/GPIO完全初期化)" class="text-[10px] bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 px-1.5 py-0.5 rounded font-mono whitespace-nowrap cursor-pointer">RST</button>
           </div>
         </div>
         <div id="serialLog" class="flex-1 p-2.5 font-mono text-[11px] leading-relaxed overflow-y-auto space-y-0.5 select-text break-all">
-          <div class="text-slate-400">USBケーブルでマイコンを接続し、右上の「デバイスに接続」をクリックしてください。</div>
+          <div class="text-slate-400">右上の「🔵 BLE接続」（生徒用・無線）または「デバイスに接続」（教師用・USB）でESP32に接続してください。</div>
         </div>
         <div class="p-2 bg-slate-900 border-t border-slate-800 flex items-center space-x-1.5 shrink-0">
           <input id="serialInput" type="text" placeholder="コマンド送信 (例: print('Hello'))"
@@ -797,7 +844,7 @@
         <div class="flex items-center space-x-3">
           <span class="text-2xl">🎨</span>
           <div>
-            <h3 class="font-bold text-base leading-tight">ESP32 Bluetooth Web画面ビジュアルデザイナー</h3>
+            <h3 class="font-bold text-base leading-tight">ESP32 Web画面ビジュアルデザイナー</h3>
             <p class="text-[11px] text-white/80">パーツのサイズ（標準 / 1/2 / 1/4）変更、自由クリック＆ドラッグ配置、隙間調整に対応</p>
           </div>
         </div>
@@ -812,7 +859,7 @@
             title="Web画面の編集をやり直す">
             ↪ やり直し
           </button>
-          <button onclick="downloadBleControllerHtml()" class="bg-amber-300 hover:bg-amber-200 text-slate-900 font-bold text-xs px-3.5 py-2 rounded-full shadow flex items-center space-x-1 transition cursor-pointer" title="Bluetooth操作用HTMLファイルを保存">
+          <button onclick="downloadBleControllerHtml()" class="bg-amber-300 hover:bg-amber-200 text-slate-900 font-bold text-xs px-3.5 py-2 rounded-full shadow flex items-center space-x-1 transition cursor-pointer" title="Web操作画面のHTMLファイルを保存">
             <span>⬇ Web画面HTML保存</span>
           </button>
           <button onclick="applyVisualDesignAndClose()" class="bg-white hover:bg-emerald-50 text-emerald-700 font-bold text-xs px-4 py-2 rounded-full shadow flex items-center space-x-1.5 transition cursor-pointer">
@@ -836,7 +883,7 @@
                 <span>🔷</span><span>図形・カラーブロック</span>
               </button>
               <button onclick="addWebVisualWidget('button')" class="w-full text-left bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl px-3.5 py-2 font-bold text-slate-700 shadow-sm flex items-center space-x-2.5 transition cursor-pointer">
-                <span>🔘</span><span>Bluetoothコマンド用ボタン</span>
+                <span>🔘</span><span>コマンドボタン</span>
               </button>
               <button onclick="addWebVisualWidget('sensor')" class="w-full text-left bg-white hover:bg-purple-50 border border-slate-200 hover:border-purple-300 rounded-xl px-3.5 py-2 font-bold text-slate-700 shadow-sm flex items-center space-x-2.5 transition cursor-pointer">
                 <span>📊</span><span>ESP32返送値表示ブロック</span>
@@ -866,7 +913,7 @@
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-500 mb-1">ページタイトル</label>
-              <input id="vdPageTitle" type="text" value="ESP32 Bluetoothコントローラー" onchange="updateWebDesignStateFromGlobal()"
+              <input id="vdPageTitle" type="text" value="ESP32 コントローラー" onchange="updateWebDesignStateFromGlobal()"
                 class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-800 outline-none focus:border-indigo-500" />
             </div>
             <div class="flex items-center justify-between">
@@ -901,7 +948,7 @@
           </div>
           <div id="vdPhoneFrame" class="w-[332px] min-h-[560px] rounded-[34px] border-[6px] border-slate-800 shadow-2xl p-[10px] flex flex-col transition-colors shrink-0" style="background-color: #0b1120;">
             <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 px-2 pb-2.5 border-b border-white/10 mb-2.5 shrink-0">
-              <span>🔵 Web Bluetooth (BLE)</span>
+              <span>🌐 Wi-Fi / Bluetooth</span>
               <span id="vdDragCoordBadge" class="text-sky-400">300px 基準</span>
             </div>
             <div id="vdCanvasList" class="w-[300px] mx-auto flex-1 relative"></div>
@@ -1064,7 +1111,7 @@
       <div class="flex items-center justify-between border-b pb-2.5">
         <div class="flex items-center gap-2">
           <h3 class="font-bold text-base text-slate-800">❓ クイックスタートガイド（Bluetooth / BLE）</h3>
-          <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-mono font-bold">v1.0.1</span>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-mono font-bold">v1.1.0</span>
         </div>
         <button onclick="closeModal('helpModal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">&times;</button>
       </div>
@@ -1081,7 +1128,7 @@
         </div>
       </div>
       <div class="flex items-center justify-between pt-1 border-t border-slate-100">
-        <span class="text-[10px] font-mono text-slate-500">ESP-Block Studio <b class="text-slate-700">v1.0.1</b>（2026-12-18 更新）</span>
+        <span class="text-[10px] font-mono text-slate-500">ESP-Block Studio <b class="text-slate-700">v1.1.0</b>（2026-12-24 更新）</span>
         <button onclick="closeModal('helpModal')" class="bg-blue-600 text-white font-bold px-4 py-2 rounded-lg cursor-pointer">OK</button>
       </div>
     </div>
@@ -1567,6 +1614,104 @@
             .appendField(new Blockly.FieldDropdown(dacMenu), "PIN")
             .appendField("のアナログ出力を");
           this.appendDummyInput().appendField("に設定 (0〜255)");
+          this.setInputsInline(true); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#3b82f6");
+        }
+      };
+
+      Blockly.Blocks['esp_am_output'] = {
+        init: function() {
+          this.appendDummyInput()
+            .appendField("📻 AM変調出力 ピン")
+            .appendField(new Blockly.FieldDropdown(pinMenu), "PIN")
+            .appendField("モード")
+            .appendField(new Blockly.FieldDropdown([["低周波(波形学習)", "LOW"], ["高周波PWM(キャリア)", "RF"]]), "MODE");
+          this.appendValueInput("CARRIER").setCheck("Number").appendField("搬送波(Hz)");
+          this.appendValueInput("DEPTH").setCheck("Number").appendField("変調度(%)");
+          this.appendValueInput("SRC").setCheck("Number").appendField("ソース(-100〜100)");
+          const _b = document.getElementById('boardSelect')?.value || 'esp32s3';
+          this.setFieldValue(isClassicEsp32(_b) ? '25' : (_b === 'ts_esp32s3' ? '10' : '4'), 'PIN');
+          this.setInputsInline(true); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#3b82f6");
+        }
+      };
+
+      Blockly.Blocks['esp_am_tone'] = {
+        init: function() {
+          this.appendDummyInput()
+            .appendField("📻 AM変調(内蔵波形) ピン")
+            .appendField(new Blockly.FieldDropdown(pinMenu), "PIN");
+          this.appendValueInput("CARRIER").setCheck("Number").appendField("搬送波(Hz)");
+          this.appendValueInput("MOD").setCheck("Number").appendField("変調波(Hz)");
+          this.appendValueInput("DEPTH").setCheck("Number").appendField("変調度(%)");
+          const _b = document.getElementById('boardSelect')?.value || 'esp32s3';
+          this.setFieldValue(isClassicEsp32(_b) ? '25' : (_b === 'ts_esp32s3' ? '10' : '4'), 'PIN');
+          this.setInputsInline(true); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#3b82f6");
+        }
+      };
+
+      Blockly.Blocks['esp_am_stop'] = {
+        init: function() {
+          this.appendDummyInput()
+            .appendField("⏹️ AM変調を停止 ピン")
+            .appendField(new Blockly.FieldDropdown(pinMenu), "PIN");
+          const _b = document.getElementById('boardSelect')?.value || 'esp32s3';
+          this.setFieldValue(isClassicEsp32(_b) ? '25' : (_b === 'ts_esp32s3' ? '10' : '4'), 'PIN');
+          this.setInputsInline(true); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#3b82f6");
+        }
+      };
+
+      Blockly.Blocks['esp_max98357_init'] = {
+        init: function() {
+          this.appendDummyInput()
+            .appendField("🔊 MAX98357A アンプ初期化 BCLK")
+            .appendField(new Blockly.FieldDropdown(pinMenu), "BCLK")
+            .appendField("LRC")
+            .appendField(new Blockly.FieldDropdown(pinMenu), "LRC")
+            .appendField("DIN")
+            .appendField(new Blockly.FieldDropdown(pinMenu), "DIN")
+            .appendField(new Blockly.FieldDropdown([["8000Hz", "8000"], ["16000Hz", "16000"]]), "RATE");
+          const _b = document.getElementById('boardSelect')?.value || 'esp32s3';
+          if (isClassicEsp32(_b)) {
+            this.setFieldValue('26', 'BCLK'); this.setFieldValue('27', 'LRC'); this.setFieldValue('14', 'DIN');
+          } else if (_b === 'ts_esp32s3') {
+            this.setFieldValue('10', 'BCLK'); this.setFieldValue('11', 'LRC'); this.setFieldValue('12', 'DIN');
+          } else {
+            this.setFieldValue('1', 'BCLK'); this.setFieldValue('2', 'LRC'); this.setFieldValue('3', 'DIN');
+          }
+          this.setInputsInline(true); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#3b82f6");
+        }
+      };
+
+      Blockly.Blocks['esp_max98357_tone'] = {
+        init: function() {
+          this.appendValueInput("FREQ").setCheck("Number").appendField("🔊 MAX98357A 音を鳴らす 周波数(Hz)");
+          this.appendValueInput("SEC").setCheck("Number").appendField("長さ(秒)");
+          this.appendValueInput("VOL").setCheck("Number").appendField("音量(%)");
+          this.setInputsInline(true); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#3b82f6");
+        }
+      };
+
+      Blockly.Blocks['esp_max98357_am_tone'] = {
+        init: function() {
+          this.appendValueInput("CARRIER").setCheck("Number").appendField("📻 MAX98357A AM変調音 搬送波(Hz)");
+          this.appendValueInput("MOD").setCheck("Number").appendField("変調波(Hz)");
+          this.appendValueInput("DEPTH").setCheck("Number").appendField("変調度(%)");
+          this.appendValueInput("SEC").setCheck("Number").appendField("長さ(秒)");
+          this.appendValueInput("VOL").setCheck("Number").appendField("音量(%)");
+          this.setInputsInline(true); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#3b82f6");
+        }
+      };
+
+      Blockly.Blocks['esp_max98357_sample'] = {
+        init: function() {
+          this.appendValueInput("VAL").setCheck("Number").appendField("🔊 MAX98357A 波形出力(-100〜100)");
+          this.appendValueInput("VOL").setCheck("Number").appendField("音量(%)");
+          this.setInputsInline(true); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#3b82f6");
+        }
+      };
+
+      Blockly.Blocks['esp_max98357_stop'] = {
+        init: function() {
+          this.appendDummyInput().appendField("⏹️ MAX98357A 停止");
           this.setInputsInline(true); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#3b82f6");
         }
       };
@@ -2157,6 +2302,89 @@
           this.setOutput(true, "Boolean"); this.setColour("#0891b2");
         }
       };
+
+      Blockly.Blocks['esp_inmp441_init'] = {
+        init: function() {
+          this.appendDummyInput()
+            .appendField("🎙️ INMP441 マイク初期化 SCK")
+            .appendField(new Blockly.FieldDropdown(pinMenu), "SCK")
+            .appendField("WS")
+            .appendField(new Blockly.FieldDropdown(pinMenu), "WS")
+            .appendField("SD")
+            .appendField(new Blockly.FieldDropdown(pinMenu), "SD")
+            .appendField("ch")
+            .appendField(new Blockly.FieldDropdown([["L (L/R→GND)", "L"], ["R (L/R→3V3)", "R"]]), "CH")
+            .appendField(new Blockly.FieldDropdown([["8000Hz", "8000"], ["16000Hz", "16000"]]), "RATE");
+          const _b = document.getElementById('boardSelect')?.value || 'esp32s3';
+          if (isClassicEsp32(_b)) {
+            this.setFieldValue('32', 'SCK'); this.setFieldValue('25', 'WS'); this.setFieldValue('33', 'SD');
+          } else if (_b === 'ts_esp32s3') {
+            this.setFieldValue('5', 'SCK'); this.setFieldValue('6', 'WS'); this.setFieldValue('9', 'SD');
+          } else {
+            this.setFieldValue('4', 'SCK'); this.setFieldValue('5', 'WS'); this.setFieldValue('6', 'SD');
+          }
+          this.setInputsInline(true); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#0891b2");
+        }
+      };
+
+      Blockly.Blocks['esp_inmp441_level'] = {
+        init: function() {
+          this.appendDummyInput().appendField("🎙️ INMP441 音量 (0〜100%)");
+          this.setOutput(true, "Number"); this.setColour("#0891b2");
+        }
+      };
+
+      Blockly.Blocks['esp_inmp441_raw'] = {
+        init: function() {
+          this.appendDummyInput().appendField("🎙️ INMP441 波形振幅 (-100〜100)");
+          this.setOutput(true, "Number"); this.setColour("#0891b2");
+        }
+      };
+
+      Blockly.Blocks['esp_cam_init'] = {
+        init: function() {
+          this.appendDummyInput()
+            .appendField("📷 OV3660 カメラ初期化")
+            .appendField(new Blockly.FieldDropdown([["ESP32-S3 CAM", "S3CAM"], ["ESP32-CAM (AI-Thinker)", "ESPCAM"]]), "BOARD")
+            .appendField("サイズ")
+            .appendField(new Blockly.FieldDropdown([["QQVGA (160×120)", "QQVGA"], ["QVGA (320×240)", "QVGA"], ["VGA (640×480)", "VGA"], ["SVGA (800×600)", "SVGA"]]), "SIZE")
+            .appendField("画質")
+            .appendField(new Blockly.FieldDropdown([["高 (10)", "10"], ["標準 (12)", "12"], ["軽 (20)", "20"]]), "QUAL");
+          this.setInputsInline(true); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#0891b2");
+        }
+      };
+
+      Blockly.Blocks['esp_cam_capture'] = {
+        init: function() {
+          this.appendValueInput("FILE").setCheck("String").appendField("📷 カメラ撮影して保存 ファイル名");
+          this.setInputsInline(true); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#0891b2");
+        }
+      };
+
+      Blockly.Blocks['esp_cam_flip'] = {
+        init: function() {
+          this.appendDummyInput()
+            .appendField("📷 カメラ反転 上下")
+            .appendField(new Blockly.FieldDropdown([["OFF", "0"], ["ON", "1"]]), "VF")
+            .appendField("左右")
+            .appendField(new Blockly.FieldDropdown([["OFF", "0"], ["ON", "1"]]), "HM");
+          this.setInputsInline(true); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#0891b2");
+        }
+      };
+
+      Blockly.Blocks['esp_cam_last_size'] = {
+        init: function() {
+          this.appendDummyInput().appendField("📷 直前の撮影サイズ (byte)");
+          this.setOutput(true, "Number"); this.setColour("#0891b2");
+        }
+      };
+
+      Blockly.Blocks['esp_cam_deinit'] = {
+        init: function() {
+          this.appendDummyInput().appendField("⏹️ カメラを停止");
+          this.setInputsInline(true); this.setPreviousStatement(true); this.setNextStatement(true); this.setColour("#0891b2");
+        }
+      };
       Blockly.Blocks['esp_ultrasonic_read'] = {
         init: function() {
           this.appendDummyInput()
@@ -2734,6 +2962,35 @@
           <block type="esp_digital_read"></block>
           <block type="esp_pwm_write"><value name="VAL"><shadow type="math_number"><field name="NUM">512</field></shadow></value></block>
           <block type="esp_dac_write"><value name="VAL"><shadow type="math_number"><field name="NUM">128</field></shadow></value></block>
+          <block type="esp_am_output">
+            <value name="CARRIER"><shadow type="math_number"><field name="NUM">1000</field></shadow></value>
+            <value name="DEPTH"><shadow type="math_number"><field name="NUM">80</field></shadow></value>
+            <value name="SRC"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+          </block>
+          <block type="esp_am_tone">
+            <value name="CARRIER"><shadow type="math_number"><field name="NUM">1000</field></shadow></value>
+            <value name="MOD"><shadow type="math_number"><field name="NUM">100</field></shadow></value>
+            <value name="DEPTH"><shadow type="math_number"><field name="NUM">80</field></shadow></value>
+          </block>
+          <block type="esp_am_stop"></block>
+          <block type="esp_max98357_init"></block>
+          <block type="esp_max98357_tone">
+            <value name="FREQ"><shadow type="math_number"><field name="NUM">440</field></shadow></value>
+            <value name="SEC"><shadow type="math_number"><field name="NUM">0.5</field></shadow></value>
+            <value name="VOL"><shadow type="math_number"><field name="NUM">40</field></shadow></value>
+          </block>
+          <block type="esp_max98357_am_tone">
+            <value name="CARRIER"><shadow type="math_number"><field name="NUM">1000</field></shadow></value>
+            <value name="MOD"><shadow type="math_number"><field name="NUM">100</field></shadow></value>
+            <value name="DEPTH"><shadow type="math_number"><field name="NUM">80</field></shadow></value>
+            <value name="SEC"><shadow type="math_number"><field name="NUM">1.0</field></shadow></value>
+            <value name="VOL"><shadow type="math_number"><field name="NUM">40</field></shadow></value>
+          </block>
+          <block type="esp_max98357_sample">
+            <value name="VAL"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+            <value name="VOL"><shadow type="math_number"><field name="NUM">50</field></shadow></value>
+          </block>
+          <block type="esp_max98357_stop"></block>
           <block type="esp_analog_read"></block>
           <block type="esp_servo_write"><value name="ANGLE"><shadow type="math_number"><field name="NUM">90</field></shadow></value></block>
           <block type="esp_continuous_servo_write"><value name="SPEED"><shadow type="math_number"><field name="NUM">80</field></shadow></value></block>
@@ -2844,6 +3101,16 @@
             <value name="VAL"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
           </block>
           <block type="esp_ec11_button"></block>
+          <block type="esp_inmp441_init"></block>
+          <block type="esp_inmp441_level"></block>
+          <block type="esp_inmp441_raw"></block>
+          <block type="esp_cam_init"></block>
+          <block type="esp_cam_capture">
+            <value name="FILE"><shadow type="text"><field name="TEXT">photo.jpg</field></shadow></value>
+          </block>
+          <block type="esp_cam_flip"></block>
+          <block type="esp_cam_last_size"></block>
+          <block type="esp_cam_deinit"></block>
         </category>
         <category name="イベント" colour="#eab308">
           <block type="esp_on_start"></block>
@@ -2961,10 +3228,10 @@
     `;
 
     // =========================================================================
-    // 4. ビジュアルWeb画面デザイナー（サイズ[標準/1/2/1/4]・自由配置＆隙間調整・Bluetooth操作HTML生成）
+    // 4. ビジュアルWeb画面デザイナー（サイズ[標準/1/2/1/4]・自由配置＆隙間調整・Web操作HTML生成）
     // =========================================================================
     let webDesignState = {
-      title: "ESP32 Bluetoothコントローラー",
+      title: "ESP32 コントローラー",
       bgColor: "#0b1120",
       autoRefresh: true,
       layoutMode: "grid",
@@ -2972,7 +3239,7 @@
       alignGap: 10,
       selectedId: "w_title",
       widgets: [
-        { id: "w_title", type: "text", text: "ESP32 Bluetooth リモコン", fontSize: 20, color: "#ffffff", align: "center", widthSize: "1", marginTop: 0, x: 10, y: 10 },
+        { id: "w_title", type: "text", text: "ESP32 リモコン", fontSize: 20, color: "#ffffff", align: "center", widthSize: "1", marginTop: 0, x: 10, y: 10 },
         { id: "w_box", type: "box", label: "ステータスランプ", bgColor: "#10b981", textColor: "#ffffff", height: 46, radius: 14, widthSize: "1", marginTop: 0, x: 10, y: 54 },
         { id: "w_btn1", type: "button", label: "💡 ON (/on)", path: "/on", bgColor: "#2563eb", textColor: "#ffffff", widthSize: "1/2", marginTop: 0, x: 10, y: 112 },
         { id: "w_btn2", type: "button", label: "🩵 モード2 (/btn2)", path: "/btn2", bgColor: "#0891b2", textColor: "#ffffff", widthSize: "1/2", marginTop: 0, x: 156, y: 112 },
@@ -3051,7 +3318,7 @@
       if (!workspace) return;
       if (saveHistory) pushWebDesignHistory();
 
-      let devTitle = "ESP32 Bluetoothコントローラー";
+      let devTitle = "ESP32 コントローラー";
       const bleBlocks = [...workspace.getBlocksByType('esp_wifi_ap', false), ...workspace.getBlocksByType('esp_wifi_connect', false)];
       const wlanBlocks = [...workspace.getBlocksByType('esp_wlan_ap', false), ...workspace.getBlocksByType('esp_wlan_connect', false)];
       if (wlanBlocks.length > 0) {
@@ -3287,11 +3554,11 @@
         ];
         webDesignState.selectedId = "w1";
       } else {
-        webDesignState.title = "ESP32 Bluetoothコントローラー";
+        webDesignState.title = "ESP32 コントローラー";
         webDesignState.bgColor = "#0b1120";
         webDesignState.autoRefresh = true;
         webDesignState.widgets = [
-          { id: "w_title", type: "text", text: "ESP32 Bluetooth リモコン", fontSize: 20, color: "#ffffff", align: "center", widthSize: "1", marginTop: 0, x: 10, y: 10 },
+          { id: "w_title", type: "text", text: "ESP32 リモコン", fontSize: 20, color: "#ffffff", align: "center", widthSize: "1", marginTop: 0, x: 10, y: 10 },
           { id: "w_box", type: "box", label: "ステータスランプ", bgColor: "#10b981", textColor: "#ffffff", height: 46, radius: 14, widthSize: "1", marginTop: 0, x: 10, y: 54 },
           { id: "w_btn1", type: "button", label: "🟢 緑ON (/on)", path: "/on", bgColor: "#16a34a", textColor: "#ffffff", widthSize: "1/2", marginTop: 0, x: 10, y: 112 },
           { id: "w_btn2", type: "button", label: "🔴 赤ON (/btn2)", path: "/btn2", bgColor: "#dc2626", textColor: "#ffffff", widthSize: "1/2", marginTop: 0, x: 156, y: 112 },
@@ -3308,7 +3575,7 @@
     function updateWebDesignStateFromGlobal() {
       pushWebDesignHistory();
       _webUiManuallyEdited = true;
-      webDesignState.title = document.getElementById('vdPageTitle')?.value || "ESP32 Bluetoothコントローラー";
+      webDesignState.title = document.getElementById('vdPageTitle')?.value || "ESP32 コントローラー";
       webDesignState.bgColor = document.getElementById('vdBgColor')?.value || "#0b1120";
       webDesignState.autoRefresh = !!document.getElementById('vdAutoRefresh')?.checked;
       const gapEl = document.getElementById('vdGridGap');
@@ -3901,7 +4168,7 @@
               </button>
             </div>
           </div>
-          <div><label class="block font-bold text-slate-500 mb-1">${isHold ? '押したときのコマンド (例: /f, /r, /l)' : '送信Bluetoothコマンド (例: /on, /off, /btn2)'}</label>
+          <div><label class="block font-bold text-slate-500 mb-1">${isHold ? '押したときのコマンド (例: /f, /r, /l)' : '送信コマンド (例: /on, /off, /btn2)'}</label>
             <input type="text" value="${escapeHtmlStr(sel.path)}" onchange="updateSelectedWidgetProp('path', this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono" /></div>
           ${isHold ? `<div><label class="block font-bold text-slate-500 mb-1">離したときの停止コマンド (例: /stop, /off)</label>
             <input type="text" value="${escapeHtmlStr(sel.releasePath || '/stop')}" onchange="updateSelectedWidgetProp('releasePath', this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono" /></div>` : ''}
@@ -3942,7 +4209,7 @@
               </button>
             </div>
           </div>
-          <div><label class="block font-bold text-slate-500 mb-1">送信Bluetoothコマンド (例: /slider → /slider:90)</label>
+          <div><label class="block font-bold text-slate-500 mb-1">送信コマンド (例: /slider → /slider:90)</label>
             <input type="text" value="${escapeHtmlStr(sel.path)}" onchange="updateSelectedWidgetProp('path', this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono" /></div>
           <div class="grid grid-cols-3 gap-1.5">
             <div><label class="block font-bold text-slate-500 mb-1">最小値</label>
@@ -4289,6 +4556,9 @@ ${scriptClose}`;
         case 'esp_qmi8658_read': return `readQmi8658("${b.getFieldValue('AXIS')}", ${b.getFieldValue('SDA')}, ${b.getFieldValue('SCL')})`;
         case 'esp_ec11_value': return `_ec11Count`;
         case 'esp_ec11_button': return `(digitalRead(${b.getFieldValue('PIN')}) == LOW)`;
+        case 'esp_inmp441_level': return `0 /* INMP441 I2S 音量(0-100) */`;
+        case 'esp_inmp441_raw': return `0 /* INMP441 I2S 振幅(-100..100) */`;
+        case 'esp_cam_last_size': return `_camLastSize`;
         case 'esp_wifi_connected': return `_bleConnected`;
         case 'esp_wifi_ip': return `_bleDeviceName`;
         case 'esp_webserver_has_req': return `hasBleCmd()`;
@@ -4526,6 +4796,45 @@ ${scriptClose}`;
             break;
           case 'esp_ec11_reset':
             code += `${indent}_ec11Count = ${exprCpp(b,'VAL','0')};\n`;
+            break;
+          case 'esp_inmp441_init':
+            code += `${indent}// INMP441 I2Sマイク初期化: SCK=${b.getFieldValue('SCK')} WS=${b.getFieldValue('WS')} SD=${b.getFieldValue('SD')} ch=${b.getFieldValue('CH')} ${b.getFieldValue('RATE')}Hz\n`;
+            break;
+          case 'esp_am_output':
+            code += `${indent}// AM変調出力 pin=${b.getFieldValue('PIN')} mode=${b.getFieldValue('MODE')} carrier=${exprCpp(b,'CARRIER','1000')}Hz depth=${exprCpp(b,'DEPTH','80')}% src=${exprCpp(b,'SRC','0')}\n`;
+            break;
+          case 'esp_am_tone':
+            code += `${indent}// AM変調(内蔵波形) pin=${b.getFieldValue('PIN')} carrier=${exprCpp(b,'CARRIER','1000')}Hz mod=${exprCpp(b,'MOD','100')}Hz depth=${exprCpp(b,'DEPTH','80')}%\n`;
+            break;
+          case 'esp_am_stop':
+            code += `${indent}// AM変調停止 pin=${b.getFieldValue('PIN')}\n`;
+            break;
+          case 'esp_max98357_init':
+            code += `${indent}// MAX98357A I2Sアンプ初期化: BCLK=${b.getFieldValue('BCLK')} LRC=${b.getFieldValue('LRC')} DIN=${b.getFieldValue('DIN')} ${b.getFieldValue('RATE')}Hz\n`;
+            break;
+          case 'esp_max98357_tone':
+            code += `${indent}// MAX98357A 音出力 freq=${exprCpp(b,'FREQ','440')}Hz sec=${exprCpp(b,'SEC','0.5')} vol=${exprCpp(b,'VOL','40')}%\n`;
+            break;
+          case 'esp_max98357_am_tone':
+            code += `${indent}// MAX98357A AM変調音 carrier=${exprCpp(b,'CARRIER','1000')}Hz mod=${exprCpp(b,'MOD','100')}Hz depth=${exprCpp(b,'DEPTH','80')}% sec=${exprCpp(b,'SEC','1.0')} vol=${exprCpp(b,'VOL','40')}%\n`;
+            break;
+          case 'esp_max98357_sample':
+            code += `${indent}// MAX98357A 波形出力 val=${exprCpp(b,'VAL','0')} vol=${exprCpp(b,'VOL','50')}%\n`;
+            break;
+          case 'esp_max98357_stop':
+            code += `${indent}// MAX98357A 停止\n`;
+            break;
+          case 'esp_cam_init':
+            code += `${indent}// OV3660 カメラ初期化 board=${b.getFieldValue('BOARD')} size=${b.getFieldValue('SIZE')} qual=${b.getFieldValue('QUAL')} (esp_camera.h)\n`;
+            break;
+          case 'esp_cam_capture':
+            code += `${indent}// カメラ撮影して保存 file=${exprCpp(b,'FILE','"photo.jpg"')}\n`;
+            break;
+          case 'esp_cam_flip':
+            code += `${indent}// カメラ反転 vflip=${b.getFieldValue('VF')} hmirror=${b.getFieldValue('HM')}\n`;
+            break;
+          case 'esp_cam_deinit':
+            code += `${indent}// カメラ停止\n`;
             break;
           case 'esp_tft_bg_image':
             code += `${indent}// 背景JPEG (320x240): ${b.getFieldValue('FILE') || 'bg.rgb565'} (SD/SPIFFSから読込)\n`;
@@ -5227,6 +5536,9 @@ ${scriptClose}`;
         case 'esp_qmi8658_read': return `_qmi8658_read(${b.getFieldValue('SDA')}, ${b.getFieldValue('SCL')}, ${JSON.stringify(b.getFieldValue('AXIS'))})`;
         case 'esp_ec11_value': return `_ec11_val()`;
         case 'esp_ec11_button': return `_ec11_btn(${b.getFieldValue('PIN')})`;
+        case 'esp_inmp441_level': return `_inmp441_level()`;
+        case 'esp_inmp441_raw': return `_inmp441_raw()`;
+        case 'esp_cam_last_size': return `_cam_last_size`;
         case 'esp_wifi_connected': return `_ble_is_connected()`;
         case 'esp_wifi_ip': return `_ble_get_name()`;
         case 'esp_webserver_has_req': return `_web_poll_req()`;
@@ -5460,6 +5772,45 @@ ${scriptClose}`;
             break;
           case 'esp_ec11_reset':
             code += `${indent}_ec11_set(${exprPy(b,'VAL','0')})\n`;
+            break;
+          case 'esp_inmp441_init':
+            code += `${indent}_inmp441_init(${b.getFieldValue('SCK')}, ${b.getFieldValue('WS')}, ${b.getFieldValue('SD')}, ${JSON.stringify(b.getFieldValue('CH'))}, ${b.getFieldValue('RATE')})\n`;
+            break;
+          case 'esp_am_output':
+            code += `${indent}_am_output(${b.getFieldValue('PIN')}, ${JSON.stringify(b.getFieldValue('MODE'))}, ${exprPy(b,'CARRIER','1000')}, ${exprPy(b,'DEPTH','80')}, ${exprPy(b,'SRC','0')})\n`;
+            break;
+          case 'esp_am_tone':
+            code += `${indent}_am_tone(${b.getFieldValue('PIN')}, ${exprPy(b,'CARRIER','1000')}, ${exprPy(b,'MOD','100')}, ${exprPy(b,'DEPTH','80')})\n`;
+            break;
+          case 'esp_am_stop':
+            code += `${indent}_am_stop(${b.getFieldValue('PIN')})\n`;
+            break;
+          case 'esp_max98357_init':
+            code += `${indent}_max98357_init(${b.getFieldValue('BCLK')}, ${b.getFieldValue('LRC')}, ${b.getFieldValue('DIN')}, ${b.getFieldValue('RATE')})\n`;
+            break;
+          case 'esp_max98357_tone':
+            code += `${indent}_max98357_tone(${exprPy(b,'FREQ','440')}, ${exprPy(b,'SEC','0.5')}, ${exprPy(b,'VOL','40')})\n`;
+            break;
+          case 'esp_max98357_am_tone':
+            code += `${indent}_max98357_am_tone(${exprPy(b,'CARRIER','1000')}, ${exprPy(b,'MOD','100')}, ${exprPy(b,'DEPTH','80')}, ${exprPy(b,'SEC','1.0')}, ${exprPy(b,'VOL','40')})\n`;
+            break;
+          case 'esp_max98357_sample':
+            code += `${indent}_max98357_sample(${exprPy(b,'VAL','0')}, ${exprPy(b,'VOL','50')})\n`;
+            break;
+          case 'esp_max98357_stop':
+            code += `${indent}_max98357_stop()\n`;
+            break;
+          case 'esp_cam_init':
+            code += `${indent}_cam_init(${JSON.stringify(b.getFieldValue('BOARD'))}, ${JSON.stringify(b.getFieldValue('SIZE'))}, ${b.getFieldValue('QUAL')})\n`;
+            break;
+          case 'esp_cam_capture':
+            code += `${indent}_cam_capture(${exprPy(b,'FILE',"'photo.jpg'")})\n`;
+            break;
+          case 'esp_cam_flip':
+            code += `${indent}_cam_flip(${b.getFieldValue('VF')}, ${b.getFieldValue('HM')})\n`;
+            break;
+          case 'esp_cam_deinit':
+            code += `${indent}_cam_deinit()\n`;
             break;
           case 'esp_tft_bg_image':
             code += `${indent}_tft_bg_show(${JSON.stringify(b.getFieldValue('FILE') || 'bg.rgb565')})\n`;
@@ -5743,10 +6094,21 @@ ${scriptClose}`;
       }
       if (!mainBody.trim() && !irqSetup.trim()) mainBody = "print('ESP-Block Studio Ready!')\n";
 
+      const _usedPy = `${mainBody}\n${procDefs}\n${irqSetup}\n${labelDefs}`;
+      const needBmp280 = _usedPy.includes('_bmp280_');
+      const needQmi8658 = _usedPy.includes('_qmi8658_');
+      const needEc11 = _usedPy.includes('_ec11_');
+      const needInmp441 = _usedPy.includes('_inmp441_');
+      const needAm = _usedPy.includes('_am_');
+      const needMax98357 = _usedPy.includes('_max98357_');
+      const needCam = _usedPy.includes('_cam_');
+      const needTft = _usedPy.includes('_tft_');
+      const needBleWifiEspNow = /_ble_|_web_|_wlan_|_http_|_espnow_|_is_slider_cmd|_get_slider_val/.test(_usedPy);
       return [
         `# ESP-Block Studio 自動生成 MicroPython (main.py - Bluetooth BLE UART対応)`,
         `from machine import Pin, ADC, PWM, SoftI2C, time_pulse_us`,
         `import time, math, random, ubluetooth, sys, json`,
+        `time = globals().get('_ble_time', time)`,
         `from micropython import const`,
         `try:`,
         `    import uselect`,
@@ -5776,6 +6138,14 @@ ${scriptClose}`;
         ...userVarInitLines,
         `_timer_start = time.ticks_ms()`,
         `_rgb_brightness = 0.35`,
+        `if getattr(print, '__name__', '') != '_ble_print':`,
+        `    _orig_print = print`,
+        `    def print(*a, **kw):`,
+        `        _orig_print(*a, **kw)`,
+        `        _l = globals().get('_ble_loader')`,
+        `        if _l and len(getattr(_l, 'conns', ())) > 0 and not getattr(_l, 'uploading', False):`,
+        `            try: _l.send_line(kw.get('sep', ' ').join(str(x) for x in a)[:120])`,
+        `            except Exception: pass`,
         `_pwm_cache = {}`,
         `_dac_cache = {}`,
         `_servo_cache = {}`,
@@ -6031,6 +6401,7 @@ ${scriptClose}`;
           `    if _oled: _oled.fb.fill_rect(int(x), int(y), 128 - int(x), 8, 0); _oled.fb.text(str(txt), int(x), int(y), 1); _oled.show()`,
         ] : []),
         ...((mainBody + procDefs + labelDefs + irqSetup).includes('_bmp280_read') ? [
+        ...(needBmp280 ? [
           `_bmp280_cache = {}`,
           `def _bmp280_read(sda, scl, kind="TEMP"):`,
           `    import struct`,
@@ -6075,6 +6446,8 @@ ${scriptClose}`;
           `        print("BMP280読取エラー:", e); return 0.0`,
         ] : []),
         ...((mainBody + procDefs + labelDefs + irqSetup).includes('_qmi8658_read') ? [
+        ] : []),
+        ...(needQmi8658 ? [
           `_qmi8658_cache = {}`,
           `def _qmi8658_read(sda, scl, axis="AX"):`,
           `    import struct`,
@@ -6109,6 +6482,8 @@ ${scriptClose}`;
           `        print("QMI8658C読取エラー:", e); return 0.0`,
         ] : []),
         ...((mainBody + procDefs + labelDefs + irqSetup).includes('_ec11_') ? [
+        ] : []),
+        ...(needEc11 ? [
           `_ec11_count = 0`,
           `_ec11_last_a = 1`,
           `_ec11_pins = None`,
@@ -6132,8 +6507,226 @@ ${scriptClose}`;
           `def _ec11_btn(pin):`,
           `    return Pin(int(pin), Pin.IN, Pin.PULL_UP).value() == 0`,
         ] : []),
+        ...((mainBody + procDefs + labelDefs + irqSetup).includes('_inmp441_') ? [
+          ``,
+        ] : []),
+        ...(needInmp441 ? [
+          `# --- INMP441 I2S デジタルMEMSマイク ---`,
+          `_i2s_mic = None`,
+          `_i2s_buf = bytearray(256)`,
+          `def _inmp441_init(sck, ws, sd, ch="L", rate=8000):`,
+          `    global _i2s_mic`,
+          `    from machine import I2S`,
+          `    if _i2s_mic is not None:`,
+          `        try: _i2s_mic.deinit()`,
+          `        except Exception: pass`,
+          `    _i2s_mic = I2S(0, sck=Pin(int(sck)), ws=Pin(int(ws)), sd=Pin(int(sd)), mode=I2S.RX, bits=32, format=I2S.MONO, rate=int(rate), ibuf=4096)`,
+          `def _inmp441_read_samples():`,
+          `    if _i2s_mic is None: return []`,
+          `    import struct`,
+          `    try:`,
+          `        n = _i2s_mic.readinto(_i2s_buf)`,
+          `        cnt = n // 4`,
+          `        if cnt <= 0: return []`,
+          `        return struct.unpack('<' + 'i' * cnt, _i2s_buf[:cnt * 4])`,
+          `    except Exception:`,
+          `        return []`,
+          `def _inmp441_level():`,
+          `    ss = _inmp441_read_samples()`,
+          `    if not ss: return 0`,
+          `    avg = sum(abs(v >> 16) for v in ss) / len(ss)`,
+          `    return int(max(0, min(100, (avg / 4000.0) * 100.0)))`,
+          `def _inmp441_raw():`,
+          `    ss = _inmp441_read_samples()`,
+          `    if not ss: return 0`,
+          `    v = ss[-1] >> 16`,
+          `    return int(max(-100, min(100, (v / 8000.0) * 100.0)))`,
+        ] : []),
+        ...((mainBody + procDefs + labelDefs + irqSetup).includes('_am_') ? [
+          ``,
+        ] : []),
+        ...(needAm ? [
+          `# --- AM変調出力 (低周波: DAC/PWM波形, 高周波: LEDC PWMキャリア) ---`,
+          `_am_pwms = {}`,
+          `_am_dacs = {}`,
+          `def _am_get_pwm(pin, freq_hz):`,
+          `    p = int(pin)`,
+          `    f = max(10, min(2000000, int(freq_hz)))`,
+          `    if p not in _am_pwms:`,
+          `        _am_pwms[p] = PWM(Pin(p), freq=f, duty=512)`,
+          `    else:`,
+          `        try: _am_pwms[p].freq(f)`,
+          `        except Exception: pass`,
+          `    return _am_pwms[p]`,
+          `def _am_output(pin, mode, carrier_hz, depth_pct, src_val):`,
+          `    import math`,
+          `    p = int(pin)`,
+          `    m = max(0.0, min(1.0, float(depth_pct) / 100.0))`,
+          `    s = max(-1.0, min(1.0, float(src_val) / 100.0))`,
+          `    env = max(0.0, min(1.0, 0.5 * (1.0 + m * s)))`,
+          `    if mode == "LOW" and p in (25, 26):`,
+          `        try:`,
+          `            from machine import DAC`,
+          `            if p not in _am_dacs: _am_dacs[p] = DAC(Pin(p))`,
+          `            c = math.sin(2.0 * math.pi * float(carrier_hz) * (time.ticks_us() / 1000000.0))`,
+          `            _am_dacs[p].write(int(max(0, min(255, 128 + 127 * env * c))))`,
+          `            return`,
+          `        except Exception:`,
+          `            pass`,
+          `    pwm = _am_get_pwm(p, carrier_hz)`,
+          `    pwm.duty(int(max(0, min(1023, env * 1023))))`,
+          `def _am_tone(pin, carrier_hz, mod_hz, depth_pct):`,
+          `    import math`,
+          `    t = time.ticks_us() / 1000000.0`,
+          `    src = math.sin(2.0 * math.pi * float(mod_hz) * t) * 100.0`,
+          `    _am_output(pin, "LOW", carrier_hz, depth_pct, src)`,
+          `def _am_stop(pin):`,
+          `    p = int(pin)`,
+          `    if p in _am_pwms:`,
+          `        try: _am_pwms[p].deinit()`,
+          `        except Exception: pass`,
+          `        _am_pwms.pop(p, None)`,
+          `    Pin(p, Pin.OUT).value(0)`,
+        ] : []),
+        ...((mainBody + procDefs + labelDefs + irqSetup).includes('_max98357_') ? [
+          ``,
+        ] : []),
+        ...(needMax98357 ? [
+          `# --- MAX98357A I2S 3W クラスDオーディオアンプ ---`,
+          `_i2s_spk = None`,
+          `_i2s_spk_rate = 8000`,
+          `def _max98357_init(bclk, lrc, din, rate=8000):`,
+          `    global _i2s_spk, _i2s_spk_rate`,
+          `    from machine import I2S`,
+          `    if _i2s_spk is not None:`,
+          `        try: _i2s_spk.deinit()`,
+          `        except Exception: pass`,
+          `    _i2s_spk_rate = int(rate)`,
+          `    _i2s_spk = I2S(1, sck=Pin(int(bclk)), ws=Pin(int(lrc)), sd=Pin(int(din)), mode=I2S.TX, bits=16, format=I2S.MONO, rate=_i2s_spk_rate, ibuf=4096)`,
+          `def _max98357_tone(freq_hz, sec=0.5, vol_pct=40):`,
+          `    if _i2s_spk is None: return`,
+          `    import math, struct`,
+          `    f = max(20.0, float(freq_hz))`,
+          `    amp = int(32767 * max(0.0, min(100.0, float(vol_pct))) / 100.0)`,
+          `    total = max(1, int(_i2s_spk_rate * max(0.02, float(sec))))`,
+          `    chunk = 128`,
+          `    w = 2.0 * math.pi * f / _i2s_spk_rate`,
+          `    i = 0`,
+          `    while i < total:`,
+          `        n = min(chunk, total - i)`,
+          `        buf = bytearray(n * 2)`,
+          `        for k in range(n):`,
+          `            struct.pack_into('<h', buf, k * 2, int(amp * math.sin(w * (i + k))))`,
+          `        _i2s_spk.write(buf)`,
+          `        i += n`,
+          `def _max98357_am_tone(carrier_hz, mod_hz, depth_pct=80, sec=1.0, vol_pct=40):`,
+          `    if _i2s_spk is None: return`,
+          `    import math, struct`,
+          `    fc = max(20.0, float(carrier_hz))`,
+          `    fm = max(0.1, float(mod_hz))`,
+          `    m = max(0.0, min(1.0, float(depth_pct) / 100.0))`,
+          `    amp = int(32767 * max(0.0, min(100.0, float(vol_pct))) / 100.0)`,
+          `    total = max(1, int(_i2s_spk_rate * max(0.02, float(sec))))`,
+          `    chunk = 128`,
+          `    wc = 2.0 * math.pi * fc / _i2s_spk_rate`,
+          `    wm = 2.0 * math.pi * fm / _i2s_spk_rate`,
+          `    i = 0`,
+          `    while i < total:`,
+          `        n = min(chunk, total - i)`,
+          `        buf = bytearray(n * 2)`,
+          `        for k in range(n):`,
+          `            t_idx = i + k`,
+          `            env = 0.5 * (1.0 + m * math.sin(wm * t_idx))`,
+          `            struct.pack_into('<h', buf, k * 2, int(amp * env * math.sin(wc * t_idx)))`,
+          `        _i2s_spk.write(buf)`,
+          `        i += n`,
+          `def _max98357_sample(val, vol_pct=50):`,
+          `    if _i2s_spk is None: return`,
+          `    import struct`,
+          `    s = max(-1.0, min(1.0, float(val) / 100.0))`,
+          `    amp = int(32767 * max(0.0, min(100.0, float(vol_pct))) / 100.0 * s)`,
+          `    buf = struct.pack('<' + 'h' * 16, *([amp] * 16))`,
+          `    _i2s_spk.write(buf)`,
+          `def _max98357_stop():`,
+          `    global _i2s_spk`,
+          `    if _i2s_spk is not None:`,
+          `        try: _i2s_spk.deinit()`,
+          `        except Exception: pass`,
+          `        _i2s_spk = None`,
+        ] : []),
+        ...((mainBody + procDefs + labelDefs + irqSetup).includes('_cam_') ? [
+          ``,
+        ] : []),
+        ...(needCam ? [
+          `# --- OV3660 カメラ (DVP 24pin / camera対応ファームウェア用) ---`,
+          `_cam_ready = False`,
+          `_cam_last_size = 0`,
+          `_cam_mod = None`,
+          `def _cam_init(board="S3CAM", size="QVGA", qual=12):`,
+          `    global _cam_ready, _cam_mod`,
+          `    try:`,
+          `        import camera`,
+          `        _cam_mod = camera`,
+          `    except ImportError:`,
+          `        print("WARN: cameraモジュール未搭載のMicroPythonです（camera対応FWが必要です）")`,
+          `        _cam_ready = False`,
+          `        return False`,
+          `    try:`,
+          `        camera.deinit()`,
+          `    except Exception:`,
+          `        pass`,
+          `    fmap = {"QQVGA": camera.FRAME_QQVGA, "QVGA": camera.FRAME_QVGA, "VGA": camera.FRAME_VGA, "SVGA": camera.FRAME_SVGA}`,
+          `    fsize = fmap.get(str(size), camera.FRAME_QVGA)`,
+          `    try:`,
+          `        if board == "ESPCAM":`,
+          `            camera.init(0, format=camera.JPEG, framesize=fsize, fb_location=camera.PSRAM, quality=int(qual),`,
+          `                        d0=5, d1=18, d2=19, d3=21, d4=36, d5=39, d6=34, d7=35,`,
+          `                        href=23, vsync=25, pclk=22, xclk=0, siod=26, sioc=27, pwdn=32, reset=-1)`,
+          `        else:`,
+          `            camera.init(0, format=camera.JPEG, framesize=fsize, fb_location=camera.PSRAM, quality=int(qual),`,
+          `                        d0=11, d1=9, d2=8, d3=10, d4=12, d5=18, d6=17, d7=16,`,
+          `                        href=7, vsync=6, pclk=13, xclk=15, siod=4, sioc=5, pwdn=-1, reset=-1)`,
+          `        _cam_ready = True`,
+          `        return True`,
+          `    except Exception as e:`,
+          `        print("CAM INIT ERR:", e)`,
+          `        _cam_ready = False`,
+          `        return False`,
+          `def _cam_capture(filename="photo.jpg"):`,
+          `    global _cam_last_size`,
+          `    if not _cam_ready or _cam_mod is None:`,
+          `        print("WARN: カメラ未初期化です")`,
+          `        _cam_last_size = 0`,
+          `        return 0`,
+          `    buf = _cam_mod.capture()`,
+          `    if not buf:`,
+          `        _cam_last_size = 0`,
+          `        return 0`,
+          `    _cam_last_size = len(buf)`,
+          `    try:`,
+          `        with open(str(filename), "wb") as f:`,
+          `            f.write(buf)`,
+          `    except Exception as e:`,
+          `        print("CAM SAVE ERR:", e)`,
+          `    return _cam_last_size`,
+          `def _cam_flip(vf=0, hm=0):`,
+          `    if _cam_ready and _cam_mod is not None:`,
+          `        try:`,
+          `            _cam_mod.flip(int(vf))`,
+          `            _cam_mod.mirror(int(hm))`,
+          `        except Exception:`,
+          `            pass`,
+          `def _cam_deinit():`,
+          `    global _cam_ready`,
+          `    if _cam_mod is not None:`,
+          `        try: _cam_mod.deinit()`,
+          `        except Exception: pass`,
+          `    _cam_ready = False`,
+        ] : []),
         ...((mainBody + procDefs + labelDefs + irqSetup).includes('_tft_') ? [
           ``,
+        ] : []),
+        ...(needTft ? [
           `# --- 2.0インチ TFT (ST7789V 240x320 SPI) ドライバ (外部ライブラリ不要) ---`,
           `_tft = None`,
           `class _ST7789:`,
@@ -6461,6 +7054,8 @@ ${scriptClose}`;
           `    if _tft: _tft.line(x1, y1, x2, y2, int(col))`,
         ] : []),
         ``,
+        ] : []),
+        ...(needBleWifiEspNow ? [
         `# --- Bluetooth Low Energy (BLE Nordic UART Service) ---`,
         `_IRQ_CENTRAL_CONNECT = const(1)`,
         `_IRQ_CENTRAL_DISCONNECT = const(2)`,
@@ -6499,6 +7094,11 @@ ${scriptClose}`;
         ``,
         `def _ble_start(name="ESP32-Robot"):`,
         `    global _ble, _ble_tx_handle, _ble_rx_handle, _ble_dev_name, _ble_adv_payload, _ble_resp_payload`,
+        `    _ldr = globals().get('_ble_loader')`,
+        `    if _ldr is not None:`,
+        `        _ble_dev_name = getattr(_ldr, 'name', str(name))`,
+        `        print("Bluetooth(BLE) boot.pyローダー共用中! デバイス名:", _ble_dev_name)`,
+        `        return`,
         `    _ble_dev_name = str(name)`,
         `    if _ble is None: _ble = ubluetooth.BLE()`,
         `    _ble.active(False); time.sleep_ms(100); _ble.active(True)`,
@@ -6513,8 +7113,12 @@ ${scriptClose}`;
         `    _ble.gap_advertise(100000, adv_data=_ble_adv_payload, resp_data=_ble_resp_payload)`,
         `    print("Bluetooth(BLE) 起動完了! デバイス名:", _ble_dev_name)`,
         ``,
-        `def _ble_is_connected(): return len(_ble_conns) > 0`,
-        `def _ble_get_name(): return _ble_dev_name`,
+        `def _ble_is_connected():`,
+        `    _ldr = globals().get('_ble_loader')`,
+        `    return _ldr.is_connected() if _ldr is not None else len(_ble_conns) > 0`,
+        `def _ble_get_name():`,
+        `    _ldr = globals().get('_ble_loader')`,
+        `    return getattr(_ldr, 'name', _ble_dev_name) if _ldr is not None else _ble_dev_name`,
         ``,
         `def _espnow_parse_mac(mac_str):`,
         `    s = str(mac_str).strip().replace(":", "").replace("-", "").replace(" ", "")`,
@@ -6719,6 +7323,8 @@ ${scriptClose}`;
         `    return False`,
         ``,
         `def _ble_send_line(msg):`,
+        `    _ldr = globals().get('_ble_loader')`,
+        `    if _ldr is not None: _ldr.send_line(msg); return`,
         `    if not _ble_conns or _ble is None: return`,
         `    data = (str(msg) + "\\n").encode('utf-8')`,
         `    for h in list(_ble_conns):`,
@@ -6727,7 +7333,7 @@ ${scriptClose}`;
         `            except Exception: pass`,
         ``,
         `def _web_start():`,
-        `    if _ble is None: _ble_start(_ble_dev_name)`,
+        `    if globals().get('_ble_loader') is None and _ble is None: _ble_start(_ble_dev_name)`,
         ``,
         `_web_slider_vals = {}`,
         `def _is_slider_cmd(path):`,
@@ -6743,10 +7349,16 @@ ${scriptClose}`;
         ``,
         `def _web_poll_req():`,
         `    global _ble_rx_buf, _web_last_path`,
-        `    if b"\\n" not in _ble_rx_buf: return False`,
-        `    line, _ble_rx_buf = _ble_rx_buf.split(b"\\n", 1)`,
-        `    cmd = line.decode('utf-8', 'ignore').strip()`,
-        `    if not cmd: return False`,
+        `    _ldr = globals().get('_ble_loader')`,
+        `    if _ldr is not None:`,
+        `        if getattr(_ldr, 'uploading', False): time.sleep_ms(50); return False`,
+        `        cmd = _ldr.pop_user_line() if hasattr(_ldr, 'pop_user_line') else None`,
+        `        if not cmd: return False`,
+        `    else:`,
+        `        if b"\\n" not in _ble_rx_buf: return False`,
+        `        line, _ble_rx_buf = _ble_rx_buf.split(b"\\n", 1)`,
+        `        cmd = line.decode('utf-8', 'ignore').strip()`,
+        `        if not cmd: return False`,
         `    _web_last_path = cmd`,
         `    if _web_last_path == '/api/data':`,
         `        _web_reply_designed()`,
@@ -6771,6 +7383,7 @@ ${scriptClose}`;
         `        _web_reply_designed()`,
         `    return cmd_v, val_v`,
         ``,
+        ] : []),
         labelDefs.trimEnd(),
         `_basic_labels = {${labelMapEntries.join(', ')}}`,
         `class _BasicGotoExit(Exception): pass`,
@@ -6920,6 +7533,7 @@ ${scriptClose}`;
       appendSerialLog(`🔍 実機を自動判定中...${usbVid ? ' (USB VID:0x' + usbVid.toString(16).toUpperCase() + (usbPid ? ' PID:0x' + usbPid.toString(16).toUpperCase() : '') + ')' : ''}`, "text-sky-400");
 
       // Step 1: Wait briefly for readSerialLoop() to start, then request REPL prompt (Ctrl+C x2 + Enter)
+      let interruptedRunningProgram = false;
       try {
         await new Promise(r => setTimeout(r, 180));
         if (!isConnected) return;
@@ -6930,6 +7544,7 @@ ${scriptClose}`;
 
         // If main.py is looping and >>> didn't appear, send Ctrl+C twice to enter REPL cleanly
         if (!serialRxAccum.includes(">>>")) {
+          interruptedRunningProgram = true;
           for (let i = 0; i < 2; i++) {
             await writeRawSerial("\x03");
             await new Promise(r => setTimeout(r, 90));
@@ -6967,7 +7582,14 @@ ${scriptClose}`;
             return;
           }
         }
-      } catch (e) {}
+      } catch (e) {} finally {
+        if (interruptedRunningProgram && isConnected && serialPort && !isUploadingMainPy) {
+          try {
+            await writeRawSerial("\x04");
+            appendSerialLog("▶️ 実機検出完了のため、プログラムを再開しました (ソフトリセット)", "text-emerald-400");
+          } catch (e) {}
+        }
+      }
 
       // Step 2: Fallback when MicroPython is not installed yet (e.g., C++ factory demo) using USB VID
       if (usbVid === 0x10C4) {
@@ -7122,11 +7744,35 @@ ${scriptClose}`;
       appendSerialLog("🔌 USBシリアルポートを切断しました", "text-slate-400");
     }
 
+    function updateMonitorHeaderUi() {
+      const title = document.getElementById('serialMonitorTitle');
+      const bleRestart = document.getElementById('bleRestartBtn');
+      const bleStop = document.getElementById('bleStopBtn');
+      const ctrlC = document.getElementById('serialCtrlCBtn');
+      const rst = document.getElementById('serialRstBtn');
+      const usbOnly = isConnected && !isBleIdeConnected;
+      const bleOnly = isBleIdeConnected && !isConnected;
+      if (title) {
+        if (usbOnly) title.textContent = "📟 シリアルモニター (USB)";
+        else if (bleOnly) title.textContent = "🔵 BLE モニター";
+        else if (isConnected && isBleIdeConnected) title.textContent = "📟 シリアル / BLE モニター";
+        else title.textContent = (typeof isTeacherMode !== 'undefined' && !isTeacherMode) ? "🔵 BLE モニター" : "📟 シリアルモニター (USB)";
+      }
+      if (bleRestart) bleRestart.classList.toggle('hidden', !isBleIdeConnected);
+      if (bleStop) bleStop.classList.toggle('hidden', !isBleIdeConnected);
+      if (ctrlC) {
+        if (bleOnly) ctrlC.style.display = 'none';
+        else ctrlC.style.display = (typeof isTeacherMode !== 'undefined' && isTeacherMode) ? '' : 'none';
+      }
+      if (rst) rst.classList.remove('hidden');
+    }
+
     function updateUsbUiState(connected) {
       const dot = document.getElementById('usbStatusDot');
       const txt = document.getElementById('usbBtnText');
       if (dot) dot.className = connected ? "w-2 h-2 rounded-full bg-emerald-400 animate-pulse" : "w-2 h-2 rounded-full bg-sky-400";
       if (txt) txt.textContent = connected ? "切断する" : "デバイスに接続";
+      updateMonitorHeaderUi();
     }
 
     async function readSerialLoop() {
@@ -7333,6 +7979,15 @@ ${scriptClose}`;
         }
         case 'esp_ec11_value': return simEc11Count;
         case 'esp_ec11_button': return Boolean(simEc11Btns[b.getFieldValue('BTN') || 'PSH']);
+        case 'esp_inmp441_level': {
+          const raw = Number(simSensorVals.s1 ?? 0);
+          return Math.max(0, Math.min(100, Math.round(raw / 40.95)));
+        }
+        case 'esp_inmp441_raw': {
+          const raw = Number(simSensorVals.s1 ?? 2048);
+          return Math.max(-100, Math.min(100, Math.round((raw - 2048) / 20.48)));
+        }
+        case 'esp_cam_last_size': return Number(simVars['_cam_last_size'] || 0);
         case 'esp_wlan_connected': return Boolean(simVars['_wlan_ok']);
         case 'esp_wlan_ip': return simVars['_wlan_ip'] || '0.0.0.0';
         case 'esp_http_server_has_req': return false;
@@ -7956,6 +8611,74 @@ ${scriptClose}`;
             simEc11Count = Math.round(Number(evalSimExpr(b.getInputTargetBlock('VAL'))) || 0);
             const el = document.getElementById('simEc11ValText');
             if (el) el.textContent = String(simEc11Count);
+            break;
+          }
+          case 'esp_inmp441_init': {
+            appendSerialLog(`[SIM] 🎙️ INMP441 初期化 SCK:${b.getFieldValue('SCK')} WS:${b.getFieldValue('WS')} SD:${b.getFieldValue('SD')} ch:${b.getFieldValue('CH')} ${b.getFieldValue('RATE')}Hz`, "text-cyan-300");
+            break;
+          }
+          case 'esp_am_output': {
+            const c = Math.round(Number(evalSimExpr(b.getInputTargetBlock('CARRIER'))) || 1000);
+            const d = Math.round(Number(evalSimExpr(b.getInputTargetBlock('DEPTH'))) || 80);
+            const s = Math.round(Number(evalSimExpr(b.getInputTargetBlock('SRC'))) || 0);
+            appendSerialLog(`[SIM] 📻 AM変調 pin:${b.getFieldValue('PIN')} ${b.getFieldValue('MODE')} 搬送波:${c}Hz 変調度:${d}% 入力:${s}`, "text-sky-300");
+            break;
+          }
+          case 'esp_am_tone': {
+            const c = Math.round(Number(evalSimExpr(b.getInputTargetBlock('CARRIER'))) || 1000);
+            const m = Math.round(Number(evalSimExpr(b.getInputTargetBlock('MOD'))) || 100);
+            const d = Math.round(Number(evalSimExpr(b.getInputTargetBlock('DEPTH'))) || 80);
+            appendSerialLog(`[SIM] 📻 AM変調(内蔵) pin:${b.getFieldValue('PIN')} 搬送波:${c}Hz 変調波:${m}Hz 変調度:${d}%`, "text-sky-300");
+            break;
+          }
+          case 'esp_am_stop': {
+            appendSerialLog(`[SIM] ⏹️ AM変調停止 pin:${b.getFieldValue('PIN')}`, "text-slate-300");
+            break;
+          }
+          case 'esp_max98357_init': {
+            appendSerialLog(`[SIM] 🔊 MAX98357A 初期化 BCLK:${b.getFieldValue('BCLK')} LRC:${b.getFieldValue('LRC')} DIN:${b.getFieldValue('DIN')} ${b.getFieldValue('RATE')}Hz`, "text-sky-300");
+            break;
+          }
+          case 'esp_max98357_tone': {
+            const f = Math.round(Number(evalSimExpr(b.getInputTargetBlock('FREQ'))) || 440);
+            const s = Number(evalSimExpr(b.getInputTargetBlock('SEC'))) || 0.5;
+            const v = Math.round(Number(evalSimExpr(b.getInputTargetBlock('VOL'))) || 40);
+            appendSerialLog(`[SIM] 🔊 MAX98357A 音出力 ${f}Hz / ${s}s / 音量${v}%`, "text-sky-300");
+            break;
+          }
+          case 'esp_max98357_am_tone': {
+            const fc = Math.round(Number(evalSimExpr(b.getInputTargetBlock('CARRIER'))) || 1000);
+            const fm = Math.round(Number(evalSimExpr(b.getInputTargetBlock('MOD'))) || 100);
+            const d = Math.round(Number(evalSimExpr(b.getInputTargetBlock('DEPTH'))) || 80);
+            const s = Number(evalSimExpr(b.getInputTargetBlock('SEC'))) || 1.0;
+            appendSerialLog(`[SIM] 📻 MAX98357A AM変調音 搬送波:${fc}Hz 変調波:${fm}Hz 変調度:${d}% / ${s}s`, "text-sky-300");
+            break;
+          }
+          case 'esp_max98357_sample': {
+            const val = Math.round(Number(evalSimExpr(b.getInputTargetBlock('VAL'))) || 0);
+            appendSerialLog(`[SIM] 🔊 MAX98357A 波形出力 値:${val}`, "text-sky-300");
+            break;
+          }
+          case 'esp_max98357_stop': {
+            appendSerialLog(`[SIM] ⏹️ MAX98357A 停止`, "text-slate-300");
+            break;
+          }
+          case 'esp_cam_init': {
+            appendSerialLog(`[SIM] 📷 OV3660 カメラ初期化 ${b.getFieldValue('BOARD')} / ${b.getFieldValue('SIZE')} / 画質${b.getFieldValue('QUAL')}`, "text-cyan-300");
+            break;
+          }
+          case 'esp_cam_capture': {
+            const fn = String(evalSimExpr(b.getInputTargetBlock('FILE')) || 'photo.jpg');
+            simVars['_cam_last_size'] = 14820;
+            appendSerialLog(`[SIM] 📷 撮影保存: ${fn} (14820 bytes)`, "text-cyan-300");
+            break;
+          }
+          case 'esp_cam_flip': {
+            appendSerialLog(`[SIM] 📷 カメラ反転 上下:${b.getFieldValue('VF')} 左右:${b.getFieldValue('HM')}`, "text-cyan-300");
+            break;
+          }
+          case 'esp_cam_deinit': {
+            appendSerialLog(`[SIM] ⏹️ カメラ停止`, "text-slate-300");
             break;
           }
           case 'esp_tft_bg_image': {
@@ -10623,8 +11346,554 @@ ${scriptClose}`;
       appendSerialLog("🛑 Ctrl+C 停止コマンド送信（PWM解放・RGB消灯）", "text-amber-300");
     }
 
+    // --- 教師用/生徒用モード・4桁出席番号BLE名・Web Bluetooth IDE接続・boot.py書込 ---
+    const BLE_IDE_NUS_SVC = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+    const BLE_IDE_NUS_RX  = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+    const BLE_IDE_NUS_TX  = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+    const isChromebook = /CrOS/i.test(navigator.userAgent || "") || /Chrome\s*OS/i.test(navigator.userAgentData?.platform || "");
+    let isTeacherMode = !isChromebook;
+    let bleIdeDevice = null;
+    let bleIdeRxChar = null;
+    let bleIdeTxChar = null;
+    let isBleIdeConnected = false;
+    let bleIdeManualDisconnect = false;
+    let bleIdeFastReconnect = false;
+    let bleIdeReconnecting = false;
+    let bleIdeReconnectTimer = null;
+    let bleIdeReconnectAttempts = 0;
+    const BLE_IDE_MAX_RECONNECT = 20;
+    let bleIdeRxBuf = "";
+    let bleIdeAckResolve = null;
+
+    function getStudentBleName() {
+      const g = document.getElementById('gradeSelect')?.value || '1';
+      const c = document.getElementById('classSelect')?.value || '1';
+      const nRaw = parseInt(document.getElementById('studentNumInput')?.value || '1', 10);
+      const n = String(Math.max(1, Math.min(99, isNaN(nRaw) ? 1 : nRaw))).padStart(2, '0');
+      return `ESP32-${g}${c}${n}`;
+    }
+
+    function updateBleNamePreview() {
+      const el = document.getElementById('bleNamePreview');
+      if (el) el.textContent = `(BLE名: ${getStudentBleName()})`;
+    }
+
+    function applyRoleMode() {
+      if (isChromebook) isTeacherMode = false;
+      const btn = document.getElementById('roleToggleBtn');
+      if (btn) {
+        if (isChromebook) {
+          btn.style.display = 'none';
+        } else {
+          btn.style.display = '';
+          btn.textContent = isTeacherMode ? "👨‍🏫 教師用 (全機能)" : "🧑‍🎓 生徒用 (BLE特化)";
+          btn.className = isTeacherMode
+            ? "text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 hover:bg-purple-200 transition cursor-pointer"
+            : "text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 hover:bg-sky-200 transition cursor-pointer";
+        }
+      }
+      document.querySelectorAll('.teacher-only').forEach(el => {
+        el.style.display = isTeacherMode ? '' : 'none';
+      });
+      if (typeof updateMonitorHeaderUi === 'function') updateMonitorHeaderUi();
+    }
+
+    function toggleRoleMode() {
+      if (isChromebook) return;
+      isTeacherMode = !isTeacherMode;
+      applyRoleMode();
+    }
+
+    function updateBleIdeUiState(state) {
+      const dot = document.getElementById('bleIdeStatusDot');
+      const txt = document.getElementById('bleIdeBtnText');
+      const mode = state === true ? 'connected' : (state === false ? 'disconnected' : state);
+      if (mode === 'connected') {
+        if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+        if (txt) txt.textContent = "BLE切断";
+      } else if (mode === 'reconnecting') {
+        if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-ping";
+        if (txt) txt.textContent = "🔄 再接続中...";
+      } else {
+        if (dot) dot.className = "w-2 h-2 rounded-full bg-slate-300";
+        if (txt) txt.textContent = "🔵 BLE接続";
+      }
+      updateMonitorHeaderUi();
+    }
+
+    function stopBleIdeReconnect() {
+      if (bleIdeReconnectTimer) {
+        clearTimeout(bleIdeReconnectTimer);
+        bleIdeReconnectTimer = null;
+      }
+      bleIdeReconnecting = false;
+      bleIdeReconnectAttempts = 0;
+    }
+
+    async function connectBleIdeGatt(device, isReconnect = false) {
+      bleIdeDevice = device;
+      const server = await bleIdeDevice.gatt.connect();
+      const service = await server.getPrimaryService(BLE_IDE_NUS_SVC);
+      bleIdeRxChar = await service.getCharacteristic(BLE_IDE_NUS_RX);
+      if (bleIdeTxChar) {
+        try { bleIdeTxChar.removeEventListener('characteristicvaluechanged', onBleIdeNotify); } catch (e) {}
+      }
+      bleIdeTxChar = await service.getCharacteristic(BLE_IDE_NUS_TX);
+      await bleIdeTxChar.startNotifications();
+      bleIdeTxChar.addEventListener('characteristicvaluechanged', onBleIdeNotify);
+      bleIdeDevice.addEventListener('gattserverdisconnected', onBleIdeDisconnected, { once: true });
+      stopBleIdeReconnect();
+      isBleIdeConnected = true;
+      bleIdeRxBuf = "";
+      updateBleIdeUiState('connected');
+      if (isReconnect) {
+        appendSerialLog(`✅ Bluetooth (BLE) 自動再接続完了: ${bleIdeDevice.name || getStudentBleName()}（シリアル受信を再開）`, "text-emerald-400");
+      } else {
+        appendSerialLog(`✅ Bluetooth (BLE) 接続完了: ${bleIdeDevice.name || getStudentBleName()}`, "text-emerald-400");
+      }
+      try { await writeBleIdeLine("@@BLE_PING@@"); } catch (e) {}
+    }
+
+    function onBleIdeDisconnected() {
+      isBleIdeConnected = false;
+      bleIdeRxChar = null;
+      if (bleIdeTxChar) {
+        try { bleIdeTxChar.removeEventListener('characteristicvaluechanged', onBleIdeNotify); } catch (e) {}
+      }
+      bleIdeTxChar = null;
+      if (bleIdeManualDisconnect || !bleIdeDevice) {
+        stopBleIdeReconnect();
+        updateBleIdeUiState('disconnected');
+        appendSerialLog("🔵 Bluetooth (BLE) を切断しました", "text-slate-400");
+        return;
+      }
+      bleIdeReconnectAttempts = 0;
+      const isFast = bleIdeFastReconnect;
+      bleIdeFastReconnect = false;
+      if (isFast) {
+        appendSerialLog("⚡ 再起動を検知：BLEを即座に切断し、高速再接続を開始します...", "text-sky-300");
+        scheduleBleIdeReconnect(750, 500);
+      } else {
+        appendSerialLog("🔄 BLEが切断されました。ESP32起動後に自動再接続してシリアル受信を再開します...", "text-amber-300");
+        scheduleBleIdeReconnect(900, 600);
+      }
+    }
+
+    function scheduleBleIdeReconnect(delayMs = 750, retryMs = 500) {
+      if (bleIdeManualDisconnect || !bleIdeDevice) {
+        stopBleIdeReconnect();
+        updateBleIdeUiState('disconnected');
+        return;
+      }
+      bleIdeReconnecting = true;
+      updateBleIdeUiState('reconnecting');
+      if (bleIdeReconnectTimer) clearTimeout(bleIdeReconnectTimer);
+      bleIdeReconnectTimer = setTimeout(async () => {
+        bleIdeReconnectTimer = null;
+        if (bleIdeManualDisconnect || !bleIdeDevice || isBleIdeConnected) return;
+        bleIdeReconnectAttempts++;
+        try {
+          await connectBleIdeGatt(bleIdeDevice, true);
+        } catch (err) {
+          if (bleIdeManualDisconnect) return;
+          if (bleIdeReconnectAttempts < BLE_IDE_MAX_RECONNECT) {
+            scheduleBleIdeReconnect(retryMs, retryMs);
+          } else {
+            stopBleIdeReconnect();
+            updateBleIdeUiState('disconnected');
+            appendSerialLog("⚠️ BLE自動再接続がタイムアウトしました。「🔵 BLE接続」を押して再接続してください。", "text-amber-400");
+          }
+        }
+      }, delayMs);
+    }
+
+    async function toggleBleIdeConnection() {
+      if (isBleIdeConnected || bleIdeReconnecting) {
+        bleIdeManualDisconnect = true;
+        stopBleIdeReconnect();
+        if (bleIdeDevice && bleIdeDevice.gatt && bleIdeDevice.gatt.connected) {
+          bleIdeDevice.gatt.disconnect();
+        } else {
+          isBleIdeConnected = false;
+          updateBleIdeUiState('disconnected');
+          appendSerialLog("🔵 BLE自動再接続をキャンセルしました", "text-slate-400");
+        }
+        return;
+      }
+      if (!navigator.bluetooth) {
+        appendSerialLog("❌ このブラウザは Web Bluetooth API に未対応です（Chrome / Edge / Chromebook をご利用ください）。", "text-rose-400");
+        return;
+      }
+      bleIdeManualDisconnect = false;
+      stopBleIdeReconnect();
+      try {
+        const targetName = getStudentBleName();
+        let device = null;
+        if (navigator.bluetooth.getDevices) {
+          const permitted = await navigator.bluetooth.getDevices();
+          device = permitted.find(d => d.name === targetName) || null;
+          if (device) appendSerialLog(`🔵 記憶済みデバイス「${targetName}」へ自動接続中...`, "text-sky-400");
+        }
+        if (!device) {
+          appendSerialLog(`🔵 Bluetooth デバイスを検索中 (${targetName})...`, "text-sky-400");
+          device = await navigator.bluetooth.requestDevice({
+            filters: [{ name: targetName }],
+            optionalServices: [BLE_IDE_NUS_SVC]
+          });
+        }
+        await connectBleIdeGatt(device, false);
+      } catch (err) {
+        isBleIdeConnected = false;
+        updateBleIdeUiState('disconnected');
+        appendSerialLog(`⚠️ BLE接続キャンセルまたはエラー: ${err.message}`, "text-amber-400");
+      }
+    }
+
+    function onBleIdeNotify(ev) {
+      const chunk = new TextDecoder().decode(ev.target.value);
+      bleIdeRxBuf += chunk;
+      const lines = bleIdeRxBuf.split(/\r?\n/);
+      bleIdeRxBuf = lines.pop();
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) continue;
+        if (line === "@@BLE_UPLOAD_READY@@" || line === "@@BLE_ACK@@" || line.startsWith("@@BLE_UPLOAD_DONE@@") || line.startsWith("@@BLE_UPLOAD_ERR@@")) {
+          if (bleIdeAckResolve) { const fn = bleIdeAckResolve; bleIdeAckResolve = null; fn(line); }
+          continue;
+        }
+        if (line.startsWith("@@BLE_PONG@@:")) {
+          const p = line.split(":");
+          const hotBadge = p[2] === "HOT" ? " / ホットリロード対応" : "";
+          appendSerialLog(`📡 BLE通信OK (${p[1]}${hotBadge}) — シリアル受信待機中`, "text-emerald-300");
+          continue;
+        }
+        if (line === "@@BLE_RUN_OK@@" || line === "@@BLE_STOP_OK@@") {
+          continue;
+        }
+        if (!isConnected) appendSerialLog(`[BLE] ${line}`, "text-sky-200");
+      }
+    }
+
+    async function restartMainPyViaBle() {
+      if (isBleIdeConnected) {
+        try {
+          await writeBleIdeLine("@@BLE_RUN@@");
+          appendSerialLog("▶ BLE接続を維持したまま main.py を再起動します...", "text-emerald-300");
+        } catch (e) {
+          appendSerialLog(`❌ BLE再起動エラー: ${e.message}`, "text-rose-400");
+        }
+        return;
+      }
+      if (isConnected) {
+        await writeRawSerial("\x03\x04");
+        appendSerialLog("▶ USB経由でソフトリセット (Ctrl+D) を送信しました", "text-emerald-300");
+        return;
+      }
+      appendSerialLog("⚠️ 先に「🔵 BLE接続」または「デバイスに接続」でESP32に接続してください。", "text-amber-400");
+    }
+
+    async function stopMainPyViaBle() {
+      if (isBleIdeConnected) {
+        try {
+          await writeBleIdeLine("@@BLE_STOP@@");
+          appendSerialLog("⏹ BLE接続を維持したまま main.py を停止します...", "text-rose-300");
+        } catch (e) {
+          appendSerialLog(`❌ BLE停止エラー: ${e.message}`, "text-rose-400");
+        }
+        return;
+      }
+      if (isConnected) {
+        await sendCtrlC();
+        return;
+      }
+      appendSerialLog("⚠️ デバイスに接続されていません。", "text-amber-400");
+    }
+
+    async function writeBleIdeLine(str) {
+      if (!bleIdeRxChar) throw new Error("BLE未接続です");
+      const bytes = new TextEncoder().encode(str + "\n");
+      for (let i = 0; i < bytes.length; i += 20) {
+        const chunk = bytes.subarray(i, i + 20);
+        if (bleIdeRxChar.writeValueWithoutResponse) await bleIdeRxChar.writeValueWithoutResponse(chunk);
+        else await bleIdeRxChar.writeValue(chunk);
+        if (i + 20 < bytes.length) await new Promise(r => setTimeout(r, 4));
+      }
+    }
+
+    function waitBleIdeAck(timeoutMs = 5000) {
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => { bleIdeAckResolve = null; reject(new Error("BLE応答タイムアウト")); }, timeoutMs);
+        bleIdeAckResolve = (msg) => { clearTimeout(timer); resolve(msg); };
+      });
+    }
+
+    async function executeMainPyUploadViaBle() {
+      const pyCode = generateFullMicroPython();
+      const utf8Bytes = new TextEncoder().encode(pyCode);
+      const t0 = Date.now();
+      appendSerialLog(`🔵 BLE高速転送で main.py (${utf8Bytes.length} bytes) を書き込み中...`, "text-sky-400");
+      try {
+        let p = waitBleIdeAck(5000);
+        await writeBleIdeLine("@@BLE_UPLOAD_START@@");
+        let res = await p;
+        if (res !== "@@BLE_UPLOAD_READY@@") throw new Error("開始応答エラー: " + res);
+        const rawChunkBytes = 180;
+        const totalChunks = Math.ceil(utf8Bytes.length / rawChunkBytes);
+        for (let idx = 0; idx < totalChunks; idx++) {
+          const slice = utf8Bytes.subarray(idx * rawChunkBytes, (idx + 1) * rawChunkBytes);
+          let binStr = "";
+          for (let j = 0; j < slice.length; j++) binStr += String.fromCharCode(slice[j]);
+          p = waitBleIdeAck(5000);
+          await writeBleIdeLine("@@BLE_CHUNK@@:" + btoa(binStr));
+          res = await p;
+          if (res !== "@@BLE_ACK@@") throw new Error(`チャンク${idx + 1}/${totalChunks}エラー: ${res}`);
+        }
+        p = waitBleIdeAck(5000);
+        await writeBleIdeLine("@@BLE_UPLOAD_END@@");
+        res = await p;
+        if (!res.startsWith("@@BLE_UPLOAD_DONE@@")) throw new Error("完了応答エラー: " + res);
+        const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
+        const parts = res.split(":");
+        const isHotReload = parts[2] === "HOT";
+        const savedSize = parts[1] ? ` (実機保存: ${parts[1]} bytes / ${elapsed}秒)` : ` (${elapsed}秒)`;
+        if (isHotReload) {
+          appendSerialLog(`✅ BLE書き込み完了${savedSize}！BLE接続のまま main.py を即起動します。`, "text-emerald-400");
+        } else {
+          appendSerialLog(`✅ BLE書き込み完了${savedSize}！ESP32が自動リセットして main.py を起動します。`, "text-emerald-400");
+          if (bleIdeDevice && bleIdeDevice.gatt && bleIdeDevice.gatt.connected) {
+            bleIdeManualDisconnect = false;
+            bleIdeFastReconnect = true;
+            bleIdeDevice.gatt.disconnect();
+          }
+        }
+      } catch (err) {
+        appendSerialLog(`❌ BLE書き込みエラー: ${err.message}`, "text-rose-400");
+      }
+    }
+
+    function generateBootPyCode(devName) {
+      return [
+        `# boot.py (ESP-Block Studio BLEホットリロード対応ローダー / デバイス名: ${devName})`,
+        `import ubluetooth, ubinascii, machine, time, gc, os, sys, io`,
+        `from micropython import const`,
+        `BLE_DEVICE_NAME = "${devName}"`,
+        `_IRQ_CENTRAL_CONNECT = const(1)`,
+        `_IRQ_CENTRAL_DISCONNECT = const(2)`,
+        `_IRQ_GATTS_WRITE = const(3)`,
+        `_NUS_UUID = ubluetooth.UUID("6e400001-b5a3-f393-e0a9-e50e24dcca9e")`,
+        `_NUS_RX = (ubluetooth.UUID("6e400002-b5a3-f393-e0a9-e50e24dcca9e"), ubluetooth.FLAG_WRITE | ubluetooth.FLAG_WRITE_NO_RESPONSE)`,
+        `_NUS_TX = (ubluetooth.UUID("6e400003-b5a3-f393-e0a9-e50e24dcca9e"), ubluetooth.FLAG_NOTIFY)`,
+        `_orig_print = print`,
+        `class _BleStopMain(BaseException): pass`,
+        `class BLELoader:`,
+        `    def __init__(self, name=BLE_DEVICE_NAME):`,
+        `        self.name = name`,
+        `        self.ble = ubluetooth.BLE()`,
+        `        self.ble.active(True)`,
+        `        try: self.ble.config(gap_name=name)`,
+        `        except Exception: pass`,
+        `        self.ble.irq(self._irq)`,
+        `        ((self.tx_handle, self.rx_handle),) = self.ble.gatts_register_services(((_NUS_UUID, (_NUS_TX, _NUS_RX)),))`,
+        `        self.conns = set()`,
+        `        self.rx_buf = b""`,
+        `        self.user_rx_lines = []`,
+        `        self.uploading = False`,
+        `        self.stop_req = False`,
+        `        self.reload_req = True`,
+        `        self.file = None`,
+        `        nb = name.encode("utf-8")[:20]`,
+        `        self.adv = bytes(bytearray(b"\\x02\\x01\\x06") + bytearray([len(nb)+1, 0x09]) + nb)`,
+        `        self.resp = bytes(bytearray([17, 0x07]) + bytes([0x9e,0xca,0xdc,0x24,0x0e,0xe5,0xa9,0xe0,0x93,0xf3,0xa3,0xb5,0x01,0x00,0x40,0x6e]))`,
+        `        self.advertise()`,
+        `    def advertise(self):`,
+        `        try: self.ble.gap_advertise(100000, adv_data=self.adv, resp_data=self.resp)`,
+        `        except Exception: pass`,
+        `    def is_connected(self):`,
+        `        return len(self.conns) > 0`,
+        `    def pop_user_line(self):`,
+        `        if self.stop_req: raise _BleStopMain()`,
+        `        return self.user_rx_lines.pop(0) if self.user_rx_lines else None`,
+        `    def send_line(self, msg):`,
+        `        data = (str(msg) + "\\n").encode("utf-8")`,
+        `        for h in list(self.conns):`,
+        `            for i in range(0, len(data), 18):`,
+        `                try: self.ble.gatts_notify(h, self.tx_handle, data[i:i+18]); time.sleep_ms(3)`,
+        `                except Exception: pass`,
+        `    def _irq(self, event, data):`,
+        `        if event == _IRQ_CENTRAL_CONNECT: self.conns.add(data[0])`,
+        `        elif event == _IRQ_CENTRAL_DISCONNECT: self.conns.discard(data[0]); self.advertise()`,
+        `        elif event == _IRQ_GATTS_WRITE and data[1] == self.rx_handle:`,
+        `            self.rx_buf += self.ble.gatts_read(self.rx_handle)`,
+        `            while b"\\n" in self.rx_buf:`,
+        `                line, self.rx_buf = self.rx_buf.split(b"\\n", 1)`,
+        `                cmd = line.decode("utf-8", "ignore").strip()`,
+        `                if not cmd: continue`,
+        `                try:`,
+        `                    if cmd == "@@BLE_PING@@": self.send_line("@@BLE_PONG@@:" + self.name + ":HOT")`,
+        `                    elif cmd == "@@BLE_RUN@@":`,
+        `                        self.stop_req = True; self.reload_req = True; self.send_line("@@BLE_RUN_OK@@")`,
+        `                    elif cmd == "@@BLE_STOP@@":`,
+        `                        self.stop_req = True; self.reload_req = False; self.send_line("@@BLE_STOP_OK@@")`,
+        `                    elif cmd == "@@BLE_UPLOAD_START@@":`,
+        `                        self.stop_req = True; self.reload_req = False`,
+        `                        if self.file: self.file.close()`,
+        `                        gc.collect(); self.file = open("main.py", "wb"); self.uploading = True; self.send_line("@@BLE_UPLOAD_READY@@")`,
+        `                    elif cmd.startswith("@@BLE_CHUNK@@:") and self.uploading:`,
+        `                        self.file.write(ubinascii.a2b_base64(cmd.split(":", 1)[1])); self.send_line("@@BLE_ACK@@")`,
+        `                    elif cmd == "@@BLE_UPLOAD_END@@" and self.uploading:`,
+        `                        self.file.close(); self.file = None; self.uploading = False`,
+        `                        sz = os.stat("main.py")[6]`,
+        `                        self.stop_req = True; self.reload_req = True`,
+        `                        self.send_line("@@BLE_UPLOAD_DONE@@:" + str(sz) + ":HOT")`,
+        `                    elif cmd == "@@BLE_RESET@@": machine.reset()`,
+        `                    elif not self.uploading:`,
+        `                        if len(self.user_rx_lines) >= 20: self.user_rx_lines.pop(0)`,
+        `                        self.user_rx_lines.append(cmd)`,
+        `                except Exception as e:`,
+        `                    self.uploading = False`,
+        `                    self.send_line("@@BLE_UPLOAD_ERR@@:" + str(e))`,
+        `_ble_loader = BLELoader(BLE_DEVICE_NAME)`,
+        `class _BleTime:`,
+        `    def __getattr__(self, k): return getattr(time, k)`,
+        `    def sleep_ms(self, ms):`,
+        `        ms = int(ms)`,
+        `        if _ble_loader.stop_req: raise _BleStopMain()`,
+        `        if ms <= 25:`,
+        `            if ms > 0: time.sleep_ms(ms)`,
+        `            return`,
+        `        end = time.ticks_add(time.ticks_ms(), ms)`,
+        `        while time.ticks_diff(end, time.ticks_ms()) > 0:`,
+        `            if _ble_loader.stop_req: raise _BleStopMain()`,
+        `            rem = time.ticks_diff(end, time.ticks_ms())`,
+        `            time.sleep_ms(20 if rem > 20 else (rem if rem > 0 else 1))`,
+        `    def sleep(self, sec):`,
+        `        self.sleep_ms(int(float(sec) * 1000))`,
+        `_ble_time = _BleTime()`,
+        `def _ble_print(*a, **kw):`,
+        `    _orig_print(*a, **kw)`,
+        `    if _ble_loader.is_connected() and not _ble_loader.uploading:`,
+        `        _ble_loader.send_line(kw.get("sep", " ").join(str(x) for x in a)[:120])`,
+        `def _ble_run_supervisor():`,
+        `    while True:`,
+        `        if _ble_loader.uploading or not _ble_loader.reload_req:`,
+        `            time.sleep_ms(25)`,
+        `            continue`,
+        `        _ble_loader.stop_req = False`,
+        `        _ble_loader.reload_req = False`,
+        `        _ble_loader.user_rx_lines.clear()`,
+        `        _code = None; _ns = None`,
+        `        gc.collect()`,
+        `        try:`,
+        `            _ble_print("--- ▶ main.py 読込中 (RAM空き: " + str(gc.mem_free()) + "B) ---")`,
+        `            with open("main.py", "r") as _f: _code = _f.read()`,
+        `        except OSError:`,
+        `            _ble_print("(main.py がありません)")`,
+        `            continue`,
+        `        except MemoryError as _me:`,
+        `            _ble_print("❌ main.py 読込メモリ不足: " + str(_me))`,
+        `            continue`,
+        `        except Exception as _oe:`,
+        `            _ble_print("❌ main.py 読込エラー: " + str(_oe))`,
+        `            continue`,
+        `        gc.collect()`,
+        `        _ble_print("--- ▶ main.py 起動 ---")`,
+        `        _ns = {"__name__": "__main__", "_ble_loader": _ble_loader, "_ble_time": _ble_time, "print": _ble_print}`,
+        `        try:`,
+        `            exec(_code, _ns)`,
+        `            _ble_print("--- ■ main.py 終了 ---")`,
+        `        except _BleStopMain:`,
+        `            _ble_print("--- ⏹ main.py 停止 ---")`,
+        `        except KeyboardInterrupt:`,
+        `            raise`,
+        `        except MemoryError as _me:`,
+        `            _ble_print("❌ main.py 実行メモリ不足: " + str(_me))`,
+        `        except Exception as _e:`,
+        `            _buf = io.StringIO()`,
+        `            try: sys.print_exception(_e, _buf)`,
+        `            except Exception: _buf.write(str(_e))`,
+        `            for _ln in _buf.getvalue().splitlines(): _ble_print(_ln)`,
+        `        finally:`,
+        `            _ns = None; _code = None; gc.collect()`,
+        `_ble_run_supervisor()`,
+        ``
+      ].join("\n");
+    }
+
+    function downloadBootPy() {
+      const code = generateBootPyCode(getStudentBleName());
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([code], { type: 'text/plain' }));
+      a.download = 'boot.py';
+      a.click();
+    }
+
+    async function uploadBootPyViaSerial() {
+      if (!isConnected || !serialPort) {
+        appendSerialLog("⚠️ 先に右上の「デバイスに接続」でUSBシリアル接続してください。", "text-amber-400");
+        return;
+      }
+      const devName = getStudentBleName();
+      const code = generateBootPyCode(devName);
+      const utf8Bytes = new TextEncoder().encode(code);
+      appendSerialLog(`⬆ USB経由で boot.py (BLE名: ${devName}, ${utf8Bytes.length} bytes) を書き込み中...`, "text-indigo-400");
+      isUploadingMainPy = true;
+      uploadRxBuf = "";
+      try {
+        for (let i = 0; i < 4; i++) {
+          await writeRawSerial("\x03");
+          await new Promise(r => setTimeout(r, 80));
+        }
+        uploadRxBuf = "";
+        await writeRawSerial("\r\n\x01");
+        const entered = await waitForUploadMatch(/raw REPL|>/, 2000);
+        if (!entered) throw new Error("Raw REPL モードに入れませんでした（MicroPythonが書き込まれているか確認してください）。");
+        await execRawRepl("import ubinascii, gc, os\ngc.collect()\nf = open('boot.py', 'wb')");
+        const rawChunkBytes = 144;
+        const totalChunks = Math.ceil(utf8Bytes.length / rawChunkBytes);
+        for (let idx = 0; idx < totalChunks; idx++) {
+          const slice = utf8Bytes.subarray(idx * rawChunkBytes, (idx + 1) * rawChunkBytes);
+          let binStr = "";
+          for (let j = 0; j < slice.length; j++) binStr += String.fromCharCode(slice[j]);
+          await execRawRepl(`f.write(ubinascii.a2b_base64('${btoa(binStr)}'))`);
+        }
+        const sz = await execRawRepl("f.close()\ngc.collect()\nprint(os.stat('boot.py')[6])");
+        isUploadingMainPy = false;
+        await writeRawSerial("\x02");
+        await new Promise(r => setTimeout(r, 150));
+        await writeRawSerial("\x04");
+        appendSerialLog(`✅ boot.py (${sz} bytes) の書き込み完了！BLE名: ${devName}`, "text-emerald-400");
+        const autoInc = document.getElementById('autoIncCheckbox');
+        const numInp = document.getElementById('studentNumInput');
+        if (autoInc && autoInc.checked && numInp) {
+          const nextNum = Math.min(99, (parseInt(numInp.value || '1', 10) || 1) + 1);
+          numInp.value = String(nextNum);
+          updateBleNamePreview();
+        }
+      } catch (err) {
+        isUploadingMainPy = false;
+        try { await writeRawSerial("\x02"); } catch (e) {}
+        appendSerialLog(`❌ boot.py 書き込みエラー: ${err.message}`, "text-rose-400");
+      } finally {
+        isUploadingMainPy = false;
+      }
+    }
+
     async function sendHardwareReset() {
       if (isGoogleSitesRestricted) { openModal('gsitesInfoModal'); return; }
+      if (isBleIdeConnected) {
+        try {
+          await writeBleIdeLine("@@BLE_RESET@@");
+          appendSerialLog("🔄 BLE経由でリセットコマンドを送信しました", "text-sky-400");
+          if (bleIdeDevice && bleIdeDevice.gatt && bleIdeDevice.gatt.connected) {
+            bleIdeManualDisconnect = false;
+            bleIdeFastReconnect = true;
+            bleIdeDevice.gatt.disconnect();
+          }
+        } catch (e) {
+          appendSerialLog(`❌ BLEリセットエラー: ${e.message}`, "text-rose-400");
+        }
+        return;
+      }
       if (!isConnected || !serialPort) {
         appendSerialLog("⚠️ デバイスに接続されていません。", "text-amber-400");
         return;
@@ -10647,7 +11916,9 @@ ${scriptClose}`;
       const cmd = inp.value;
       inp.value = "";
       appendSerialLog(`> ${cmd}`, "text-sky-400");
-      if (isConnected) {
+      if (isBleIdeConnected) {
+        try { await writeBleIdeLine(cmd.trim()); } catch (e) { appendSerialLog(`❌ BLE送信エラー: ${e.message}`, "text-rose-400"); }
+      } else if (isConnected) {
         await writeRawSerial(cmd + "\r\n");
       } else {
         const trimmed = cmd.trim();
@@ -10661,8 +11932,12 @@ ${scriptClose}`;
 
     async function uploadToBoard() {
       if (isGoogleSitesRestricted) { openModal('gsitesInfoModal'); return; }
+      if (isBleIdeConnected) {
+        await executeMainPyUploadViaBle();
+        return;
+      }
       if (!isConnected) {
-        appendSerialLog("⚠️ 先に右上の「デバイスに接続」をクリックしてマイコンを接続してください。", "text-amber-400");
+        appendSerialLog("⚠️ 先に右上の「🔵 BLE接続」または「デバイスに接続」でESP32に接続してください。", "text-amber-400");
         return;
       }
       const board = document.getElementById('boardSelect')?.value || 'esp32s3';
@@ -11172,6 +12447,50 @@ ${scriptClose}`;
             wires: [{ label: 'DATA', gpio: p, color: '#0ea5e9' }],
             pwr: '3V3', gnd: true, note: `VCC→3V3 / DATA→GPIO ${p} / GND→GND`
           });
+        } else if (t === 'esp_inmp441_init') {
+          const sck = String(b.getFieldValue('SCK') || '4');
+          const ws  = String(b.getFieldValue('WS')  || '5');
+          const sd  = String(b.getFieldValue('SD')  || '6');
+          const ch  = String(b.getFieldValue('CH')  || 'L');
+          addPart(`inmp441_${sck}_${ws}_${sd}`, {
+            name: 'INMP441 (I2Sマイク)', icon: '🎙️', kind: 'sensor3',
+            wires: [
+              { label: 'SCK', gpio: sck, color: '#f59e0b' },
+              { label: 'WS',  gpio: ws,  color: '#06b6d4' },
+              { label: 'SD',  gpio: sd,  color: '#8b5cf6' }
+            ],
+            pwr: '3V3', gnd: true, note: `VDD→3V3 / GND→GND / L/R→${ch === 'L' ? 'GND(L)' : '3V3(R)'} / SCK→GP${sck} / WS→GP${ws} / SD→GP${sd}`
+          });
+        } else if (t === 'esp_cam_init') {
+          const bd = String(b.getFieldValue('BOARD') || 'S3CAM');
+          addPart(`cam_ov3660_${bd}`, {
+            name: 'OV3660 カメラ (24pin FPC)', icon: '📷', kind: 'sensor3',
+            wires: [],
+            pwr: null, gnd: false,
+            note: bd === 'ESPCAM'
+              ? '基板の24pin FPCコネクタに直接挿入（ジャンパー線不要・AI-Thinker配列）'
+              : '基板の24pin FPCコネクタに直接挿入（ジャンパー線不要・ESP32-S3 CAM配列）'
+          });
+        } else if (t === 'esp_max98357_init') {
+          const bclk = String(b.getFieldValue('BCLK') || '26');
+          const lrc  = String(b.getFieldValue('LRC')  || '27');
+          const din  = String(b.getFieldValue('DIN')  || '14');
+          addPart(`max98357_${bclk}_${lrc}_${din}`, {
+            name: 'MAX98357A (I2Sアンプ)', icon: '🔊', kind: 'sensor3',
+            wires: [
+              { label: 'BCLK', gpio: bclk, color: '#f59e0b' },
+              { label: 'LRC',  gpio: lrc,  color: '#06b6d4' },
+              { label: 'DIN',  gpio: din,  color: '#10b981' }
+            ],
+            pwr: '5V', gnd: true, note: `VCC→5V(3.3V可) / GND→GND / BCLK→GP${bclk} / LRC→GP${lrc} / DIN→GP${din} / スピーカー(4〜8Ω)接続`
+          });
+        } else if (t === 'esp_am_output' || t === 'esp_am_tone') {
+          const p = String(b.getFieldValue('PIN') || '25');
+          addPart(`am_${p}`, {
+            name: 'AM変調出力', icon: '📻', kind: 'sensor3',
+            wires: [{ label: 'OUT', gpio: p, color: '#ec4899' }],
+            pwr: null, gnd: true, note: `OUT→GPIO ${p}（波形確認はオシロ、音声実験はRCフィルタ経由）`
+          });
         } else if (t === 'esp_water_sensor_read') {
           const p = String(b.getFieldValue('PIN') || '1');
           addPart(`wat_${p}`, {
@@ -11604,11 +12923,14 @@ ${scriptClose}`;
       off:   { bg: '#cbd5e1', fg: '#64748b' }
     };
 
-    function renderDualRowSvg({ title, boardDraw, leftPins, rightPins, rows, legendItems, svgW = 720, boardW = 186 }) {
+    function renderDualRowSvg({ title, boardDraw, leftPins, rightPins, rows, legendItems, onboardPins = null, svgW = 720, boardW = 186 }) {
       const topY = 54, rowH = 21;
       const boardX = (svgW - boardW) / 2;
       const boardH = rows * rowH + 22;
-      const legendY = topY + boardH + 20;
+      const onboardRows = onboardPins ? Math.ceil(onboardPins.length / 2) : 0;
+      const onboardY = topY + boardH + 16;
+      const onboardH = onboardPins ? (26 + onboardRows * 20 + 8) : 0;
+      const legendY = onboardPins ? (onboardY + onboardH + 16) : (topY + boardH + 20);
       const legRows = Math.ceil(legendItems.length / 2);
       const svgH = legendY + legRows * 17 + 16;
       const mainW = 64, tagW = 58;
@@ -11672,6 +12994,22 @@ ${scriptClose}`;
           });
           s += `</g>`;
         }
+      }
+
+      if (onboardPins && onboardPins.length) {
+        s += `<rect x="64" y="${onboardY}" width="${svgW - 128}" height="${onboardH}" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>`;
+        s += `<text x="${svgW/2}" y="${onboardY + 17}" text-anchor="middle" fill="#0f172a" font-size="10.2" font-weight="800">内蔵機能・ボード内接続ピン（側面ヘッダ外）</text>`;
+        onboardPins.forEach(([lbl, tk, desc], idx) => {
+          const colIdx = idx % 2;
+          const rowIdx = Math.floor(idx / 2);
+          const x = colIdx === 0 ? 80 : 374;
+          const py = onboardY + 34 + rowIdx * 20;
+          const c = PIN_UI_COL[tk] || PIN_UI_COL.gpio;
+          const bw = lbl.length > 7 ? 74 : 58;
+          s += `<rect x="${x}" y="${py - 7}" width="${bw}" height="15" rx="3" fill="${c.bg}"/>`;
+          s += `<text x="${x + bw/2}" y="${py + 3.5}" text-anchor="middle" fill="${c.fg}" font-size="8" font-weight="800" font-family="monospace">${lbl}</text>`;
+          s += `<text x="${x + bw + 8}" y="${py + 3.5}" fill="#334155" font-size="9.2" font-weight="600">${desc}</text>`;
+        });
       }
 
       legendItems.forEach(([tag, tk, desc], idx) => {
@@ -12010,45 +13348,83 @@ ${scriptClose}`;
     }
 
     function buildTsEsp32S3FullSvg() {
-      const left = [
-        ['GND', 'gnd'], ['3V3', 'pwr'], ['GP18 (A0)', 'adc'], ['GP17 (A1)', 'adc'],
-        ['GP16 (A2)', 'adc'], ['GP15 (A3)', 'adc'], ['GP14 (A4/T14)', 'adc'], ['GP8 (A5/T8)', 'adc'],
-        ['GP36 (SCK)', 'gpio'], ['GP35 (MOSI)', 'gpio'], ['GP37 (MISO)', 'gpio'], ['GP2 (RX/T2)', 'gpio'], ['GP1 (TX/T1)', 'gpio']
+      const leftPins = [
+        { b:'RST',  main:['RESET','rst'],  pwm:false, tags:[['リセット','rst']] },
+        { b:'3V3',  main:['3.3V','pwr'],   pwm:false, tags:[] },
+        { b:'3V3',  main:['3.3V','pwr'],   pwm:false, tags:[] },
+        { b:'GND',  main:['GND','gnd'],    pwm:false, tags:[] },
+        { b:'A0',   main:['GPIO18','gpio'],pwm:true,  tags:[['ADC2','adc'],['U1RX','i2c']] },
+        { b:'A1',   main:['GPIO17','gpio'],pwm:true,  tags:[['ADC2','adc'],['U1TX','i2c']] },
+        { b:'A2',   main:['GPIO16','gpio'],pwm:true,  tags:[['ADC2','adc']] },
+        { b:'A3',   main:['GPIO15','gpio'],pwm:true,  tags:[['ADC2','adc']] },
+        { b:'A4',   main:['GPIO14','gpio'],pwm:true,  tags:[['ADC2','adc'],['T14','touch']] },
+        { b:'A5',   main:['GPIO8','gpio'], pwm:true,  tags:[['ADC','adc'],['T8','touch']] },
+        { b:'SCK',  main:['GPIO36','gpio'],pwm:true,  tags:[['TFT SCL','spi']] },
+        { b:'MO',   main:['GPIO35','gpio'],pwm:true,  tags:[['TFT SDA','spi']] },
+        { b:'MI',   main:['GPIO37','gpio'],pwm:true,  tags:[['TFT MISO','spi']] },
+        { b:'RX',   main:['GPIO2','gpio'], pwm:true,  tags:[['ADC','adc'],['T2','touch']] },
+        { b:'TX',   main:['GPIO1','gpio'], pwm:true,  tags:[['ADC','adc'],['T1','touch']] },
+        { b:'TXD0', main:['GPIO43','off'], pwm:false, off:true, tags:[['UART専用','off']] }
       ];
-      const right = [
-        ['VBAT', 'pwr'], ['EN', 'rst'], ['VBUS(5V)', 'pwr'], ['GP13 (D13/LED)', 'gpio'],
-        ['GP12 (D12)', 'gpio'], ['GP11 (D11)', 'gpio'], ['GP10 (D10)', 'adc'], ['GP9 (D9)', 'adc'],
-        ['GP6 (D6)', 'adc'], ['GP5 (D5)', 'adc'], ['GP41 (SCL)', 'i2c'], ['GP42 (SDA)', 'i2c'], ['GP33 (RGB)', 'rgb']
+      const rightPins = [
+        { b:'BAT',  main:['VBAT','pwr'],   pwm:false, tags:[['電池','pwr']] },
+        { b:'EN',   main:['EN','rst'],     pwm:false, tags:[['有効化','rst']] },
+        { b:'VBUS', main:['5V','pwr'],     pwm:false, tags:[['USB給電','pwr']] },
+        { b:'D13',  main:['GPIO13','gpio'],pwm:true,  tags:[['ADC2','adc'],['T13','touch']] },
+        { b:'D12',  main:['GPIO12','gpio'],pwm:true,  tags:[['ADC2','adc'],['T12','touch']] },
+        { b:'D11',  main:['GPIO11','gpio'],pwm:true,  tags:[['ADC2','adc'],['T11','touch']] },
+        { b:'D10',  main:['GPIO10','gpio'],pwm:true,  tags:[['ADC','adc'],['T10','touch']] },
+        { b:'D9',   main:['GPIO9','gpio'], pwm:true,  tags:[['ADC','adc'],['T9','touch']] },
+        { b:'D6',   main:['GPIO6','gpio'], pwm:true,  tags:[['ADC','adc'],['T6','touch']] },
+        { b:'D5',   main:['GPIO5','gpio'], pwm:true,  tags:[['ADC','adc'],['T5','touch']] },
+        { b:'SCL',  main:['GPIO41','gpio'],pwm:true,  tags:[['I2C SCL','i2c']] },
+        { b:'SDA',  main:['GPIO42','gpio'],pwm:true,  tags:[['I2C SDA','i2c']] }
       ];
-      const colors = { gnd: '#334155', pwr: '#dc2626', rst: '#f59e0b', adc: '#0284c7', i2c: '#7c3aed', rgb: '#10b981', gpio: '#0f766e' };
-      const rows = Math.max(left.length, right.length);
-      const h = 95 + rows * 28;
-      let s = `<svg viewBox="0 0 600 ${h}" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">`;
-      s += `<rect x="0" y="0" width="600" height="${h}" rx="12" fill="#f8fafc"/>`;
-      s += `<text x="300" y="26" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f172a">TENSTAR TS-ESP32-S3 (1.14" ST7789 240×135 / BMP280 / QMI8658C)</text>`;
-      s += `<text x="300" y="43" text-anchor="middle" font-size="10" fill="#475569">TFT: SCL=36 SDA=35 CS=7 DC=39 RST=40 BL=45 PWR=21 | I2C: SCL=41 SDA=42 | RGB=33 (PWR=34)</text>`;
-      s += `<rect x="200" y="56" width="200" height="${h - 76}" rx="14" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>`;
-      s += `<rect x="228" y="84" width="144" height="90" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>`;
-      s += `<text x="300" y="124" text-anchor="middle" font-size="12" font-weight="bold" fill="#38bdf8">1.14" IPS TFT</text>`;
-      s += `<text x="300" y="142" text-anchor="middle" font-size="10" fill="#94a3b8">240×135 ST7789</text>`;
-      s += `<text x="300" y="205" text-anchor="middle" font-size="10" fill="#cbd5e1">BMP280 / QMI8658C</text>`;
-      s += `<text x="300" y="222" text-anchor="middle" font-size="9" fill="#94a3b8">ESP32-S3FH4R2 (4MB/2MB)</text>`;
-      for (let i = 0; i < left.length; i++) {
-        const y = 78 + i * 28;
-        const [lbl, tp] = left[i];
-        s += `<circle cx="212" cy="${y}" r="5.5" fill="#fbbf24" stroke="#78350f"/>`;
-        s += `<rect x="64" y="${y - 10}" width="136" height="20" rx="4" fill="${colors[tp] || '#475569'}"/>`;
-        s += `<text x="132" y="${y + 4}" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">${lbl}</text>`;
-      }
-      for (let i = 0; i < right.length; i++) {
-        const y = 78 + i * 28;
-        const [lbl, tp] = right[i];
-        s += `<circle cx="388" cy="${y}" r="5.5" fill="#fbbf24" stroke="#78350f"/>`;
-        s += `<rect x="400" y="${y - 10}" width="136" height="20" rx="4" fill="${colors[tp] || '#475569'}"/>`;
-        s += `<text x="468" y="${y + 4}" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">${lbl}</text>`;
-      }
-      s += `</svg>`;
-      return s;
+      const onboardPins = [
+        ['GPIO0',  'boot', 'BOOTボタン (RTC)'],
+        ['GPIO7',  'spi',  '内蔵TFT CS (ADC1_CH6 / T7)'],
+        ['GPIO33', 'rgb',  '内蔵 NeoPixel (RGB LED)'],
+        ['GPIO39', 'spi',  '内蔵TFT DC (MTCK)'],
+        ['GPIO34', 'rgb',  'NeoPixel 電源制御 (HIGHでON)'],
+        ['GPIO40', 'spi',  '内蔵TFT RESET (MTDO)'],
+        ['GPIO21', 'spi',  'TFT / I2C 電源制御 (HIGHでON)'],
+        ['GPIO45', 'spi',  '内蔵TFT バックライト (HIGHで点灯)'],
+        ['GPIO3',  'i2c',  'QMI8658C INT1 (割り込み)'],
+        ['GP41/42','i2c',  'BMP280 / QMI8658C 共有I2C']
+      ];
+      return renderDualRowSvg({
+        title: 'TENSTAR TS-ESP32-S3 ピン配置 (アプリ対応ピン)',
+        rows: 16,
+        leftPins,
+        rightPins,
+        onboardPins,
+        boardDraw: (bx, ty, bw, bh, sw) => {
+          let b = `<rect x="${bx}" y="${ty}" width="${bw}" height="${bh}" rx="12" fill="#0f172a" stroke="#334155" stroke-width="2"/>`;
+          b += `<rect x="${sw/2 - 30}" y="${ty - 12}" width="60" height="32" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>`;
+          b += `<text x="${sw/2}" y="${ty + 8}" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="800">USB-C</text>`;
+          b += `<rect x="${bx + 42}" y="${ty + 30}" width="10" height="10" rx="2" fill="#fff" stroke="#f43f5e" stroke-width="1.2"/>`;
+          b += `<circle cx="${bx + 47}" cy="${ty + 35}" r="2.6" fill="#f43f5e"/>`;
+          b += `<text x="${bx + 57}" y="${ty + 38}" fill="#fda4af" font-size="7" font-weight="700">RGB33</text>`;
+          b += `<rect x="${bx + 40}" y="${ty + 60}" width="${bw - 80}" height="156" rx="6" fill="#020617" stroke="#38bdf8" stroke-width="1.8"/>`;
+          b += `<text x="${sw/2}" y="${ty + 128}" text-anchor="middle" fill="#38bdf8" font-size="10.5" font-weight="800">1.14" TFT</text>`;
+          b += `<text x="${sw/2}" y="${ty + 144}" text-anchor="middle" fill="#94a3b8" font-size="8" font-weight="700">240×135</text>`;
+          b += `<text x="${sw/2}" y="${ty + 157}" text-anchor="middle" fill="#64748b" font-size="7.5" font-weight="700">ST7789</text>`;
+          b += `<text x="${sw/2}" y="${ty + 252}" text-anchor="middle" fill="#e2e8f0" font-size="8.5" font-weight="800">BMP280 / QMI8658C</text>`;
+          b += `<text x="${sw/2}" y="${ty + 268}" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-weight="700">TS-ESP32-S3</text>`;
+          b += `<text x="${sw/2}" y="${ty + 281}" text-anchor="middle" fill="#64748b" font-size="7" font-weight="700">4MB Flash / 2MB PSRAM</text>`;
+          return b;
+        },
+        legendItems: [
+          ['GPIO', 'gpio', '入出力・PWM (基本ピン)'],
+          ['ADC', 'adc', 'ADC1 (BLE通信中も安定) / ADC2'],
+          ['I2C', 'i2c', '内蔵センサー (SCL:41 / SDA:42)'],
+          ['TFT', 'spi', '内蔵TFT (SCK36/MO35/MI37/CS7/DC39/RST40)'],
+          ['RGB', 'rgb', '内蔵 NeoPixel (IO33 / 電源:IO34)'],
+          ['TOUCH', 'touch', '静電容量タッチ対応 (T1〜T14)'],
+          ['使用不可', 'off', 'UART専用 (TXD0/IO43)'],
+          ['PWM', 'pwm', 'PWM出力対応ピン']
+        ]
+      });
     }
 
     function getBoardFullPinoutSvg(board) {
@@ -12062,7 +13438,7 @@ ${scriptClose}`;
     function getBoardPinoutBadgeText(board) {
       if (board === 'esp32devkitc') return 'DevKitC-32D 全38ピン';
       if (board === 'esp32') return 'WROOM 全40ピン';
-      if (board === 'ts_esp32s3') return 'TS-ESP32-S3 (TFT/RGB:33)';
+      if (board === 'ts_esp32s3') return 'TS-ESP32-S3 28ピン+内蔵';
       if (board === 'esp32s3zero') return 'S3-Zero (RGB:21)';
       return 'S3-N16R8 全40ピン';
     }
@@ -12203,6 +13579,8 @@ ${scriptClose}`;
       _appInitialized = true;
       defineCustomBlocks();
       applyBlockColorTheme();
+      applyRoleMode();
+      updateBleNamePreview();
 
       workspace = Blockly.inject('blocklyDiv', {
         toolbox: TOOLBOX_XML,

@@ -110,8 +110,34 @@
 
     <section class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-5 sm:p-6 mt-6 space-y-4">
       <div class="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-3">
-        <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-mono font-bold">v1.0.1</span>
-        <h3 class="text-lg font-bold text-slate-900">追加・更新された最新ブロック（2026-12-18 反映）</h3>
+        <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-mono font-bold">v1.1.0</span>
+        <h3 class="text-lg font-bold text-slate-900">追加・更新された最新ブロック（2026-12-24 反映）</h3>
+      </div>
+      <div class="grid gap-3 md:grid-cols-2 text-xs leading-relaxed">
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1">
+          <div class="font-bold text-indigo-800 text-sm">🎙️ INMP441 I2S デジタルMEMSマイク</div>
+          <p class="text-slate-700"><code>esp_inmp441_init / level / raw</code>。<code>I2S(0)</code> を使って外部音声・音量レベル（0〜100%）や生サンプル値を取得できます。標準ピン：WROOM <code>32/25/33</code>、TS-ESP32-S3 <code>5/6/9</code>、S3/Zero <code>4/5/6</code>。</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1">
+          <div class="font-bold text-amber-800 text-sm">📻 AM変調出力</div>
+          <p class="text-slate-700"><code>esp_am_output / tone / stop</code>。低周波モード（WROOM DAC 25/26）と高周波 LEDC PWM モードに対応し、INMP441 の音声入力やテスト信号を変調出力できます。</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1">
+          <div class="font-bold text-emerald-800 text-sm">🔊 MAX98357A I2S 3W オーディオアンプ</div>
+          <p class="text-slate-700"><code>esp_max98357_init / tone / am_tone / sample / stop</code>。<code>I2S(1)</code> でスピーカーを直接駆動し、単音・AM変調音・任意サンプルを再生できます。</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1">
+          <div class="font-bold text-rose-800 text-sm">📷 OV3660 カメラ（3MP DVP）</div>
+          <p class="text-slate-700"><code>esp_cam_init / capture / flip / last_size / deinit</code>。<code>camera</code> モジュール内蔵ファームウェア環境で JPEG 撮影・上下左右反転・サイズ確認ができます（未対応ファームでは警告を表示）。</p>
+        </div>
+      </div>
+      <p class="text-[11px] text-slate-600 bg-sky-50 border border-sky-200 rounded-lg px-3 py-2">💡 <b>v1.1.0 最適化：</b> <code>main.py</code> 生成時に未使用のモジュール関数を自動除外し、BLE 書き込みの高速化と ESP32-WROOM の省メモリ化を実現しました。</p>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 mt-6 space-y-4">
+      <div class="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-3">
+        <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-mono font-bold">v1.0.1</span>
+        <h3 class="text-lg font-bold text-slate-900">追加・更新されたブロック（2026-12-18 反映）</h3>
       </div>
       <div class="grid gap-3 md:grid-cols-2 text-xs leading-relaxed">
         <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1">
@@ -223,6 +249,46 @@
             shape: 'stack',
             tokens: ['⬛ RGB LED ピン', { drop: '48' }, 'を消灯'],
             desc: '指定したピンのRGB LEDを消灯（RGB値 <code class="bg-slate-100 px-1 rounded">0, 0, 0</code>）にします。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['📻 AM変調出力 ピン', { drop: '25' }, 'モード', { drop: '低周波 (DAC)' }, '搬送波Hz', { num: '1000' }, '変調度%', { num: '80' }, '入力値', { num: '512' }],
+            desc: '<strong>AM変調</strong>で出力します。低周波モード（WROOM DAC GPIO25/26）または高周波 LEDC PWM モードに対応し、INMP441 マイクの音量や任意の数値で振幅変調できます。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['📻 AMテスト音 ピン', { drop: '25' }, '搬送波Hz', { num: '1000' }, '変調Hz', { num: '100' }, '変調度%', { num: '80' }],
+            desc: '指定した搬送波周波数と変調周波数で AM 変調のテスト信号を出力します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['📻 AM変調 停止 ピン', { drop: '25' }],
+            desc: '指定したピンの AM 変調出力（DAC / PWM）を停止・解放します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['🔊 MAX98357A 初期化 BCLK', { drop: '26' }, 'LRC', { drop: '27' }, 'DIN', { drop: '14' }, 'サンプルレート', { drop: '8000' }],
+            desc: '<strong>MAX98357A I2S 3W クラスDオーディオアンプ</strong>（<code class="bg-slate-100 px-1 rounded">I2S(1)</code>）を初期化します。標準ピン：WROOM <code>26/27/14</code>、TS-ESP32-S3 <code>10/11/12</code>、S3/Zero <code>1/2/3</code>。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['🔊 MAX98357A トーン再生 周波数Hz', { num: '440' }, '時間(秒)', { num: '0.5' }, '音量%', { num: '40' }],
+            desc: 'MAX98357A に接続したスピーカーから指定した周波数（正弦波）を指定秒数鳴らします。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['🔊 MAX98357A AM変調音 搬送波Hz', { num: '800' }, '変調Hz', { num: '60' }, '変調度%', { num: '80' }, '秒', { num: '1.0' }, '音量%', { num: '40' }],
+            desc: 'AM変調した音声波形を MAX98357A スピーカーから直接再生します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['🔊 MAX98357A サンプル出力 値', { num: '0' }, '音量%', { num: '50' }],
+            desc: '任意のサンプル値（例：INMP441 の生値など）を MAX98357A へ出力します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['🔊 MAX98357A 停止'],
+            desc: 'MAX98357A の I2S オーディオ出力を停止・解放します。'
           }
         ]
       },
@@ -373,6 +439,46 @@
             shape: 'stack',
             tokens: ['📏 TFT 直線 X1', { num: '0' }, 'Y1', { num: '0' }, 'X2', { num: '200' }, 'Y2', { num: '200' }, '色', { drop: '🟩 緑' }],
             desc: '始点 <code class="bg-slate-100 px-1 rounded">(X1, Y1)</code> から終点 <code class="bg-slate-100 px-1 rounded">(X2, Y2)</code> まで直線を引きます。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['🖼️ TFT 背景画像を表示 ファイル', { str: 'bg.rgb565' }],
+            desc: 'シミュレーター液晶右上の「✂️ 作成」で切り抜いた背景画像（<code class="bg-slate-100 px-1 rounded">bg.rgb565</code>）を TFT 全体に表示します。USB「書き込み」時に <code>main.py</code> と一緒に自動転送されます。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['👾 スプライト配置 No.', { drop: '1' }, '形', { drop: '自作ドット絵1' }, 'X', { num: '40' }, 'Y', { num: '40' }, 'サイズ', { num: '32' }, '色', { drop: '🟨 黄' }],
+            desc: '<strong>左下原点 (0, 0)</strong> 座標系でスプライト（No.1〜4）を配置します。「👾 キャラ」で作った最大 32×32 自作ドット絵を表示でき、背景合成1パス描画でチラつきを抑えます。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['➡️ スプライト移動 No.', { drop: '1' }, 'dX(→+)', { num: '4' }, 'dY(↑+)', { num: '0' }],
+            desc: '指定したスプライトを相対座標（右が +X、上が +Y）で移動します。背景画像がある場合は移動跡を自動で復元します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['👻 スプライト非表示 No.', { drop: '1' }],
+            desc: '指定したスプライトを画面から消去して非表示にします。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['💥 スプライト当たり判定 A', { drop: '1' }, 'と B', { drop: '2' }, 'が当たった？'],
+            desc: '2つのスプライト同士が重なっているかを判定し、当たっていれば <code class="bg-slate-100 px-1 rounded">True</code> を返します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['📟 OLED 初期化 SDA', { drop: '8' }, 'SCL', { drop: '9' }, 'ドライバ', { drop: 'SH1106 (1.3")' }],
+            desc: '128×64 I2C OLED ディスプレイ（<strong>SH1106</strong> / <strong>SSD1306</strong>・文字専用）を初期化します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['📟 OLED 表示 文字', { str: 'Hello OLED' }, 'X', { num: '0' }, 'Y', { num: '0' }],
+            desc: 'OLED 画面の指定座標 <code class="bg-slate-100 px-1 rounded">(X, Y)</code> に文字列を表示します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['🧹 OLED クリア'],
+            desc: 'OLED 画面の表示をすべて消去します。'
           }
         ]
       },
@@ -443,6 +549,76 @@
             shape: 'reporter',
             tokens: ['🌡️ 温湿度センサー', { drop: 'DHT11' }, 'ピン', { drop: '4' }, 'の', { drop: '温度 (℃)' }],
             desc: 'デジタル温湿度センサー（<strong>DHT11</strong> / 高精度 <strong>DHT22 (AM2302)</strong>）から現在の温度（℃）または相対湿度（%）を取得します。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['🌤️ BMP280 読取 SDA', { drop: '42' }, 'SCL', { drop: '41' }, '項目', { drop: '温度 (℃)' }],
+            desc: 'I2C 気圧・温度センサー <strong>BMP280</strong>（TS-ESP32-S3 内蔵：SDA=42 / SCL=41）から温度（℃）・気圧（hPa）・高度（m）を取得します。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['📐 QMI8658C 6軸読取 SDA', { drop: '42' }, 'SCL', { drop: '41' }, '軸', { drop: '加速度 X (g)' }],
+            desc: '6軸 IMU センサー <strong>QMI8658C</strong>（TS-ESP32-S3 内蔵：SDA=42 / SCL=41）から加速度（X/Y/Z）やジャイロ（GX/GY/GZ）を読み取ります。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['🎛️ EC11 初期化 TRA(A)', { drop: '4' }, 'TRB(B)', { drop: '5' }, 'PSH(SW)', { drop: '6' }],
+            desc: '<strong>EC11 ロータリーエンコーダー</strong>の A/B 相・押しボタンピンを初期化します。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['🎛️ EC11 カウント値'],
+            desc: 'ロータリーエンコーダーを回して増減した現在のカウント値を返します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['🎛️ EC11 カウントを', { num: '0' }, 'に設定'],
+            desc: 'EC11 のカウント値を指定した数値（リセットなら 0）に設定します。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['🎛️ EC11 ボタン ピン', { drop: '6' }, 'が押された？'],
+            desc: 'EC11 の押し込みスイッチが押されているかを <code class="bg-slate-100 px-1 rounded">True / False</code> で返します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['🎙️ INMP441 初期化 SCK', { drop: '32' }, 'WS', { drop: '25' }, 'SD', { drop: '33' }, 'CH', { drop: 'L' }, 'レート', { drop: '8000' }],
+            desc: '<strong>INMP441 I2S デジタルMEMSマイク</strong>（<code class="bg-slate-100 px-1 rounded">I2S(0)</code>）を初期化します。標準ピン：WROOM <code>32/25/33</code>、TS-ESP32-S3 <code>5/6/9</code>、S3/Zero <code>4/5/6</code>。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['🎙️ INMP441 音量レベル (0-100%)'],
+            desc: 'INMP441 マイクから読み取った音量の大きさ（0〜100%）を返します。AM変調やLEDレベルメーターの入力にそのまま使えます。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['🎙️ INMP441 生サンプル値'],
+            desc: 'INMP441 マイクから読み取った生のPCMサンプル値を返します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['📷 OV3660 カメラ初期化 ボード', { drop: 'S3CAM' }, '解像度', { drop: 'QVGA' }, '画質', { num: '12' }],
+            desc: '<strong>OV3660（3MP DVP 24pin）カメラ</strong>を初期化します。MicroPython <code>camera</code> モジュール内蔵ファームウェア用（未対応時は警告を表示）。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['📷 OV3660 JPEG撮影 保存先', { str: 'photo.jpg' }],
+            desc: 'カメラで 1 枚撮影して JPEG ファイルとして保存し、成功/失敗を返します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['📷 OV3660 反転設定 上下', { drop: 'OFF' }, '左右', { drop: 'OFF' }],
+            desc: 'カメラ映像の上下反転（V-Flip）・左右反転（H-Mirror）を切り替えます。'
+          },
+          {
+            shape: 'reporter',
+            tokens: ['📷 OV3660 直前の撮影サイズ (bytes)'],
+            desc: '直前に撮影した JPEG 画像のバイトサイズを返します。'
+          },
+          {
+            shape: 'stack',
+            tokens: ['📷 OV3660 カメラ終了'],
+            desc: 'カメラを終了して使用していたメモリとピンを解放します。'
           }
         ]
       },
