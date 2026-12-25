@@ -6103,7 +6103,9 @@ ${scriptClose}`;
       const needMax98357 = _usedPy.includes('_max98357_');
       const needCam = _usedPy.includes('_cam_');
       const needTft = _usedPy.includes('_tft_');
-      const needBleWifiEspNow = /_ble_|_web_|_wlan_|_http_|_espnow_|_is_slider_cmd|_get_slider_val/.test(_usedPy);
+      const needBle = /_ble_|_web_|_is_slider_cmd|_get_slider_val/.test(_usedPy);
+      const needWifiHttp = /_wlan_|_http_/.test(_usedPy);
+      const needEspNow = /_espnow_/.test(_usedPy);
       return [
         `# ESP-Block Studio 自動生成 MicroPython (main.py - Bluetooth BLE UART対応)`,
         `from machine import Pin, ADC, PWM, SoftI2C, time_pulse_us`,
@@ -7055,7 +7057,7 @@ ${scriptClose}`;
         ] : []),
         ``,
         ] : []),
-        ...(needBleWifiEspNow ? [
+        ...(needBle ? [
         `# --- Bluetooth Low Energy (BLE Nordic UART Service) ---`,
         `_IRQ_CENTRAL_CONNECT = const(1)`,
         `_IRQ_CENTRAL_DISCONNECT = const(2)`,
@@ -7120,6 +7122,8 @@ ${scriptClose}`;
         `    _ldr = globals().get('_ble_loader')`,
         `    return getattr(_ldr, 'name', _ble_dev_name) if _ldr is not None else _ble_dev_name`,
         ``,
+        ] : []),
+        ...(needEspNow ? [
         `def _espnow_parse_mac(mac_str):`,
         `    s = str(mac_str).strip().replace(":", "").replace("-", "").replace(" ", "")`,
         `    if len(s) != 12: return b'\\xff\\xff\\xff\\xff\\xff\\xff'`,
@@ -7145,6 +7149,9 @@ ${scriptClose}`;
         `    except OSError:`,
         `        _espnow_peers.add(mb)`,
         ``,
+        ] : []),
+        ...(needWifiHttp ? [
+        `_web_slider_vals = {}`,
         `_wlan_obj = None`,
         `_wlan_is_ap = False`,
         `_http_srv = None`,
@@ -7280,7 +7287,9 @@ ${scriptClose}`;
         `    except Exception as e:`,
         `        print("HTTP GETエラー:", e)`,
         `        return ""`,
-        ``,        `def _espnow_init(ch=1):`,
+        ] : []),
+        ...(needEspNow ? [
+        `def _espnow_init(ch=1):`,
         `    global _wlan_sta, _enow`,
         `    if network is None or espnow is None:`,
         `        print("ESP-NOW非対応ファームウェアです")`,
@@ -7322,6 +7331,8 @@ ${scriptClose}`;
         `        pass`,
         `    return False`,
         ``,
+        ] : []),
+        ...(needBle ? [
         `def _ble_send_line(msg):`,
         `    _ldr = globals().get('_ble_loader')`,
         `    if _ldr is not None: _ldr.send_line(msg); return`,
@@ -11445,13 +11456,14 @@ ${scriptClose}`;
       stopBleIdeReconnect();
       isBleIdeConnected = true;
       bleIdeRxBuf = "";
+      bleIdeTextDecoder = new TextDecoder("utf-8");
       updateBleIdeUiState('connected');
       if (isReconnect) {
         appendSerialLog(`✅ Bluetooth (BLE) 自動再接続完了: ${bleIdeDevice.name || getStudentBleName()}（シリアル受信を再開）`, "text-emerald-400");
       } else {
         appendSerialLog(`✅ Bluetooth (BLE) 接続完了: ${bleIdeDevice.name || getStudentBleName()}`, "text-emerald-400");
       }
-      try { await writeBleIdeLine("@@BLE_PING@@"); } catch (e) {}
+      try { await writeBleIdeLine("@@BLE_PING@@", true); } catch (e) {}
     }
 
     function onBleIdeDisconnected() {
@@ -11549,15 +11561,26 @@ ${scriptClose}`;
       }
     }
 
+    let bleIdeWriteChain = Promise.resolve();
+    let isBleUploading = false;
+    let bleIdeTextDecoder = new TextDecoder('utf-8');
+
     function onBleIdeNotify(ev) {
-      const chunk = new TextDecoder().decode(ev.target.value);
+      const chunk = bleIdeTextDecoder.decode(ev.target.value, { stream: true });
       bleIdeRxBuf += chunk;
       const lines = bleIdeRxBuf.split(/\r?\n/);
       bleIdeRxBuf = lines.pop();
       for (const raw of lines) {
         const line = raw.trim();
         if (!line) continue;
-        if (line === "@@BLE_UPLOAD_READY@@" || line === "@@BLE_ACK@@" || line.startsWith("@@BLE_UPLOAD_DONE@@") || line.startsWith("@@BLE_UPLOAD_ERR@@")) {
+        if (
+          line === "@@BLE_UPLOAD_READY@@" ||
+          line === "@@BLE_ACK@@" ||
+          line.startsWith("@@BLE_ACK@@:") ||
+          line.startsWith("@@BLE_RETRY@@") ||
+          line.startsWith("@@BLE_UPLOAD_DONE@@") ||
+          line.startsWith("@@BLE_UPLOAD_ERR@@")
+        ) {
           if (bleIdeAckResolve) { const fn = bleIdeAckResolve; bleIdeAckResolve = null; fn(line); }
           continue;
         }
@@ -11576,8 +11599,9 @@ ${scriptClose}`;
 
     async function restartMainPyViaBle() {
       if (isBleIdeConnected) {
+        if (isBleUploading) { appendSerialLog("⚠️ BLE書き込み中のため完了をお待ちください。", "text-amber-400"); return; }
         try {
-          await writeBleIdeLine("@@BLE_RUN@@");
+          await writeBleIdeLine("@@BLE_RUN@@", true);
           appendSerialLog("▶ BLE接続を維持したまま main.py を再起動します...", "text-emerald-300");
         } catch (e) {
           appendSerialLog(`❌ BLE再起動エラー: ${e.message}`, "text-rose-400");
@@ -11594,8 +11618,9 @@ ${scriptClose}`;
 
     async function stopMainPyViaBle() {
       if (isBleIdeConnected) {
+        if (isBleUploading) { appendSerialLog("⚠️ BLE書き込み中のため完了をお待ちください。", "text-amber-400"); return; }
         try {
-          await writeBleIdeLine("@@BLE_STOP@@");
+          await writeBleIdeLine("@@BLE_STOP@@", true);
           appendSerialLog("⏹ BLE接続を維持したまま main.py を停止します...", "text-rose-300");
         } catch (e) {
           appendSerialLog(`❌ BLE停止エラー: ${e.message}`, "text-rose-400");
@@ -11609,15 +11634,40 @@ ${scriptClose}`;
       appendSerialLog("⚠️ デバイスに接続されていません。", "text-amber-400");
     }
 
-    async function writeBleIdeLine(str) {
-      if (!bleIdeRxChar) throw new Error("BLE未接続です");
-      const bytes = new TextEncoder().encode(str + "\n");
-      for (let i = 0; i < bytes.length; i += 20) {
-        const chunk = bytes.subarray(i, i + 20);
-        if (bleIdeRxChar.writeValueWithoutResponse) await bleIdeRxChar.writeValueWithoutResponse(chunk);
-        else await bleIdeRxChar.writeValue(chunk);
-        if (i + 20 < bytes.length) await new Promise(r => setTimeout(r, 4));
-      }
+    function writeBleIdeLine(str, reliable = false) {
+      const task = async () => {
+        if (!bleIdeRxChar) throw new Error("BLE未接続です");
+        const bytes = new TextEncoder().encode(str + "\n");
+        const step = reliable ? 18 : 20;
+        const delay = reliable ? 14 : 5;
+        for (let i = 0; i < bytes.length; i += step) {
+          const chunk = bytes.subarray(i, i + step);
+          let sent = false;
+          let lastErr = null;
+          for (let attempt = 0; attempt < 5; attempt++) {
+            if (!bleIdeRxChar) throw new Error("BLE未接続です");
+            try {
+              if (bleIdeRxChar.writeValueWithoutResponse) await bleIdeRxChar.writeValueWithoutResponse(chunk);
+              else await bleIdeRxChar.writeValue(chunk);
+              sent = true;
+              break;
+            } catch (err) {
+              lastErr = err;
+              const msg = String(err && err.message || err);
+              if (msg.includes("in progress") || msg.includes("GATT")) {
+                await new Promise(r => setTimeout(r, 120 * (attempt + 1)));
+                continue;
+              }
+              throw err;
+            }
+          }
+          if (!sent) throw lastErr || new Error("BLE送信失敗");
+          if (i + step < bytes.length) await new Promise(r => setTimeout(r, delay));
+        }
+      };
+      const next = bleIdeWriteChain.then(task, task);
+      bleIdeWriteChain = next.catch(() => {});
+      return next;
     }
 
     function waitBleIdeAck(timeoutMs = 5000) {
@@ -11628,34 +11678,90 @@ ${scriptClose}`;
     }
 
     async function executeMainPyUploadViaBle() {
+      if (isBleUploading) {
+        appendSerialLog("⚠️ 現在 BLE 書き込みを実行中です。完了までお待ちください。", "text-amber-400");
+        return;
+      }
+      isBleUploading = true;
       const pyCode = generateFullMicroPython();
       const utf8Bytes = new TextEncoder().encode(pyCode);
       const t0 = Date.now();
       appendSerialLog(`🔵 BLE高速転送で main.py (${utf8Bytes.length} bytes) を書き込み中...`, "text-sky-400");
       try {
-        let p = waitBleIdeAck(5000);
-        await writeBleIdeLine("@@BLE_UPLOAD_START@@");
-        let res = await p;
-        if (res !== "@@BLE_UPLOAD_READY@@") throw new Error("開始応答エラー: " + res);
+        let startRes = "";
+        for (let a = 0; a < 3; a++) {
+          try {
+            const p = waitBleIdeAck(8000);
+            await writeBleIdeLine("@@BS@@", true);
+            startRes = await p;
+            if (startRes === "@@BLE_UPLOAD_READY@@") break;
+          } catch (e) {
+            if (a === 2) throw e;
+            await new Promise(r => setTimeout(r, 250));
+          }
+        }
+        if (startRes !== "@@BLE_UPLOAD_READY@@") throw new Error("開始応答エラー: " + startRes);
+
         const rawChunkBytes = 180;
         const totalChunks = Math.ceil(utf8Bytes.length / rawChunkBytes);
+        let retryTotal = 0;
+        updateUploadProgressLog("🔵 BLE書き込み", 0, `0/${totalChunks}`, "text-sky-300");
         for (let idx = 0; idx < totalChunks; idx++) {
           const slice = utf8Bytes.subarray(idx * rawChunkBytes, (idx + 1) * rawChunkBytes);
           let binStr = "";
           for (let j = 0; j < slice.length; j++) binStr += String.fromCharCode(slice[j]);
-          p = waitBleIdeAck(5000);
-          await writeBleIdeLine("@@BLE_CHUNK@@:" + btoa(binStr));
-          res = await p;
-          if (res !== "@@BLE_ACK@@") throw new Error(`チャンク${idx + 1}/${totalChunks}エラー: ${res}`);
+          const b64 = btoa(binStr);
+          const payload = `@@C@@:${idx}:${b64.length}:${b64}`;
+          let ok = false;
+          let lastRes = "";
+          for (let attempt = 0; attempt < 5; attempt++) {
+            try {
+              const p = waitBleIdeAck(5000);
+              await writeBleIdeLine(payload, attempt > 0);
+              lastRes = await p;
+              if (lastRes === "@@BLE_ACK@@" || lastRes === `@@BLE_ACK@@:${idx}`) {
+                ok = true;
+                break;
+              }
+              if (lastRes.startsWith("@@BLE_RETRY@@")) {
+                retryTotal++;
+                await new Promise(r => setTimeout(r, 80 * (attempt + 1)));
+                continue;
+              }
+              throw new Error(`チャンク${idx + 1}/${totalChunks}エラー: ${lastRes}`);
+            } catch (err) {
+              const msg = String(err && err.message || err);
+              if (attempt < 4 && (msg.includes("タイムアウト") || msg.includes("in progress"))) {
+                retryTotal++;
+                await new Promise(r => setTimeout(r, 150 * (attempt + 1)));
+                continue;
+              }
+              throw err;
+            }
+          }
+          if (!ok) throw new Error(`チャンク${idx + 1}/${totalChunks}再送上限エラー (${lastRes})`);
+          const pct = Math.round(((idx + 1) * 100) / totalChunks);
+          updateUploadProgressLog("🔵 BLE書き込み", pct, `${idx + 1}/${totalChunks}`, "text-sky-300");
         }
-        p = waitBleIdeAck(5000);
-        await writeBleIdeLine("@@BLE_UPLOAD_END@@");
-        res = await p;
-        if (!res.startsWith("@@BLE_UPLOAD_DONE@@")) throw new Error("完了応答エラー: " + res);
+
+        let endRes = "";
+        for (let a = 0; a < 3; a++) {
+          try {
+            const p = waitBleIdeAck(8000);
+            await writeBleIdeLine("@@BE@@", true);
+            endRes = await p;
+            if (endRes.startsWith("@@BLE_UPLOAD_DONE@@")) break;
+          } catch (e) {
+            if (a === 2) throw e;
+            await new Promise(r => setTimeout(r, 250));
+          }
+        }
+        if (!endRes.startsWith("@@BLE_UPLOAD_DONE@@")) throw new Error("完了応答エラー: " + endRes);
         const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
-        const parts = res.split(":");
+        const parts = endRes.split(":");
         const isHotReload = parts[2] === "HOT";
-        const savedSize = parts[1] ? ` (実機保存: ${parts[1]} bytes / ${elapsed}秒)` : ` (${elapsed}秒)`;
+        const retryNote = retryTotal > 0 ? ` / 自動補正:${retryTotal}回` : "";
+        const savedSize = parts[1] ? ` (実機保存: ${parts[1]} bytes / ${elapsed}秒${retryNote})` : ` (${elapsed}秒${retryNote})`;
         if (isHotReload) {
           appendSerialLog(`✅ BLE書き込み完了${savedSize}！BLE接続のまま main.py を即起動します。`, "text-emerald-400");
         } else {
@@ -11667,13 +11773,20 @@ ${scriptClose}`;
           }
         }
       } catch (err) {
+        bleIdeAckResolve = null;
         appendSerialLog(`❌ BLE書き込みエラー: ${err.message}`, "text-rose-400");
+        if (String(err.message).includes("タイムアウト") || String(err.message).includes("in progress")) {
+          appendSerialLog("💡 ヒント: 通信が混み合っているか古い boot.py の可能性があります。1秒ほど待って再試行するか、USBで「⬆ boot.py書込」を更新してください。", "text-amber-300");
+        }
+      } finally {
+        finishUploadProgressLog();
+        isBleUploading = false;
       }
     }
 
     function generateBootPyCode(devName) {
       return [
-        `# boot.py (ESP-Block Studio BLEホットリロード対応ローダー / デバイス名: ${devName})`,
+        `# boot.py (ESP-Block Studio BLEホットリロード対応ローダー v3 / デバイス名: ${devName})`,
         `import ubluetooth, ubinascii, machine, time, gc, os, sys, io`,
         `from micropython import const`,
         `BLE_DEVICE_NAME = "${devName}"`,
@@ -11684,6 +11797,7 @@ ${scriptClose}`;
         `_NUS_RX = (ubluetooth.UUID("6e400002-b5a3-f393-e0a9-e50e24dcca9e"), ubluetooth.FLAG_WRITE | ubluetooth.FLAG_WRITE_NO_RESPONSE)`,
         `_NUS_TX = (ubluetooth.UUID("6e400003-b5a3-f393-e0a9-e50e24dcca9e"), ubluetooth.FLAG_NOTIFY)`,
         `_orig_print = print`,
+        `_orig_time = time`,
         `class _BleStopMain(BaseException): pass`,
         `class BLELoader:`,
         `    def __init__(self, name=BLE_DEVICE_NAME):`,
@@ -11693,11 +11807,17 @@ ${scriptClose}`;
         `        try: self.ble.config(gap_name=name)`,
         `        except Exception: pass`,
         `        self.ble.irq(self._irq)`,
-        `        ((self.tx_handle, self.rx_handle),) = self.ble.gatts_register_services(((_NUS_UUID, (_NUS_TX, _NUS_RX)),))`,
+        `        try: self.ble.config(mtu=247)`,
+`        except Exception: pass`,
+`        ((self.tx_handle, self.rx_handle),) = self.ble.gatts_register_services(((_NUS_UUID, (_NUS_TX, _NUS_RX)),))`,
+`        try: self.ble.gatts_set_buffer(self.rx_handle, 240, True)`,
+`        except Exception: pass`,
         `        self.conns = set()`,
         `        self.rx_buf = b""`,
+        `        self.cmd_q = []`,
         `        self.user_rx_lines = []`,
         `        self.uploading = False`,
+        `        self.chunk_idx = 0`,
         `        self.stop_req = False`,
         `        self.reload_req = True`,
         `        self.file = None`,
@@ -11711,61 +11831,118 @@ ${scriptClose}`;
         `    def is_connected(self):`,
         `        return len(self.conns) > 0`,
         `    def pop_user_line(self):`,
+        `        self.poll()`,
         `        if self.stop_req: raise _BleStopMain()`,
         `        return self.user_rx_lines.pop(0) if self.user_rx_lines else None`,
         `    def send_line(self, msg):`,
         `        data = (str(msg) + "\\n").encode("utf-8")`,
         `        for h in list(self.conns):`,
         `            for i in range(0, len(data), 18):`,
-        `                try: self.ble.gatts_notify(h, self.tx_handle, data[i:i+18]); time.sleep_ms(3)`,
+        `                try:`,
+        `                    self.ble.gatts_notify(h, self.tx_handle, data[i:i+18])`,
+        `                    if i + 18 < len(data): _orig_time.sleep_ms(1)`,
         `                except Exception: pass`,
         `    def _irq(self, event, data):`,
-        `        if event == _IRQ_CENTRAL_CONNECT: self.conns.add(data[0])`,
-        `        elif event == _IRQ_CENTRAL_DISCONNECT: self.conns.discard(data[0]); self.advertise()`,
+        `        if event == _IRQ_CENTRAL_CONNECT:`,
+        `            self.conns.add(data[0])`,
+        `        elif event == _IRQ_CENTRAL_DISCONNECT:`,
+        `            self.conns.discard(data[0])`,
+        `            self.advertise()`,
         `        elif event == _IRQ_GATTS_WRITE and data[1] == self.rx_handle:`,
         `            self.rx_buf += self.ble.gatts_read(self.rx_handle)`,
         `            while b"\\n" in self.rx_buf:`,
         `                line, self.rx_buf = self.rx_buf.split(b"\\n", 1)`,
         `                cmd = line.decode("utf-8", "ignore").strip()`,
         `                if not cmd: continue`,
-        `                try:`,
-        `                    if cmd == "@@BLE_PING@@": self.send_line("@@BLE_PONG@@:" + self.name + ":HOT")`,
-        `                    elif cmd == "@@BLE_RUN@@":`,
-        `                        self.stop_req = True; self.reload_req = True; self.send_line("@@BLE_RUN_OK@@")`,
-        `                    elif cmd == "@@BLE_STOP@@":`,
-        `                        self.stop_req = True; self.reload_req = False; self.send_line("@@BLE_STOP_OK@@")`,
-        `                    elif cmd == "@@BLE_UPLOAD_START@@":`,
-        `                        self.stop_req = True; self.reload_req = False`,
-        `                        if self.file: self.file.close()`,
-        `                        gc.collect(); self.file = open("main.py", "wb"); self.uploading = True; self.send_line("@@BLE_UPLOAD_READY@@")`,
-        `                    elif cmd.startswith("@@BLE_CHUNK@@:") and self.uploading:`,
-        `                        self.file.write(ubinascii.a2b_base64(cmd.split(":", 1)[1])); self.send_line("@@BLE_ACK@@")`,
-        `                    elif cmd == "@@BLE_UPLOAD_END@@" and self.uploading:`,
-        `                        self.file.close(); self.file = None; self.uploading = False`,
-        `                        sz = os.stat("main.py")[6]`,
-        `                        self.stop_req = True; self.reload_req = True`,
-        `                        self.send_line("@@BLE_UPLOAD_DONE@@:" + str(sz) + ":HOT")`,
-        `                    elif cmd == "@@BLE_RESET@@": machine.reset()`,
-        `                    elif not self.uploading:`,
-        `                        if len(self.user_rx_lines) >= 20: self.user_rx_lines.pop(0)`,
-        `                        self.user_rx_lines.append(cmd)`,
-        `                except Exception as e:`,
-        `                    self.uploading = False`,
-        `                    self.send_line("@@BLE_UPLOAD_ERR@@:" + str(e))`,
+        `                if cmd == "@@BS@@" or cmd == "@@BLE_UPLOAD_START@@" or cmd == "@@BLE_STOP@@":`,
+        `                    self.stop_req = True; self.reload_req = False`,
+        `                elif cmd == "@@BLE_RUN@@":`,
+        `                    self.stop_req = True; self.reload_req = True`,
+        `                self.cmd_q.append(cmd)`,
+        `    def poll(self):`,
+        `        while self.cmd_q:`,
+        `            cmd = self.cmd_q.pop(0)`,
+        `            try:`,
+        `                if cmd == "@@BLE_PING@@":`,
+        `                    self.send_line("@@BLE_PONG@@:" + self.name + ":HOT")`,
+        `                elif cmd == "@@BLE_RUN@@":`,
+        `                    self.send_line("@@BLE_RUN_OK@@")`,
+        `                elif cmd == "@@BLE_STOP@@":`,
+        `                    self.send_line("@@BLE_STOP_OK@@")`,
+        `                elif cmd == "@@BLE_UPLOAD_START@@" or cmd == "@@BS@@":`,
+        `                    self.stop_req = True; self.reload_req = False`,
+        `                    if self.file:`,
+        `                        try: self.file.close()`,
+        `                        except Exception: pass`,
+        `                        self.file = None`,
+        `                    gc.collect()`,
+        `                    self.file = open("main.py", "wb")`,
+        `                    self.uploading = True`,
+        `                    self.chunk_idx = 0`,
+        `                    self.send_line("@@BLE_UPLOAD_READY@@")`,
+        `                elif cmd.startswith("@@C@@:") and self.uploading:`,
+        `                    parts = cmd.split(":", 3)`,
+        `                    if len(parts) != 4:`,
+        `                        self.send_line("@@BLE_RETRY@@:" + str(self.chunk_idx))`,
+        `                        continue`,
+        `                    try:`,
+        `                        c_idx = int(parts[1]); c_len = int(parts[2]); b64 = parts[3]`,
+        `                    except Exception:`,
+        `                        self.send_line("@@BLE_RETRY@@:" + str(self.chunk_idx))`,
+        `                        continue`,
+        `                    if c_idx < self.chunk_idx:`,
+        `                        self.send_line("@@BLE_ACK@@:" + str(c_idx))`,
+        `                        continue`,
+        `                    if c_idx != self.chunk_idx or len(b64) != c_len:`,
+        `                        self.send_line("@@BLE_RETRY@@:" + str(self.chunk_idx))`,
+        `                        continue`,
+        `                    try:`,
+        `                        raw = ubinascii.a2b_base64(b64)`,
+        `                    except Exception:`,
+        `                        self.send_line("@@BLE_RETRY@@:" + str(self.chunk_idx))`,
+        `                        continue`,
+        `                    self.file.write(raw)`,
+        `                    self.chunk_idx += 1`,
+        `                    self.send_line("@@BLE_ACK@@:" + str(c_idx))`,
+        `                elif cmd.startswith("@@BLE_CHUNK@@:") and self.uploading:`,
+        `                    try:`,
+        `                        self.file.write(ubinascii.a2b_base64(cmd.split(":", 1)[1]))`,
+        `                        self.send_line("@@BLE_ACK@@")`,
+        `                    except Exception:`,
+        `                        self.send_line("@@BLE_RETRY@@:" + str(self.chunk_idx))`,
+        `                elif (cmd == "@@BLE_UPLOAD_END@@" or cmd == "@@BE@@") and self.uploading:`,
+        `                    self.file.close(); self.file = None; self.uploading = False`,
+        `                    sz = os.stat("main.py")[6]`,
+        `                    self.stop_req = True; self.reload_req = True`,
+        `                    self.send_line("@@BLE_UPLOAD_DONE@@:" + str(sz) + ":HOT")`,
+        `                elif cmd == "@@BLE_RESET@@":`,
+        `                    machine.reset()`,
+        `                elif not self.uploading:`,
+        `                    if len(self.user_rx_lines) >= 20: self.user_rx_lines.pop(0)`,
+        `                    self.user_rx_lines.append(cmd)`,
+        `            except Exception as e:`,
+        `                if self.file:`,
+        `                    try: self.file.close()`,
+        `                    except Exception: pass`,
+        `                    self.file = None`,
+        `                self.uploading = False`,
+        `                self.send_line("@@BLE_UPLOAD_ERR@@:" + str(e))`,
         `_ble_loader = BLELoader(BLE_DEVICE_NAME)`,
         `class _BleTime:`,
-        `    def __getattr__(self, k): return getattr(time, k)`,
+        `    def __getattr__(self, k): return getattr(_orig_time, k)`,
         `    def sleep_ms(self, ms):`,
         `        ms = int(ms)`,
+        `        _ble_loader.poll()`,
         `        if _ble_loader.stop_req: raise _BleStopMain()`,
         `        if ms <= 25:`,
-        `            if ms > 0: time.sleep_ms(ms)`,
+        `            if ms > 0: _orig_time.sleep_ms(ms)`,
         `            return`,
-        `        end = time.ticks_add(time.ticks_ms(), ms)`,
-        `        while time.ticks_diff(end, time.ticks_ms()) > 0:`,
+        `        end = _orig_time.ticks_add(_orig_time.ticks_ms(), ms)`,
+        `        while _orig_time.ticks_diff(end, _orig_time.ticks_ms()) > 0:`,
+        `            _ble_loader.poll()`,
         `            if _ble_loader.stop_req: raise _BleStopMain()`,
-        `            rem = time.ticks_diff(end, time.ticks_ms())`,
-        `            time.sleep_ms(20 if rem > 20 else (rem if rem > 0 else 1))`,
+        `            rem = _orig_time.ticks_diff(end, _orig_time.ticks_ms())`,
+        `            _orig_time.sleep_ms(20 if rem > 20 else (rem if rem > 0 else 1))`,
         `    def sleep(self, sec):`,
         `        self.sleep_ms(int(float(sec) * 1000))`,
         `_ble_time = _BleTime()`,
@@ -11775,8 +11952,9 @@ ${scriptClose}`;
         `        _ble_loader.send_line(kw.get("sep", " ").join(str(x) for x in a)[:120])`,
         `def _ble_run_supervisor():`,
         `    while True:`,
+        `        _ble_loader.poll()`,
         `        if _ble_loader.uploading or not _ble_loader.reload_req:`,
-        `            time.sleep_ms(25)`,
+        `            _orig_time.sleep_ms(1 if _ble_loader.uploading else 15)`,
         `            continue`,
         `        _ble_loader.stop_req = False`,
         `        _ble_loader.reload_req = False`,
@@ -11795,28 +11973,29 @@ ${scriptClose}`;
         `        except Exception as _oe:`,
         `            _ble_print("❌ main.py 読込エラー: " + str(_oe))`,
         `            continue`,
-        `        gc.collect()`,
-        `        _ble_print("--- ▶ main.py 起動 ---")`,
-        `        _ns = {"__name__": "__main__", "_ble_loader": _ble_loader, "_ble_time": _ble_time, "print": _ble_print}`,
+        `        _ns = {"__name__": "__main__", "print": _ble_print, "time": _ble_time, "utime": _ble_time, "_ble_loader": _ble_loader}`,
         `        try:`,
         `            exec(_code, _ns)`,
-        `            _ble_print("--- ■ main.py 終了 ---")`,
+        `            _ble_print("--- main.py 正常終了 ---")`,
         `        except _BleStopMain:`,
         `            _ble_print("--- ⏹ main.py 停止 ---")`,
         `        except KeyboardInterrupt:`,
-        `            raise`,
+        `            _ble_print("--- Ctrl+C 停止 (REPL) ---")`,
+        `            break`,
         `        except MemoryError as _me:`,
         `            _ble_print("❌ main.py 実行メモリ不足: " + str(_me))`,
         `        except Exception as _e:`,
-        `            _buf = io.StringIO()`,
-        `            try: sys.print_exception(_e, _buf)`,
-        `            except Exception: _buf.write(str(_e))`,
-        `            for _ln in _buf.getvalue().splitlines(): _ble_print(_ln)`,
+        `            try:`,
+        `                _buf = io.StringIO()`,
+        `                sys.print_exception(_e, _buf)`,
+        `                for _ln in _buf.getvalue().splitlines()[:6]:`,
+        `                    _ble_print("ERR: " + _ln)`,
+        `            except Exception:`,
+        `                _ble_print("main.py ERR: " + str(_e))`,
         `        finally:`,
-        `            _ns = None; _code = None; gc.collect()`,
+        `            _code = None; _ns = None; gc.collect()`,
         `_ble_run_supervisor()`,
-        ``
-      ].join("\n");
+      ].join("\n") + "\n";
     }
 
     function downloadBootPy() {
@@ -11850,12 +12029,16 @@ ${scriptClose}`;
         await execRawRepl("import ubinascii, gc, os\ngc.collect()\nf = open('boot.py', 'wb')");
         const rawChunkBytes = 144;
         const totalChunks = Math.ceil(utf8Bytes.length / rawChunkBytes);
+        updateUploadProgressLog("⬆ boot.py書込", 0, `0/${totalChunks}`, "text-indigo-300");
         for (let idx = 0; idx < totalChunks; idx++) {
           const slice = utf8Bytes.subarray(idx * rawChunkBytes, (idx + 1) * rawChunkBytes);
           let binStr = "";
           for (let j = 0; j < slice.length; j++) binStr += String.fromCharCode(slice[j]);
           await execRawRepl(`f.write(ubinascii.a2b_base64('${btoa(binStr)}'))`);
+          const pct = Math.round(((idx + 1) * 100) / totalChunks);
+          updateUploadProgressLog("⬆ boot.py書込", pct, `${idx + 1}/${totalChunks}`, "text-indigo-300");
         }
+        finishUploadProgressLog();
         const sz = await execRawRepl("f.close()\ngc.collect()\nprint(os.stat('boot.py')[6])");
         isUploadingMainPy = false;
         await writeRawSerial("\x02");
@@ -11882,7 +12065,7 @@ ${scriptClose}`;
       if (isGoogleSitesRestricted) { openModal('gsitesInfoModal'); return; }
       if (isBleIdeConnected) {
         try {
-          await writeBleIdeLine("@@BLE_RESET@@");
+          await writeBleIdeLine("@@BLE_RESET@@", true);
           appendSerialLog("🔄 BLE経由でリセットコマンドを送信しました", "text-sky-400");
           if (bleIdeDevice && bleIdeDevice.gatt && bleIdeDevice.gatt.connected) {
             bleIdeManualDisconnect = false;
@@ -12174,12 +12357,16 @@ ${scriptClose}`;
         await execRawRepl("import ubinascii, gc, os\ngc.collect()\nf = open('main.py', 'wb')");
         const rawChunkBytes = 288;
         const totalChunks = Math.ceil(utf8Bytes.length / rawChunkBytes);
+        updateUploadProgressLog("⬆ USB書き込み", 0, `0/${totalChunks}`, "text-purple-300");
         for (let idx = 0; idx < totalChunks; idx++) {
           const slice = utf8Bytes.subarray(idx * rawChunkBytes, (idx + 1) * rawChunkBytes);
           let binStr = "";
           for (let j = 0; j < slice.length; j++) binStr += String.fromCharCode(slice[j]);
           await execRawRepl(`f.write(ubinascii.a2b_base64('${btoa(binStr)}'))`);
+          const pct = Math.round(((idx + 1) * 100) / totalChunks);
+          updateUploadProgressLog("⬆ USB書き込み", pct, `${idx + 1}/${totalChunks}`, "text-purple-300");
         }
+        finishUploadProgressLog();
         const writtenSizeStr = await execRawRepl("f.close()\ngc.collect()\nprint(os.stat('main.py')[6])");
         // Auto-upload bg.rgb565 alongside main.py when workspace uses background image
         if (pyCode.includes('_tft_bg_show(') && simTftBgRgb565 && simTftBgRgb565.length > 0) {
@@ -12255,6 +12442,39 @@ ${scriptClose}`;
       serialLogQueue = [];
       const log = document.getElementById('serialLog');
       if (log) log.innerHTML = "";
+    }
+
+    function updateUploadProgressLog(label, pct, detail = "", cls = "text-sky-300") {
+      const log = document.getElementById('serialLog');
+      if (!log) return;
+      if (typeof flushSerialLogQueue === 'function') flushSerialLogQueue();
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      const now = new Date().toTimeString().split(' ')[0];
+      const barColor = cls.includes("purple") ? "bg-purple-400" : (cls.includes("indigo") ? "bg-indigo-400" : "bg-sky-400");
+      let el = document.getElementById('uploadProgressLogLine');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'uploadProgressLogLine';
+        el.className = "my-1";
+        el.innerHTML = `<div class="up-txt font-mono font-bold"></div><div class="w-full h-1.5 bg-slate-700/80 rounded-full overflow-hidden mt-1"><div class="up-bar h-full rounded-full transition-all duration-100" style="width:0%"></div></div>`;
+        log.appendChild(el);
+      }
+      const txtEl = el.querySelector('.up-txt');
+      const barEl = el.querySelector('.up-bar');
+      if (txtEl) {
+        txtEl.className = `up-txt ${cls} font-mono font-bold`;
+        txtEl.textContent = `[${now}] ${label} ${clamped}%${detail ? ` (${detail})` : ""}`;
+      }
+      if (barEl) {
+        barEl.className = `up-bar h-full rounded-full transition-all duration-100 ${barColor}`;
+        barEl.style.width = `${clamped}%`;
+      }
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function finishUploadProgressLog() {
+      const el = document.getElementById('uploadProgressLogLine');
+      if (el) el.removeAttribute('id');
     }
 
     function openModal(id) {
