@@ -7723,7 +7723,6 @@ ${scriptClose}`;
         serialPort = await navigator.serial.requestPort();
         const baud = parseInt(document.getElementById('baudSelect')?.value || "115200", 10);
         await serialPort.open({ baudRate: baud });
-        try { await serialPort.setSignals({ dataTerminalReady: true, requestToSend: false }); } catch (e) {}
         isConnected = true;
         lastMismatchAlertedKey = "";
         updateUsbUiState(true);
@@ -11986,13 +11985,19 @@ ${scriptClose}`;
       isUploadingMainPy = true;
       uploadRxBuf = "";
       try {
-        for (let i = 0; i < 4; i++) {
-          await writeRawSerial("\x03");
-          await new Promise(r => setTimeout(r, 80));
+        let entered = false;
+        for (let attempt = 0; attempt < 3 && !entered; attempt++) {
+          for (let i = 0; i < 4; i++) {
+            await writeRawSerial("\x03");
+            await new Promise(r => setTimeout(r, 80));
+          }
+          uploadRxBuf = "";
+          await writeRawSerial("\r\n\x01");
+          entered = await waitForUploadMatch(/raw REPL|>/, 2000);
+          if (!entered && attempt < 2) {
+            await new Promise(r => setTimeout(r, 600));
+          }
         }
-        uploadRxBuf = "";
-        await writeRawSerial("\r\n\x01");
-        const entered = await waitForUploadMatch(/raw REPL|>/, 2000);
         if (!entered) throw new Error("Raw REPL モードに入れませんでした（MicroPythonが書き込まれているか確認してください）。");
         await execRawRepl("import ubinascii, gc, os\ngc.collect()\nf = open('boot.py', 'wb')");
         const rawChunkBytes = 144;
